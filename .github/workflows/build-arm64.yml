@@ -8,7 +8,12 @@ on:
         type: string
         required: false
         default: ''
+      source_only:
+        description: 'Disable persistent binary-cache restore; rebuild dependencies from source'
+        type: boolean
+        default: false
   workflow_call:
+
     inputs:
       upstream_tag:
         type: string
@@ -29,13 +34,14 @@ permissions:
   contents: read
 concurrency:
   group: arm64-${{ github.event.pull_request.number || github.ref }}-${{ inputs.upstream_tag }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 jobs:
   build:
     runs-on: windows-11-arm
     timeout-minutes: 360
     permissions:
       contents: read
+      actions: read
     defaults:
       run:
         shell: pwsh
@@ -48,14 +54,20 @@ jobs:
           python -m unittest discover -s tests -v
           if ($LASTEXITCODE -ne 0) { throw 'Portable tests failed.' }
           ./scripts/test-syntax.ps1
+      - name: Restore reviewed per-package dependency cache
+        if: inputs.source_only != true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python scripts/dependency-cache.py restore --work "$env:RUNNER_TEMP/nc" --cache "$env:RUNNER_TEMP/bc"
       - name: Compile, test, package and verify
         env:
           REQUESTED_TAG: ${{ inputs.upstream_tag }}
           EXPECTED_COMMIT: ${{ inputs.expected_commit }}
+          SOURCE_ONLY: ${{ inputs.source_only }}
         run: |
           # Short physical paths also remain accessible to Windows Installer's
           # service, which runs in a different logon session from the compiler.
-          ./scripts/build-arm64.ps1 -WorkDir "$env:RUNNER_TEMP/nc" -UpstreamTag $env:REQUESTED_TAG -ExpectedCommit $env:EXPECTED_COMMIT
+          ./scripts/build-arm64.ps1 -WorkDir "$env:RUNNER_TEMP/nc" -UpstreamTag $env:REQUESTED_TAG -ExpectedCommit $env:EXPECTED_COMMIT -CacheDir "$env:RUNNER_TEMP/bc" -SourceOnly:($env:SOURCE_ONLY -eq 'true')
       - name: Upload verified installer, hashes, SBOM and source evidence
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:

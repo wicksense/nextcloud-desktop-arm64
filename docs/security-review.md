@@ -32,7 +32,7 @@ excluded. Tests are run from the official source without importing fork assertio
 | Dependency downloads | Mutable Craft/blueprints; binary caches/tool downloads | Unpinned pip, vcpkg fallback/master and source tags; tool downloads without fixed hashes | Pin registry, source commit/tag equality, Qt recipe tree, action SHAs, direct hashes. Source-build application runtime dependencies. |
 | Architecture | Craft patches include windres machine-header rewrite | PE audits accept ARM64X; runtime uses official Qt binaries | Never relabel machine bytes. Require pure ARM64 for app/deps; narrowly allow Microsoft-signed CRT ARM64X only. |
 | Installer / registry | Primarily Craft packaging | WiX conversion, native helper, registry/scope conversion | Reuse official authoring; audit MSI summary, File/Component/Binary tables and extracted payload. Installer remains elevated code. |
-| CI | Scheduled dispatch and automatic releases | Defender exclusions; broad caches; release/signing/feed jobs | No Defender exclusions, no PR secrets, no binary build cache; explicit separate publish gate. |
+| CI | Scheduled dispatch and automatic releases | Defender exclusions; broad caches; release/signing/feed jobs | No Defender exclusions, no PR secrets, isolated trusted per-package cache producer; explicit separate publish gate. |
 | Signing | No trust proof from artifact visibility | Self-signed certificate advertised | Produce unsigned MSI by default. Never import a root certificate or distribute a private key. |
 
 Absence of suspicious lines in these deltas does not establish the safety of
@@ -52,7 +52,9 @@ integrity relative to a recorded review, not independent authenticity.
 vcpkg source archives use SHA-512 in pinned recipes. Build tools may be supplier
 binaries fetched by vcpkg with recipe checksums. The vcpkg tool itself is downloaded
 from Microsoft's official release with a recorded hash; its bootstrap script is
-not remotely executed. Runtime binary caching is disabled. The reviewed dependency
+not remotely executed. Runtime binary caching accepts only artifacts from a
+separate default-branch dependency producer, with GitHub digest verification;
+client/candidate/PR artifacts cannot populate accepted entries. The reviewed dependency
 exception is WiX 5.0.2's official signed NuGet packages, including ARM64 WcaUtil
 and DUtil libraries plus Util custom-action binaries. Their nuspec files name
 `wixtoolset/wix` commit `aa65968c419420d32e3e1b647aea0082f5ca5b78`; all five
@@ -70,8 +72,10 @@ build and attest WiX and the Microsoft toolchain before using this pipeline.
   fixed-code PR writer. Upstream metadata is parsed as data and strict stable tags.
 - Candidate updates do not change the approved configuration. Builds use the
   checked-in patch manifest; conflicts, missing patches and checksum failures stop.
-- No build-output cache is restored or saved. This avoids cross-trust cache
-  poisoning; a cold Qt source build may take several hours or exceed runner limits.
+- A dependency-only producer checkpoints completed packages before later failures.
+  It never executes Nextcloud source. Cache readers validate workflow/run identity,
+  namespace and artifact digests. See [cache trust review](build-performance.md).
+  This relies on GitHub/trusted producer integrity; ABI hashes are not signatures.
 - Artifacts include source/patch identity, dependency inventories, per-file hashes,
   SBOMs and local provenance. Hosted attestations are added where supported.
 - No automatic release publication. The publication job requires a protected

@@ -3,7 +3,9 @@
 param(
     [string]$WorkDir = "$PSScriptRoot/../.work/build",
     [ValidatePattern('^(v[0-9]+\.[0-9]+\.[0-9]+)?$')][string]$UpstreamTag,
-    [ValidatePattern('^([a-f0-9]{40})?$')][string]$ExpectedCommit
+    [ValidatePattern('^([a-f0-9]{40})?$')][string]$ExpectedCommit,
+    [string]$CacheDir,
+    [switch]$SourceOnly
 )
 . "$PSScriptRoot/common.ps1"
 $WorkDir = [IO.Path]::GetFullPath($WorkDir)
@@ -24,28 +26,9 @@ try {
     & "$PSScriptRoot/fetch-upstream.ps1" -WorkDir $WorkDir -UpstreamTag $UpstreamTag -ExpectedCommit $ExpectedCommit
     & "$PSScriptRoot/apply-patches.ps1" -SourceDir "$WorkDir/desktop"
     $sourceLock = Get-Content "$WorkDir/source-lock.json" -Raw | ConvertFrom-Json
+    . "$PSScriptRoot/dependencies.ps1"
+    Install-Dependencies -WorkDir $WorkDir -CacheDir $CacheDir -SourceOnly:$SourceOnly
     $vcpkg = "$WorkDir/vcpkg"
-    Get-PinnedRepository $lock.vcpkg.repository $lock.vcpkg.commit $vcpkg
-    Get-VerifiedDownload $lock.vcpkg.tool.url $lock.vcpkg.tool.sha256 "$vcpkg/vcpkg.exe"
-    $env:VCPKG_ROOT = $vcpkg
-    $env:VCPKG_DOWNLOADS = "$WorkDir/downloads/vcpkg"
-    New-Item -ItemType Directory -Force $env:VCPKG_DOWNLOADS | Out-Null
-
-    # Export the reviewed Qt 6.11.2 recipe from its immutable tree; all other
-    # recipes come from the locked registry. vcpkg applies the HSTS source patch.
-    $overlay = "$WorkDir/overlay/qtbase"
-    New-Item -ItemType Directory -Force $overlay | Out-Null
-    Invoke-Checked git @('-C', $vcpkg, 'fetch', '--no-tags', '--depth=1', 'origin', $lock.vcpkg.qtRecipeCommit)
-    Invoke-Checked git @('-C', $vcpkg, 'archive', '--format=tar', "--output=$WorkDir/qt-recipe.tar", $lock.vcpkg.qtRecipeTree)
-    Invoke-Checked tar @('-xf', "$WorkDir/qt-recipe.tar", '-C', $overlay)
-    Copy-Item "$script:ProjectRoot/patches/dependencies/0001-qtbase-hsts-expired-policy.patch" "$overlay/hsts.patch"
-    $recipe = Get-Content "$overlay/portfile.cmake" -Raw
-    $needle = 'set(${PORT}_PATCHES'
-    if ([regex]::Matches($recipe, [regex]::Escape($needle)).Count -ne 1) { throw 'Qt recipe patch list changed.' }
-    $recipe.Replace($needle, "$needle`n        hsts.patch") | Set-Content "$overlay/portfile.cmake" -Encoding utf8
-    Invoke-Checked "$vcpkg/vcpkg.exe" @('install', "--x-manifest-root=$script:ProjectRoot/config",
-        "--x-install-root=$WorkDir/deps", "--overlay-ports=$WorkDir/overlay", "--overlay-triplets=$script:ProjectRoot/config",
-        '--triplet=arm64-native', '--host-triplet=arm64-native', '--no-binarycaching', '--clean-after-build', '--disable-metrics')
     $prefix = "$WorkDir/deps/arm64-native"
     $qtBin = "$prefix/tools/Qt6/bin"
     $env:PATH = "$prefix/bin;$qtBin;$env:PATH"
@@ -92,7 +75,7 @@ try {
     $baseArgs = @('-G','Ninja','-DCMAKE_BUILD_TYPE=Release', "-DCMAKE_TOOLCHAIN_FILE=$toolchain",
         '-DVCPKG_MANIFEST_MODE=OFF', '-DVCPKG_TARGET_TRIPLET=arm64-native', "-DVCPKG_INSTALLED_DIR=$WorkDir/deps")
     Invoke-Checked cmake (@('-S',"$script:ProjectRoot/tools/icon-tools",'-B',"$WorkDir/icon-tools") + $baseArgs)
-    Invoke-Checked cmake @('--build',"$WorkDir/icon-tools",'--parallel','4')
+    Invoke-Checked cmake @('--build',"$WorkDir/icon-tools",'--parallel',$env:CMAKE_BUILD_PARALLEL_LEVEL)
     $python = (Get-Command python.exe).Source
     "@echo off`r`n`"$python`" `"$script:ProjectRoot/tools/icon-tools/icotool.py`" %*" | Set-Content "$WorkDir/icotool.cmd" -Encoding ascii
     $pkgconf = @(Get-ChildItem "$prefix/tools/pkgconf" -Filter '*.exe' | Where-Object { $_.Name -match '^(pkgconf|pkg-config)' })[0].FullName
@@ -102,7 +85,7 @@ try {
         "-DWIX_SDK_PATH=$WorkDir/wix-sdk", '-DBUILD_UPDATER=OFF','-DWITH_CRASHREPORTER=OFF',
         '-DBUILD_TESTING=ON','-DBUILD_SHELL_INTEGRATION=ON','-DBUILD_WIN_TOOLS=ON','-DBUILD_WIN_MSI=ON',
         '-DTOKEN_AUTH_ONLY=OFF','-DMIRALL_VERSION_SUFFIX=','-DPLUGINDIR=bin'))
-    Invoke-Checked cmake @('--build',"$WorkDir/client-build",'--parallel','4')
+    Invoke-Checked cmake @('--build',"$WorkDir/client-build",'--parallel',$env:CMAKE_BUILD_PARALLEL_LEVEL)
     $env:PATH = "$WorkDir/client-build/bin;$env:PATH"
     Invoke-Checked ctest @('--test-dir',"$WorkDir/client-build",'--output-on-failure','--timeout','300',
         '--no-tests=error','--output-junit',"$WorkDir/logs/ctest.xml")

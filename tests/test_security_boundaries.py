@@ -117,7 +117,7 @@ class RepositoryPolicyTests(unittest.TestCase):
     def test_action_refs_are_immutable(self):
         for file in (ROOT / '.github/workflows').glob('*.yml'):
             for uses in re.findall(r'uses:\s*(\S+)', file.read_text()):
-                self.assertTrue(uses.startswith('./.github/workflows/') or re.fullmatch(r'actions/[a-z-]+@[a-f0-9]{40}', uses), uses)
+                self.assertTrue(uses == './tools/dependency-build' or uses.startswith('./.github/workflows/') or re.fullmatch(r'actions/[a-z-]+@[a-f0-9]{40}', uses), uses)
 
     def test_patch_digest_and_application_boundary(self):
         import hashlib
@@ -142,7 +142,7 @@ class RepositoryPolicyTests(unittest.TestCase):
             self.assertEqual(overrides[name], lock['qt']['version'])
         self.assertEqual(manifest['builtin-baseline'], lock['vcpkg']['commit'])
         self.assertFalse(lock['policy']['updater'])
-        self.assertFalse(lock['policy']['binaryCache'])
+        self.assertTrue(lock['policy']['binaryCache'])
 
 
 if __name__ == '__main__':

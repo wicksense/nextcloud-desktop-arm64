@@ -1,0 +1,83 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+import copy
+import importlib.util
+import io
+import json
+import pathlib
+import tempfile
+import unittest
+import urllib.request
+import zipfile
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+spec = importlib.util.spec_from_file_location('dependency_cache', ROOT / 'scripts/dependency-cache.py')
+cache = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(cache)
+
+
+class CacheSecurityTests(unittest.TestCase):
+    def test_only_dependency_workflow_default_branch_runs_are_trusted(self):
+        good = {'workflow_id': 7, 'head_branch': 'main', 'event': 'workflow_dispatch',
+                'head_repository': {'id': 42}, 'head_sha': 'a' * 40, 'pull_requests': []}
+        self.assertTrue(cache.trusted_run(good, 7, 42, 'main'))
+        for key, value in [('workflow_id', 8), ('head_branch', 'candidate'),
+                           ('event', 'pull_request_target'), ('head_repository', {'id': 99}),
+                           ('head_sha', 'main'), ('pull_requests', [{'number': 1}])]:
+            bad = copy.deepcopy(good)
+            bad[key] = value
+            self.assertFalse(cache.trusted_run(bad, 7, 42, 'main'), (key, value))
+
+    def test_redirect_never_forwards_token_to_blob_host(self):
+        request = urllib.request.Request('https://api.github.com/repos/a/b/actions/artifacts/1/zip',
+                                         headers={'Authorization': 'Bearer synthetic'})
+        redirected = cache.SafeRedirect().redirect_request(request, None, 302, '', {}, 'https://storage.example/file')
+        self.assertFalse(redirected.has_header('Authorization'))
+        with self.assertRaises(ValueError):
+            cache.SafeRedirect().redirect_request(request, None, 302, '', {}, 'http://storage.example/file')
+
+    def test_strict_outer_zip_rejects_path_traversal_and_extra_members(self):
+        abi = 'a' * 64
+        inner = io.BytesIO()
+        with zipfile.ZipFile(inner, 'w') as z:
+            z.writestr('share/test/copyright', 'synthetic package')
+        with tempfile.TemporaryDirectory() as directory:
+            root = pathlib.Path(directory)
+            for names in [[f'../{abi}.zip'], [f'{abi}.zip', 'extra'], ['unexpected.zip']]:
+                artifact = root / 'artifact'
+                with zipfile.ZipFile(artifact, 'w') as z:
+                    for name in names:
+                        z.writestr(name, inner.getvalue())
+                with self.assertRaises(ValueError):
+                    cache.extract_package(artifact, root, abi)
+            with zipfile.ZipFile(root / 'artifact', 'w') as z:
+                z.writestr(f'{abi}.zip', inner.getvalue())
+            result = cache.extract_package(root / 'artifact', root, abi)
+            self.assertEqual(result, root / abi[:2] / f'{abi}.zip')
+            self.assertEqual(result.read_bytes(), inner.getvalue())
+
+    def test_application_version_does_not_invalidate_dependency_namespace(self):
+        import shutil
+        with tempfile.TemporaryDirectory() as directory:
+            root = pathlib.Path(directory)
+            for folder in ['config', 'patches/dependencies', 'scripts']:
+                (root / folder).mkdir(parents=True, exist_ok=True)
+            for name in ['config/versions.json', 'config/vcpkg.json', 'config/cache.json',
+                         'config/arm64-native.cmake', 'scripts/dependencies.ps1']:
+                shutil.copyfile(ROOT / name, root / name)
+            for p in (ROOT / 'patches/dependencies').glob('*.patch'):
+                shutil.copyfile(p, root / 'patches/dependencies' / p.name)
+            before = cache.namespace(root)
+            lock = json.loads((root / 'config/versions.json').read_text())
+            lock['upstream']['version'] = '999.0.0'
+            (root / 'config/versions.json').write_text(json.dumps(lock))
+            manifest = json.loads((root / 'config/vcpkg.json').read_text())
+            manifest['version-string'] = '999.0.0'
+            (root / 'config/vcpkg.json').write_text(json.dumps(manifest))
+            self.assertEqual(before, cache.namespace(root))
+            with (root / 'config/arm64-native.cmake').open('a') as f:
+                f.write('\nset(VCPKG_CRT_LINKAGE static)\n')
+            self.assertNotEqual(before, cache.namespace(root))
+
+
+if __name__ == '__main__':
+    unittest.main()

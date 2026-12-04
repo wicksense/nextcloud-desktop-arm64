@@ -43,6 +43,9 @@ def main(work, project):
     shutil.copyfile(work / 'source-lock.json', out / 'source-lock.json')
     shutil.copyfile(project / 'config/versions.json', out / 'toolchain-lock.json')
     shutil.copyfile(project / 'patches/manifest.json', out / 'patch-manifest.json')
+    for name in ('cache-restore.json', 'dependency-timing.json'):
+        if (work / 'logs' / name).exists():
+            shutil.copyfile(work / 'logs' / name, out / name)
     authoring = out / 'installer-authoring'
     authoring.mkdir()
     for p in sorted((work / 'msi-sources').iterdir()):

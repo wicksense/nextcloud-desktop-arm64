@@ -59,7 +59,7 @@
     "architecture": "ARM64",
     "updater": false,
     "crashReporter": false,
-    "binaryCache": false,
+    "binaryCache": true,
     "releaseApproved": false
   }
 }

@@ -63,7 +63,10 @@ images are serviced rather than immutable. MSI product GUIDs, timestamps, debug
 paths and archive metadata vary. This is an auditable pinned-input build design,
 not a demonstrated bit-for-bit reproducible build.
 
-No dependency/build caches are shared, so PRs cannot poison a trusted binary
-cache. Cold builds trade speed for a simpler trust boundary. If runner disk/time
-limits are reached, retain the failure logs and use a larger isolated native ARM64
-runner; any future cache must be separately reviewed for trust and integrity.
+A separate default-branch dependency producer persists immutable per-ABI vcpkg
+artifacts immediately. Client/candidate/PR artifacts are never accepted as cache
+inputs. Base, QML and remaining dependency phases run on separate native runners;
+a fresh warm job requires a complete cache before calling the client build.
+The uncached source build remains available. See
+[build-performance.md](build-performance.md) for integrity, provenance, source
+retention and the decision to retain patched source Qt.

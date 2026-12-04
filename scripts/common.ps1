@@ -85,7 +85,12 @@ function Enter-NativeToolchain {
     $env:VCPKG_BINARY_SOURCES = 'clear'
     $env:VCPKG_DEFAULT_TRIPLET = 'arm64-native'
     $env:VCPKG_DEFAULT_HOST_TRIPLET = 'arm64-native'
-    $env:VCPKG_MAX_CONCURRENCY = '4'
-    $env:CMAKE_BUILD_PARALLEL_LEVEL = '4'
+    $jobs = [Math]::Min(4, [Environment]::ProcessorCount)
+    if ($env:NC_BUILD_JOBS) {
+        if ($env:NC_BUILD_JOBS -notmatch '^[1-8]$') { throw 'NC_BUILD_JOBS must be 1 through 8.' }
+        $jobs = [Math]::Min([int]$env:NC_BUILD_JOBS, [Environment]::ProcessorCount)
+    }
+    $env:VCPKG_MAX_CONCURRENCY = [string]$jobs
+    $env:CMAKE_BUILD_PARALLEL_LEVEL = [string]$jobs
     $env:QT_QPA_PLATFORM = 'offscreen'
 }

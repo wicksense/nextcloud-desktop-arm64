@@ -28,7 +28,8 @@ pins and patch stack, then opens a **draft** PR changing only
 It does not edit `config/versions.json`. Existing PRs (including closed candidates)
 prevent repeat daily builds for that tag. There is no automatic force-push,
 AI patch repair, test skipping, release replacement or publication. Re-run failed
-candidates manually after investigating. No shared dependency cache is used.
+candidates manually after investigating. Only the separate trusted dependency producer
+can populate accepted per-package caches; see [build performance](build-performance.md).
 
 The PR writer is a separate fixed-code job with write permissions. Compilation
 has read-only permissions. GitHub's default token does not trigger ordinary PR

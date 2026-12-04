@@ -1,0 +1,16 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+name: Source dependencies with incremental package persistence
+description: Runs only reviewed dependency recipes; uploads each finished vcpkg binary archive.
+inputs:
+  phase:
+    description: Dependency graph phase
+    required: true
+  cold:
+    description: Ignore caches from earlier workflow runs
+    default: 'false'
+  verify-only:
+    description: Require every package to be restored from cache
+    default: 'false'
+runs:
+  using: node24
+  main: main.js

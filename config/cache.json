@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "namespaceVersion": 1,
+  "provider": "github-actions-artifacts",
+  "retentionDays": 30,
+  "producerWorkflow": "build-dependencies.yml",
+  "uploader": {
+    "repository": "https://github.com/actions/upload-artifact.git",
+    "commit": "b7c566a772e6b6bfb58ed0dc250532a479d7789f"
+  }
+}

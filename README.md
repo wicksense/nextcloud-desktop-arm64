@@ -23,7 +23,8 @@ The repository minimizes divergence from official Nextcloud application logic.
 Its two Nextcloud patches touch CMake/WiX build files only; a third patch retains
 Nextcloud's Qt HSTS fix. Source/patch identity, Qt recipe tree, vcpkg registry,
 source hashes and Action commit SHAs are pinned. Runtime dependencies build from
-source, with ARM64 deployment checks and no shared binary cache.
+source, with ARM64 deployment checks. A separate trusted dependency workflow persists
+completed vcpkg packages; candidate/client jobs only consume its verified artifacts.
 
 Trust still includes the official maintainers, GitHub runner images, Microsoft's
 compiler/SDK/CRT and vcpkg tools, Qt/KDE dependencies, and official WiX 5 signed
@@ -182,3 +183,15 @@ complete corresponding-source bundle and license obligations before publication.
 Nextcloud is a trademark of its respective owner; this project is not an official
 Nextcloud distribution. The two unofficial ports are acknowledged as technical
 references in [research.md](docs/research.md) and the [patch register](patches/README.md).
+
+## Build time and cache operations
+
+Run **Native ARM64 dependency cache and benchmark** once to populate per-package
+caches and automatically continue through warm verification and the client build.
+Use `cold=true` for a measured cold graph; ordinary retries use `cold=false`.
+Completed package uploads survive later build failures and timeouts for 30 days.
+The client workflow also supports `source_only=true` for an uncached source build.
+See [build-performance.md](docs/build-performance.md) for trust boundaries, timings,
+resource diagnostics and the official Qt binary evaluation. Precompiled Qt 6.11.2
+is currently blocked by the retained HSTS patch requirement. No releases are
+automatically published by the dependency workflow.

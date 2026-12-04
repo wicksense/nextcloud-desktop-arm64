@@ -1,0 +1,138 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+name: Native ARM64 dependency cache and benchmark
+on:
+  workflow_dispatch:
+    inputs:
+      cold:
+        description: 'Benchmark a cold graph (reuse only packages built in this run)'
+        type: boolean
+        default: false
+      jobs:
+        description: 'Compiler processes, capped at the runner CPU count'
+        type: choice
+        options: ['4', '3', '2', '1']
+        default: '4'
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: trusted-arm64-dependency-producer
+  cancel-in-progress: false
+jobs:
+  base:
+    if: github.ref_name == github.event.repository.default_branch
+    runs-on: windows-11-arm
+    timeout-minutes: 350
+    env:
+      GH_TOKEN: ${{ github.token }}
+      CACHE_DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+      NC_BUILD_JOBS: ${{ inputs.jobs }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Portable checks
+        shell: pwsh
+        run: |
+          python -m unittest discover -s tests -v
+          if ($LASTEXITCODE -ne 0) { throw 'Portable tests failed.' }
+          ./scripts/test-syntax.ps1
+      - name: Qt Base and native foundation packages
+        uses: ./tools/dependency-build
+        with:
+          phase: base
+          cold: ${{ inputs.cold }}
+      - name: Diagnostics
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: dependency-base-diagnostics
+          path: |
+            ${{ runner.temp }}/nc/logs/**
+            ${{ runner.temp }}/nc/vcpkg/buildtrees/**/*.log
+          retention-days: 30
+  qml:
+    needs: base
+    runs-on: windows-11-arm
+    timeout-minutes: 350
+    env:
+      GH_TOKEN: ${{ github.token }}
+      CACHE_DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+      NC_BUILD_JOBS: ${{ inputs.jobs }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: QML, Quick, controls and shader tools
+        uses: ./tools/dependency-build
+        with:
+          phase: qml
+          cold: ${{ inputs.cold }}
+      - name: Diagnostics
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: dependency-qml-diagnostics
+          path: |
+            ${{ runner.temp }}/nc/logs/**
+            ${{ runner.temp }}/nc/vcpkg/buildtrees/**/*.log
+          retention-days: 30
+  full:
+    needs: qml
+    runs-on: windows-11-arm
+    timeout-minutes: 350
+    env:
+      GH_TOKEN: ${{ github.token }}
+      CACHE_DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+      NC_BUILD_JOBS: ${{ inputs.jobs }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Remaining Qt, KDE, credential and test dependencies
+        uses: ./tools/dependency-build
+        with:
+          phase: full
+          cold: ${{ inputs.cold }}
+      - name: Diagnostics
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: dependency-full-diagnostics
+          path: |
+            ${{ runner.temp }}/nc/logs/**
+            ${{ runner.temp }}/nc/vcpkg/buildtrees/**/*.log
+          retention-days: 30
+  warm:
+    needs: full
+    runs-on: windows-11-arm
+    timeout-minutes: 45
+    env:
+      GH_TOKEN: ${{ github.token }}
+      CACHE_DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+      NC_BUILD_JOBS: ${{ inputs.jobs }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Benchmark fresh-runner cache restore without source fallback
+        uses: ./tools/dependency-build
+        with:
+          phase: full
+          cold: 'true'
+          verify-only: 'true'
+      - name: Diagnostics
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: dependency-warm-benchmark
+          path: ${{ runner.temp }}/nc/logs/**
+          retention-days: 30
+  client:
+    needs: warm
+    uses: ./.github/workflows/build-arm64.yml
+    permissions:
+      contents: read
+      actions: read
+      id-token: write
+      attestations: write
