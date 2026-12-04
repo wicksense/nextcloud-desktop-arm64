@@ -8,7 +8,8 @@ the build.
 
 **Status: native client compilation passed; test and installer validation remain.**
 No installer has been created or validated. The full native build and 76 upstream
-tests passed; a date-field unit test is under investigation. Portable regression
+tests passed; a date-field unit failure was traced to an upstream UTC/local boundary bug.
+See the [build reassessment](docs/reassessment.md) before another full build. Portable regression
 tests, patch checks and syntax/workflow validation have passed. The complete
 evidence matrix and unperformed tests are in [testing.md](docs/testing.md).
 Do not treat these scripts as a tested production client.
@@ -174,8 +175,8 @@ source, installer and validation evidence.
 
 ## Known limitations
 
-- Complete client compilation, installer creation, CTest and runtime verification
-  have not yet passed. Isolated-server sync and physical-device tests have not run.
+- Complete native client compilation passed. The full CTest suite, installer
+  creation and installed runtime verification have not yet passed. Isolated-server sync and physical-device tests have not run.
   All user-facing sync features
   remain unvalidated by this project until corresponding tests complete.
 - CfApi files-on-demand and Explorer integration are required build components;

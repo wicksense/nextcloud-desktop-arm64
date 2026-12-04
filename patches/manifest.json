@@ -20,6 +20,11 @@
       "path": "patches/nextcloud/0003-static-installer-helper-runtime.patch",
       "sha256": "9ef6ad0a43962c1b3802d0b02b9838097373325ea8805769c782b5d216a45325",
       "target": "nextcloud"
+    },
+    {
+      "path": "patches/nextcloud/0004-date-boundaries-utc.patch",
+      "sha256": "51b0258b56bc7babe72e465f4147715d91a4f57fb6c6389543661b7fd058bdae",
+      "target": "nextcloud"
     }
   ]
 }

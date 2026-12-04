@@ -103,8 +103,12 @@ tests and device tests in issue 1677 are third-party claims, not our validation.
 A lightweight orchestration repository can preserve the sync, authentication,
 credential, TLS and filesystem application code unchanged. Small patches to
 official build/installer files and a Qt dependency security fix suffice as the
-intended build path; compilation still needs to prove that path on Windows.
-Unrelated updater/datefield patches from the port are deliberately excluded.
+intended build path; the complete native client compilation subsequently passed. A date-only
+correctness patch is additionally needed to resolve a demonstrated upstream test
+failure; it is not an ARM64 code-generation workaround.
+Fork updater changes remain excluded. A later diagnostic proved an upstream
+date-boundary defect; its two-line UTC correction is explicitly reviewed in
+[reassessment.md](reassessment.md). This is the sole application behavior patch.
 `BUILD_UPDATER=OFF` uses an existing upstream option and prevents installation
 of the official x64 update. Updates are manually approved MSI installations.
 
@@ -145,6 +149,6 @@ The local host is Linux x64, with no Windows SDK/MSVC and initially no PowerShel
 GitHub CLI authentication was subsequently verified through the VM's existing
 account. The repository is now hosted publicly after the [visibility audit](publication-audit.md),
 and actual native Windows ARM64 CI builds have begun. Compiler setup and several
-dependency compilations succeeded in the initial attempts; no complete client/MSI
-build or feature validation has yet been established. Physical-device tests remain
+dependency compilations succeeded in the initial attempts; complete native client compilation has passed, but no MSI or installed-client
+feature validation has yet been established. Physical-device tests remain
 separate from hosted CI.

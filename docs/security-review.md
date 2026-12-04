@@ -9,7 +9,7 @@ Public source and passing GitHub Actions runs are insufficient evidence of trust
 Official stable source: `ff17eae15133515d7bf9031f47cc6be271b140ca` (35.0.5).
 Comparisons use the exact merge bases in [research.md](research.md).
 The full fork deltas were inspected, including workflows and packaging scripts.
-Only build-only changes are eligible for adoption; neither fork is a build input.
+Build changes and the explicitly reviewed two-line date-boundary correction are adopted; neither fork is a build input.
 No fork binaries, keys or certificates were downloaded or executed.
 
 The exact per-file inventory and diff hashes are recorded in
@@ -18,13 +18,13 @@ limited to README, its Craft patcher and three workflows; its workflow reference
 additional missing build/test helpers. krotkeN's nineteen-file delta includes
 the CMake/WiX files listed in the patch register, two CI workflows, a separate
 MSI packager, update-XML generator, one Windows defaults batch file, datefield
-application code, updater header/implementation and three test files. The datefield
-and updater changes have no demonstrated ARM64 compilation requirement and are
-excluded. Tests are run from the official source without importing fork assertions.
+application code, updater header/implementation and three test files. The updater changes remain excluded. Two date-boundary conversions are now adopted
+after native diagnostic 47443332321 demonstrated a real UTC/local date defect;
+see [reassessment.md](reassessment.md). Tests still use official assertions.
 
 | Surface | Dudiebug delta | krotkeN delta | Decision / remaining risk |
 | --- | --- | --- | --- |
-| Sync, network, filesystem | Application source unchanged | Datefield UTC behavior changes | Keep official application code. Existing upstream defects remain possible. |
+| Sync, network, filesystem | Application source unchanged | Datefield UTC behavior changes | Retain sync/network/filesystem code; the documented date-only UTC correction changes GUI boundary conversion only. |
 | Authentication, credentials | Unchanged | No credential-storage change in compared delta | Build official QtKeychain; do not enable token-only auth. Test Windows secure storage on a device. |
 | TLS | OpenSSL target recipe change | Qt/OpenSSL deployment; updater redirect policy change | Keep official TLS validation, deploy TLS plugins; retain Qt HSTS fix. No certificate bypass. |
 | Telemetry | No application delta | No custom app telemetry delta identified | No added telemetry; disable vcpkg/dotnet metrics. Existing upstream reporting is not audited end-to-end. |
@@ -83,6 +83,13 @@ build and attest WiX and the Microsoft toolchain before using this pipeline.
   environment and an explicit workflow dispatch selecting a successful trusted
   build. Configure required human reviewers before enabling it.
 
+The compiled application checkpoint is a separate, run-local debugging artifact,
+never accepted by the dependency-cache reader. Its SHA-256 is bound to the compile
+job output, not trusted solely from a checksum inside the same artifact. Validation
+requires matching orchestration/patch identity, paths, image, compiler and SDK.
+Failed tests remain failed even when installer steps run for diagnosis. Verified
+bundles/attestations still require every required stage to succeed.
+
 ## Installer and update policy
 
 Upstream's helper subtree requests a static CRT by replacing `/MD` in flag
@@ -93,8 +100,9 @@ Nextcloud build patch sets that property only for the helper subtree, preserving
 upstream's static-runtime intent. The MSI binary audit additionally rejects
 Visual C++ redistributable DLL imports: a serviced build runner already has those
 DLLs, which could otherwise hide failure on a clean laptop before app-local CRT
-files are installed. This correction still requires a new native build and MSI
-verification; source inspection is not a successful installation test.
+files are installed. Diagnostic 47443332321 compiled the helper as AA64 with only Windows system
+imports; the standalone-runtime check passed. Complete MSI verification remains
+unperformed; this is not an installation test.
 
 The upstream install directory, account/configuration identity, protocol and COM
 registration are retained. The MSI display name explicitly says unofficial ARM64;
@@ -117,7 +125,9 @@ self-signed root certificate from an unofficial README.
 
 1. Native client compilation, the dependency graph and native Qt API gate passed.
    CTest passed 76 tests before failing at DateFieldBackendTest; 27 tests remain
-   unrun. Installed-client loader tests and MSI execution have not occurred.
+   unrun. Diagnostic 47443332321 identified the boundary conversion defect in Pacific
+   time; a narrow UTC correction and targeted regression are prepared. Installed-client
+   loader tests and MSI execution have not occurred.
 2. Native CfApi, Explorer COM activation, DPAPI/credential storage, OAuth, upgrade
    migration and loss/recovery behavior need Windows ARM64 tests.
 3. Unsigned packages can trigger SmartScreen and enterprise policy restrictions.

@@ -10,7 +10,7 @@ On 2026-12-04, the development host was Linux x64. The following checks complete
 | PowerShell script parsing | Passed using official PowerShell 7.7.0 |
 | MSI inspection C# compilation | Passed; Windows API execution not performed |
 | Workflow YAML parsing and actionlint 1.7.12 | Passed |
-| All three Nextcloud patches on official 35.0.5 | Applied cleanly; `git diff --check` passed |
+| All four Nextcloud patches on official 35.0.5 | Applied cleanly; `git diff --check` passed |
 | Qt source archive SHA-512 and HSTS patch context | Matched pinned recipe; patch check passed |
 | Official fetch script | Retrieved tag, verified pinned commit and source version |
 | Live read-only maintenance discovery | Found 35.0.5; no newer candidate or official ARM64 artifact observed |
@@ -24,7 +24,8 @@ On 2026-12-04, the development host was Linux x64. The following checks complete
 | Corrected source graph and Qt feature gate | Base, icons, QML, remaining dependencies and cache-only warm gate all passed; required session-management/OpenGL API compiled and linked natively. [Run](https://github.com/wicksense/nextcloud-desktop-arm64/actions/runs/47423275878) |
 | Corrected cache-only installation | All 38 required packages installed with compilation forbidden; 145.45s transfer + 75.20s preparation/install/preflight = 3m41s. 50 cached ABIs include 12 superseded Qt variants; they are not 50 installed packages. |
 | Complete native client compilation | **Passed** in [client run](https://github.com/wicksense/nextcloud-desktop-arm64/actions/runs/47438468033); main executable linked at 22:46:21 UTC |
-| Upstream CTest | 76 passed, `DateFieldBackendTest` failed, 27 not run because the suite stops on failure; 104 discovered. Detailed diagnostic run required; no failure waived. |
+| Upstream CTest | 76 passed, `DateFieldBackendTest` failed, 27 not run because the suite stops on failure; 104 discovered. Diagnostic 47443332321 confirmed a UTC/local boundary conversion failure under Pacific time; no failure waived. |
+| Native installer helper diagnostic | AA64 compilation and system-only import audit passed in run 47443332321; not an MSI installation test |
 | MSI creation and verification | **Not performed**; blocked by the test failure |
 | Installed application startup, runtime imports and MSI execution | **Not performed** |
 | Live isolated sync integration and physical device tests | **Not performed** |
@@ -41,6 +42,34 @@ produce a verified installer. Normal CTest failures also trigger a diagnostic
 rerun where a matching executable exists; the original failure still fails the
 build even if that rerun passes. Test environment/timezone and temporary CTest
 logs are retained, so a future failure need not require a blind full rebuild.
+
+## Reusing compiled outputs
+
+See [reassessment.md](reassessment.md) for the failed-run audit. The compile job
+now checkpoints its working tree before staging, tests or MSI execution. Rerun the
+validation job to reuse compiled binaries without rebuilding dependencies or the
+application. Each stage can also be invoked on the matching extracted checkpoint:
+
+```powershell
+./scripts/run-build-stage.ps1 -WorkDir D:/a/_temp/nc -Stage InstallToStage
+./scripts/run-build-stage.ps1 -WorkDir D:/a/_temp/nc -Stage UpstreamTests
+./scripts/run-build-stage.ps1 -WorkDir D:/a/_temp/nc -Stage Package
+./scripts/run-build-stage.ps1 -WorkDir D:/a/_temp/nc -Stage Verify
+```
+
+Source/patch identity, image, compiler, SDK and physical path must match. The
+checkpoint has three-day retention; dependency artifacts retain thirty days.
+All registered upstream tests now run to expose later failures. Packaging and
+verification have independent steps even after a test failure, but the workflow
+remains failed and emits no verified bundle. A diagnostic MSI is **unverified**
+and is not a published release. Checkpoint/restore and MSI stages still need their
+first native execution; local syntax checks do not establish that they work.
+
+The diagnostic workflow's `date_boundary_probe=true` option compiles only the
+actual date backend with cached Qt Core, on official and then patched source.
+Original failure in Pacific time must reproduce; patched results must pass in
+Pacific, UTC and Tokyo. It restores the original timezone in `finally`. This
+focused regression does not replace upstream CTest.
 
 ## Automated pipeline gates
 

@@ -6,6 +6,7 @@ param(
     [ValidatePattern('^([a-f0-9]{40})?$')][string]$ExpectedCommit,
     [string]$CacheDir,
     [switch]$SourceOnly,
+    [ValidateSet('All','Compile')][string]$Phase = 'All',
     [ValidatePattern('^([A-Za-z][A-Za-z0-9_]*Test)?$')][string]$DiagnosticTest
 )
 . "$PSScriptRoot/common.ps1"
@@ -110,30 +111,6 @@ try {
         return
     }
     Invoke-Checked cmake @('--build',"$WorkDir/client-build",'--parallel',$env:CMAKE_BUILD_PARALLEL_LEVEL)
-    $env:PATH = "$WorkDir/client-build/bin;$env:PATH"
-    try {
-        Invoke-Checked ctest @('--test-dir',"$WorkDir/client-build",'--output-on-failure','--timeout','300',
-            '--no-tests=error','--stop-on-failure','--output-junit',"$WorkDir/logs/ctest.xml")
-    } catch {
-        $ctestFailure = $_
-        $failedTests = "$WorkDir/client-build/Testing/Temporary/LastTestsFailed.log"
-        if (Test-Path $failedTests) {
-            foreach ($line in Get-Content $failedTests) {
-                if ($line -match '^\d+:([A-Za-z][A-Za-z0-9_]*Test)$') {
-                    $name = $Matches[1]
-                    if (Test-Path "$WorkDir/client-build/bin/$name.exe") {
-                        try { & "$PSScriptRoot/diagnose-test.ps1" -WorkDir $WorkDir -TestName $name }
-                        catch { Write-Warning "Additional diagnostic result: $($_.Exception.Message)" }
-                    }
-                }
-            }
-        }
-        # A diagnostic rerun never overrides the original failed test gate.
-        throw $ctestFailure
-    }
-    Invoke-Checked cmake @('--install',"$WorkDir/client-build")
-    & "$PSScriptRoot/package.ps1" -WorkDir $WorkDir
-    & "$PSScriptRoot/verify-build.ps1" -WorkDir $WorkDir
     @{
         runnerImage = $env:ImageOS; runnerImageVersion = $env:ImageVersion
         windowsVersion = [Environment]::OSVersion.VersionString
@@ -143,7 +120,15 @@ try {
         cmake = (& cmake --version | Select-Object -First 1)
         ninja = (& ninja --version); python = (& python --version); dotnet = (& dotnet --version)
         orchestrationCommit = $env:GITHUB_SHA
-    } | ConvertTo-Json | Set-Content "$WorkDir/output/toolchain-info.json"
-    Invoke-Checked python @("$PSScriptRoot/make-evidence.py", $WorkDir, $script:ProjectRoot)
+    } | ConvertTo-Json | Set-Content "$WorkDir/logs/toolchain-info.json"
+    @{ workPath = $WorkDir; orchestrationCommit = $env:GITHUB_SHA
+       upstreamCommit = $sourceLock.commit
+       patchesSha256 = (Get-FileHash "$script:ProjectRoot/patches/manifest.json").Hash
+       vcToolsVersion = $env:VCToolsVersion; windowsSdkVersion = $env:WindowsSDKVersion
+       imageVersion = $env:ImageVersion } | ConvertTo-Json | Set-Content "$WorkDir/logs/compiled-checkpoint.json"
+    if ($Phase -eq 'Compile') { return }
+    foreach ($stage in @('InstallToStage','UpstreamTests','Package','Verify','Evidence')) {
+        & "$PSScriptRoot/run-build-stage.ps1" -WorkDir $WorkDir -Stage $stage
+    }
     Write-Host "Verified candidate artifacts: $WorkDir/output (publication requires separate approval)."
 } finally { Stop-Transcript }

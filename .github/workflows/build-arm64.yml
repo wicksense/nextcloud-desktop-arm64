@@ -38,6 +38,8 @@ jobs:
   build:
     runs-on: windows-11-arm
     timeout-minutes: 360
+    outputs:
+      checkpoint_sha256: ${{ steps.checkpoint.outputs.sha256 }}
     permissions:
       contents: read
       actions: read
@@ -58,7 +60,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: python scripts/dependency-cache.py restore --work "$env:RUNNER_TEMP/nc" --cache "$env:RUNNER_TEMP/bc"
-      - name: Compile, test, package and verify
+      - name: Compile native application
+        id: compile
         env:
           REQUESTED_TAG: ${{ inputs.upstream_tag }}
           EXPECTED_COMMIT: ${{ inputs.expected_commit }}
@@ -66,14 +69,23 @@ jobs:
         run: |
           # Short physical paths also remain accessible to Windows Installer's
           # service, which runs in a different logon session from the compiler.
-          ./scripts/build-arm64.ps1 -WorkDir "$env:RUNNER_TEMP/nc" -UpstreamTag $env:REQUESTED_TAG -ExpectedCommit $env:EXPECTED_COMMIT -CacheDir "$env:RUNNER_TEMP/bc" -SourceOnly:($env:SOURCE_ONLY -eq 'true')
-      - name: Upload verified installer, hashes, SBOM and source evidence
+          ./scripts/build-arm64.ps1 -WorkDir "$env:RUNNER_TEMP/nc" -UpstreamTag $env:REQUESTED_TAG -ExpectedCommit $env:EXPECTED_COMMIT -CacheDir "$env:RUNNER_TEMP/bc" -SourceOnly:($env:SOURCE_ONLY -eq 'true') -Phase Compile
+      - name: Preserve compiled application and all test/installer inputs
+        id: checkpoint
+        run: |
+          # This archive is run-local debugging state, never a dependency cache
+          # input. Keep compiled objects for targeted incremental compilation.
+          $archive = "$env:RUNNER_TEMP/compiled-arm64.tar.gz"
+          tar -czf $archive --exclude=./vcpkg/buildtrees --exclude=./vcpkg/packages -C "$env:RUNNER_TEMP/nc" .
+          if ($LASTEXITCODE -ne 0) { throw 'Compiled checkpoint archive failed.' }
+          "sha256=$((Get-FileHash $archive -Algorithm SHA256).Hash)" >> $env:GITHUB_OUTPUT
+      - name: Upload compiled checkpoint before any upstream tests or MSI steps
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
-          name: native-arm64-installer
-          path: ${{ runner.temp }}/nc/verified-build.zip
+          name: arm64-compiled-checkpoint
+          path: ${{ runner.temp }}/compiled-arm64.tar.gz
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 3
           compression-level: 0
       - name: Upload diagnostics
         if: always()
@@ -92,8 +104,86 @@ jobs:
             ${{ runner.temp }}/nc/output/*.json
           if-no-files-found: warn
           retention-days: 14
-  attest:
+  validate:
     needs: build
+    runs-on: windows-11-arm
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          name: arm64-compiled-checkpoint
+          path: ${{ runner.temp }}/checkpoint
+      - name: Restore compiled state without compiling dependencies or application
+        id: restore
+        env:
+          EXPECTED_SHA256: ${{ needs.build.outputs.checkpoint_sha256 }}
+        run: |
+          $archive = "$env:RUNNER_TEMP/checkpoint/compiled-arm64.tar.gz"
+          if ($env:EXPECTED_SHA256 -cnotmatch '^[A-F0-9]{64}$' -or
+              (Get-FileHash $archive -Algorithm SHA256).Hash -cne $env:EXPECTED_SHA256) {
+            throw 'Compiled checkpoint SHA-256 mismatch.'
+          }
+          New-Item -ItemType Directory -Force "$env:RUNNER_TEMP/nc" | Out-Null
+          tar -xzf $archive -C "$env:RUNNER_TEMP/nc"
+          if ($LASTEXITCODE -ne 0) { throw 'Compiled checkpoint extraction failed.' }
+      - name: Copy compiled application into installer staging
+        id: stage
+        run: ./scripts/run-build-stage.ps1 -WorkDir "$env:RUNNER_TEMP/nc" -Stage InstallToStage
+      - name: Run all upstream tests and retain every failure
+        id: tests
+        if: ${{ !cancelled() && steps.restore.outcome == 'success' }}
+        run: ./scripts/run-build-stage.ps1 -WorkDir "$env:RUNNER_TEMP/nc" -Stage UpstreamTests
+      - name: Generate installer independently of the test outcome
+        id: package
+        if: ${{ !cancelled() && steps.stage.outcome == 'success' }}
+        run: ./scripts/run-build-stage.ps1 -WorkDir "$env:RUNNER_TEMP/nc" -Stage Package
+      - name: Verify installer architecture, runtime, install and uninstall
+        id: verify
+        if: ${{ !cancelled() && steps.package.outcome == 'success' }}
+        run: ./scripts/run-build-stage.ps1 -WorkDir "$env:RUNNER_TEMP/nc" -Stage Verify
+      - name: Retain MSI for diagnosis; this artifact has no release approval
+        if: ${{ !cancelled() && steps.package.outcome == 'success' }}
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: unverified-arm64-msi
+          path: ${{ runner.temp }}/nc/output/*.msi
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
+      - name: Assemble evidence only after every required test and verification passed
+        id: evidence
+        if: ${{ !cancelled() && steps.tests.outcome == 'success' && steps.verify.outcome == 'success' }}
+        run: ./scripts/run-build-stage.ps1 -WorkDir "$env:RUNNER_TEMP/nc" -Stage Evidence
+      - name: Upload verified installer, hashes, SBOM and source evidence
+        if: ${{ !cancelled() && steps.evidence.outcome == 'success' }}
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: native-arm64-installer
+          path: ${{ runner.temp }}/nc/verified-build.zip
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 0
+      - name: Retain all stage diagnostics including failed upstream tests
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: arm64-validation-diagnostics
+          path: |
+            ${{ runner.temp }}/nc/logs/**
+            ${{ runner.temp }}/nc/source-lock.json
+            ${{ runner.temp }}/nc/client-build/Testing/Temporary/**
+            ${{ runner.temp }}/nc/msi-sources/**
+            ${{ runner.temp }}/nc/output/*.json
+          if-no-files-found: warn
+          retention-days: 14
+  attest:
+    needs: validate
     if: github.event_name != 'pull_request' && github.ref_name == github.event.repository.default_branch && (github.event.repository.private == false || vars.ENABLE_ATTESTATIONS == 'true')
     runs-on: ubuntu-latest
     permissions:

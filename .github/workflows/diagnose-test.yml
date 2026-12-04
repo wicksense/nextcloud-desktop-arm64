@@ -7,6 +7,10 @@ on:
         description: 'Original upstream test executable target; diagnostic only'
         type: string
         default: DateFieldBackendTest
+      date_boundary_probe:
+        description: 'Compile only the real date backend; compare original and patched behavior in three timezones'
+        type: boolean
+        default: false
 permissions:
   contents: read
   actions: read
@@ -25,10 +29,15 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: python scripts/dependency-cache.py restore --work "$env:RUNNER_TEMP/nc" --cache "$env:RUNNER_TEMP/bc"
       - name: Compile original test and retain detailed QtTest output
+        if: inputs.date_boundary_probe != true
         shell: pwsh
         env:
           DIAGNOSTIC_TEST: ${{ inputs.test_target }}
         run: ./scripts/build-arm64.ps1 -WorkDir "$env:RUNNER_TEMP/nc" -CacheDir "$env:RUNNER_TEMP/bc" -DiagnosticTest $env:DIAGNOSTIC_TEST
+      - name: Isolate UTC boundary regression without compiling the application
+        if: inputs.date_boundary_probe == true
+        shell: pwsh
+        run: ./scripts/test-date-boundaries.ps1 -WorkDir "$env:RUNNER_TEMP/nc" -CacheDir "$env:RUNNER_TEMP/bc"
       - name: Diagnostic evidence; never an installer or release
         if: always()
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
