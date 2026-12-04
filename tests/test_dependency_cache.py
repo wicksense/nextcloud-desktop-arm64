@@ -27,6 +27,16 @@ class CacheSecurityTests(unittest.TestCase):
             bad[key] = value
             self.assertFalse(cache.trusted_run(bad, 7, 42, 'main'), (key, value))
 
+    def test_repository_metadata_endpoint_has_no_trailing_slash(self):
+        from unittest.mock import patch, MagicMock
+        with patch.dict('os.environ', {'GITHUB_REPOSITORY': 'owner/repo', 'GH_TOKEN': 'synthetic'}):
+            client = cache.GitHub()
+        response = MagicMock()
+        response.__enter__.return_value = io.StringIO('{"id":42}')
+        with patch.object(client, 'request', return_value=response) as request:
+            self.assertEqual(client.json('')['id'], 42)
+            request.assert_called_once_with('https://api.github.com/repos/owner/repo')
+
     def test_redirect_never_forwards_token_to_blob_host(self):
         request = urllib.request.Request('https://api.github.com/repos/a/b/actions/artifacts/1/zip',
                                          headers={'Authorization': 'Bearer synthetic'})

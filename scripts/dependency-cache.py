@@ -67,7 +67,7 @@ class GitHub:
         self.opener = urllib.request.build_opener(SafeRedirect())
 
     def request(self, endpoint):
-        if not endpoint.startswith(self.base):
+        if endpoint != self.base.rstrip('/') and not endpoint.startswith(self.base):
             raise ValueError('Refuse token outside this repository API')
         headers = {'Accept': 'application/vnd.github+json', 'User-Agent': 'nextcloud-arm64-cache',
                    'X-GitHub-Api-Version': '2022-11-28'}
@@ -76,7 +76,7 @@ class GitHub:
         return self.opener.open(urllib.request.Request(endpoint, headers=headers), timeout=120)
 
     def json(self, path):
-        with self.request(self.base + path) as f:
+        with self.request(self.base + path if path else self.base.rstrip('/')) as f:
             return json.load(f)
 
     def pages(self, path, key, max_pages=10):
@@ -301,6 +301,9 @@ def produce(args):
                 return child.returncode
             time.sleep(3)
     finally:
+        if child.poll() is None:
+            child.terminate()
+            child.wait(timeout=30)
         samples = [json.loads(line) for line in (logs / 'resources.jsonl').read_text().splitlines()] if (logs / 'resources.jsonl').exists() else []
         busy = [x['cpuBusyPercent'] for x in samples if 'cpuBusyPercent' in x]
         available = [x['memoryAvailable'] for x in samples if 'memoryAvailable' in x]
@@ -317,9 +320,6 @@ def produce(args):
                 f.write(f"### Dependencies: {args.phase}\n\n```json\n{json.dumps(report, indent=2)}\n```\n")
         # On ordinary failures this runs after all finished archives were uploaded.
         # Hard runner termination can lose only an upload/package still in flight.
-        if child.poll() is None:
-            child.terminate()
-            child.wait(timeout=30)
 
 
 def main():
