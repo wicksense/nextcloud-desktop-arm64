@@ -58,8 +58,20 @@ function Enter-NativeToolchain {
     $vswhere = "${env:ProgramFiles(x86)}/Microsoft Visual Studio/Installer/vswhere.exe"
     $vs = & $vswhere -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.ARM64 -property installationPath
     if ($LASTEXITCODE -ne 0 -or !$vs) { throw 'Install Visual Studio C++ ARM64 tools and Windows SDK.' }
-    $dump = & cmd.exe /d /s /c "`"`"$vs/VC/Auxiliary/Build/vcvarsall.bat`" arm64 >nul && set`""
-    if ($LASTEXITCODE -ne 0) { throw 'vcvarsall arm64 failed.' }
+    # Pass cmd.exe its raw command line: PowerShell's native argument quoting
+    # otherwise adds another quote pair around the Visual Studio path.
+    $start = [Diagnostics.ProcessStartInfo]::new($env:ComSpec)
+    $start.Arguments = "/d /s /c `"`"$vs\VC\Auxiliary\Build\vcvarsall.bat`" arm64 >nul && set`""
+    $start.UseShellExecute = $false
+    $start.RedirectStandardOutput = $true
+    $start.RedirectStandardError = $true
+    $process = [Diagnostics.Process]::Start($start)
+    $stdout = $process.StandardOutput.ReadToEndAsync()
+    $stderr = $process.StandardError.ReadToEndAsync()
+    $process.WaitForExit()
+    if ($process.ExitCode -ne 0) { throw "vcvarsall arm64 failed: $($stderr.Result)" }
+    $dump = $stdout.Result -split '\r?\n'
+    $process.Dispose()
     foreach ($line in $dump) {
         if ($line -match '^([^=]+)=(.*)$') { [Environment]::SetEnvironmentVariable($Matches[1], $Matches[2], 'Process') }
     }
