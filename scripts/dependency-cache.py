@@ -155,8 +155,11 @@ def restore(cache, logs, current_run_only=False):
     workflow = api.json(f"actions/workflows/{config['producerWorkflow']}")
     if workflow['path'] != '.github/workflows/' + config['producerWorkflow']:
         raise ValueError('Cache workflow identity mismatch')
-    prefix = 'vcpkg-' + namespace() + '-'
-    source_prefix = 'vcpkgsrc-' + namespace() + '-'
+    namespaces = [namespace()] + config.get('compatibleNamespaces', [])
+    if any(not re.fullmatch(r'[a-f0-9]{24}', value) for value in namespaces):
+        raise ValueError('Invalid reviewed compatible cache namespace')
+    prefixes = [(source, value, ('vcpkgsrc-' if source else 'vcpkg-') + value + '-')
+                for value in namespaces for source in (False, True)]
     seen = set()
     evidence = []
     runs = api.pages(f"actions/workflows/{workflow['id']}/runs?branch={repo['default_branch']}&event=workflow_dispatch", 'workflow_runs', 1)
@@ -167,9 +170,12 @@ def restore(cache, logs, current_run_only=False):
             continue
         for item in api.pages(f"actions/runs/{run['id']}/artifacts", 'artifacts', 5):
             name = item['name']
-            is_source = name.startswith(source_prefix)
-            abi = name.removeprefix(source_prefix if is_source else prefix)
-            if (not (name.startswith(prefix) or is_source) or not re.fullmatch(ABI, abi)
+            match = next(((source, value, prefix) for source, value, prefix in prefixes if name.startswith(prefix)), None)
+            if match is None:
+                continue
+            is_source, producer_namespace, prefix = match
+            abi = name.removeprefix(prefix)
+            if (not re.fullmatch(ABI, abi)
                     or ('src-' if is_source else '') + abi in seen or item['expired']):
                 continue
             digest = item.get('digest', '')
@@ -191,7 +197,7 @@ def restore(cache, logs, current_run_only=False):
                        else extract_package(temporary, cache, abi))
             temporary.unlink()
             seen.add(('src-' if is_source else '') + abi)
-            evidence.append({'kind': 'source' if is_source else 'binary', 'abi': abi, 'run': run['id'], 'commit': run['head_sha'],
+            evidence.append({'kind': 'source' if is_source else 'binary', 'abi': abi, 'producerNamespace': producer_namespace, 'run': run['id'], 'commit': run['head_sha'],
                              'artifact': item['id'], 'artifactSha256': digest[7:],
                              'packageSha256': sha256(package), 'bytes': package.stat().st_size})
             print(f"Restored package {abi} from trusted dependency run {run['id']}", flush=True)
@@ -294,7 +300,7 @@ def produce(args):
                     # Save corresponding source inputs once before publishing a
                     # binary. They remain available even when later ports time out.
                     for source in sorted((work / 'downloads/vcpkg').glob('*')):
-                        if not source.is_file() or not source.name.endswith(('.tar.gz', '.tar.xz', '.tar.bz2', '.tgz', '.zip', '.7z', '.tar', '.patch')):
+                        if not source.is_file() or not source.name.endswith(('.tar.gz', '.tar.xz', '.tar.bz2', '.tgz', '.zip', '.7z', '.tar', '.patch', '.tar.zst')):
                             continue
                         stamp = (source.name, source.stat().st_size, source.stat().st_mtime_ns)
                         if stamp not in source_hashes:

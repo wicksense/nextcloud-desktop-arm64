@@ -186,3 +186,18 @@ existing recipe-pinned Strawberry Perl build tool) in
 artifact availability and the reader, not Windows installation or a full warm
 dependency benchmark. Twenty portable regression tests now pass locally, including embedded ABI and
 architecture mismatch rejection; earlier suites also passed on the native runner.
+
+The first producer failed after 6m28s when `--clean-after-build` deleted an
+archive while the uploader read it. Nine binary checkpoints remained finalized,
+including OpenSSL. A confirmed empty 22-byte download artifact from that race was
+removed; no invalid artifact was consumed. Cleanup now removes build trees and
+package staging directories while retaining downloads for persistence/evidence.
+The prior namespace is explicitly allowed as a reviewed migration: only cleanup
+behavior changed; pinned recipes, patches, features, compiler and triplet remain
+identical, and embedded package ABI/architecture plus vcpkg's checks still apply.
+A retry uses those valid packages rather than rebuilding them.
+
+The first 25 resource samples cover foundation packages, not QtDeclarative:
+mean whole-runner CPU busy time was 65.91%; minimum available physical memory was
+12,399,865,856 bytes of 17,169,387,520. No physical-memory pressure was observed in
+that interval. This does not establish the cause of the old Qt build's long run.

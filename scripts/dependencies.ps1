@@ -39,7 +39,7 @@ function Install-Dependencies {
     $manifest | ConvertTo-Json -Depth 20 | Set-Content "$manifestDir/vcpkg.json" -Encoding utf8
     $args = @('install', "--x-manifest-root=$manifestDir", "--x-install-root=$WorkDir/deps",
         "--overlay-ports=$WorkDir/overlay", "--overlay-triplets=$script:ProjectRoot/config",
-        '--triplet=arm64-native', '--host-triplet=arm64-native', '--clean-after-build', '--disable-metrics')
+        '--triplet=arm64-native', '--host-triplet=arm64-native', '--clean-buildtrees-after-build', '--clean-packages-after-build', '--disable-metrics')
     $env:VCPKG_BINARY_SOURCES = 'clear'
     if ($SourceOnly) { $args += '--no-binarycaching' }
     elseif ($CacheDir) {
