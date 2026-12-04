@@ -1,0 +1,35 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+name: Benchmark native ARM64 Base cache
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: arm64-base-cache-benchmark
+  cancel-in-progress: false
+jobs:
+  warm-base:
+    if: github.ref_name == github.event.repository.default_branch
+    runs-on: windows-11-arm
+    timeout-minutes: 45
+    env:
+      GH_TOKEN: ${{ github.token }}
+      CACHE_DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+      NC_BUILD_JOBS: '4'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Measure Base restore on a fresh native runner; source builds forbidden
+        uses: ./tools/dependency-build
+        with:
+          phase: base
+          verify-only: 'true'
+      - name: Benchmark evidence
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: base-cache-benchmark
+          path: ${{ runner.temp }}/nc/logs/**
+          retention-days: 30

@@ -154,6 +154,10 @@ cold graph. Later phases may restore packages from that same run; earlier runs a
 ignored. After the complete graph, `warm` restores on another clean runner and
 passes `--only-binarycaching`: any missing ABI fails rather than hiding a rebuild.
 Then `client` calls the full native build. Use `cold=false` for normal retries.
+The separate **Benchmark native ARM64 Base cache** dispatch measures the complete
+Base graph on a fresh native runner as soon as that phase has finished; it also
+forbids source fallback. This gives an earlier real comparison while QML is still
+compiling, without interrupting either producer or the original client build.
 The client workflow's `source_only=true` and local `-SourceOnly` preserve the
 original uncached source path. Full verification and publication policy are intact.
 
@@ -172,3 +176,12 @@ Do not compare a failed partial graph with a successful full graph as a speedup.
 | Fresh-runner warm full graph | Pending actual workflow completion |
 
 No measured cold-to-warm speedup or successful installer is claimed yet.
+
+Initial live cache validation: producer
+[47393269373](https://github.com/wicksense/nextcloud-desktop-arm64/actions/runs/47393269373)
+uploaded packages before its Base job finished. A separate Linux download verified
+GitHub digests and restored four binary packages plus three source archives in
+27.66 seconds. The restored cmocka DLL is AA64. This demonstrates incremental
+artifact availability and the reader, not Windows installation or a full warm
+dependency benchmark. Nineteen portable regression tests passed locally after the
+metadata URL correction, and the previous eighteen passed on the native runner.
