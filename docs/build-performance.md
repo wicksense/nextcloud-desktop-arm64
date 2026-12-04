@@ -4,8 +4,8 @@
 
 Keep patched source Qt 6.11.2 as the supported build input. Persist each finished
 vcpkg binary package immediately, independently of the eventual client result.
-Split the source dependency graph into Base, QML/Quick and remaining packages on
-fresh native `windows-11-arm` runners, then verify a warm graph and build the client.
+Split the source dependency graph into Base, an SVG/tool smoke test, QML/Quick and remaining packages on
+fresh native `windows-11-arm` runners, then verify a warm graph. A separate workflow builds the client.
 Do not terminate an existing source build to deploy these changes.
 
 ## Official precompiled Qt evaluation
@@ -153,7 +153,7 @@ Dispatch **Native ARM64 dependency cache and benchmark** with `cold=true` for a
 cold graph. Later phases may restore packages from that same run; earlier runs are
 ignored. After the complete graph, `warm` restores on another clean runner and
 passes `--only-binarycaching`: any missing ABI fails rather than hiding a rebuild.
-Then `client` calls the full native build. Use `cold=false` for normal retries.
+A successful producer completion triggers the separate client workflow. Use `cold=false` for normal retries.
 The separate **Benchmark native ARM64 Base cache** dispatch measures the complete
 Base graph on a fresh native runner as soon as that phase has finished; it also
 forbids source fallback. This gives an earlier real comparison while QML is still
@@ -239,3 +239,37 @@ own 30-second deadline covering Qt initialization, rendering and shutdown, so
 subsequent CMake SVG calls cannot silently wait for hours. Installed-client
 verification clears build plugin/QML paths before testing the packaged client.
 The native renderer fix still requires its actual smoke test to run successfully.
+
+## Workflow isolation correction
+
+GitHub's artifact upload token is scoped to a workflow run. Placing a reusable
+client job in the dependency workflow would let application build code upload
+artifacts into an otherwise trusted producer run. Read-only repository permissions
+do not prevent that. The first design had this flaw; it was found during review
+and corrected before enabling the final producer-only workflow.
+
+[build-dependencies.yml](../.github/workflows/build-dependencies.yml) now contains
+only dependency compilation, reviewed local icon code and a synthetic SVG fixture.
+It exposes the `cache-producer-v2` job boundary and never calls a client workflow.
+[build-after-dependencies.yml](../.github/workflows/build-after-dependencies.yml)
+uses `workflow_run` to launch the client in a **different run** after producer
+success. Its artifacts are never cache inputs. A regression check enforces this
+separation. The explicit publication workflow still requires a separately approved
+manual native build; automatic candidate runs do not approve releases.
+
+The reader requires the producer-only boundary and rejects unknown job names.
+Two reviewed bootstrap runs have explicit run/commit/time snapshots in
+[cache.json](../config/cache.json); both completed with every client job skipped.
+Only artifacts created and last updated strictly before their frozen cutoffs are
+accepted. Later reruns or a client cannot extend these immutable snapshots.
+The active superseded orchestration is left running; its cache entries are
+quarantined unless a separate review records a safe dependency-only snapshot.
+GitHub timestamps/digests and artifact immutability remain trust assumptions, not
+independent proof of trustworthy binaries.
+
+Cache namespace inputs exclude retention, boundary markers, migration snapshots
+and compatible-namespace policy, which do not change compiled library inputs.
+Library recipes, patches, manifest features, triplet, compiler ABI and the
+dependency preparation script still govern compatibility. This avoids rebuilding
+dependencies merely to tighten a cache access policy. The prior namespace is
+explicitly retained when adding the SVG-only phase: its library inputs are unchanged.

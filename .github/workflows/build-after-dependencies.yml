@@ -1,0 +1,18 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+name: Build client after dependency cache
+on:
+  workflow_run:
+    workflows: ['Native ARM64 dependency cache and benchmark']
+    types: [completed]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  client:
+    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == github.event.repository.default_branch && github.event.workflow_run.head_repository.full_name == github.repository
+    uses: ./.github/workflows/build-arm64.yml
+    permissions:
+      contents: read
+      actions: read
+      id-token: write
+      attestations: write

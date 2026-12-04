@@ -4,7 +4,7 @@
 const { spawnSync } = require('node:child_process');
 const path = require('node:path');
 const phase = process.env.INPUT_PHASE;
-if (!['base', 'qml', 'full'].includes(phase)) throw new Error('Invalid phase');
+if (!['base', 'icons', 'qml', 'full'].includes(phase)) throw new Error('Invalid phase');
 const args = [path.join(process.env.GITHUB_WORKSPACE, 'scripts', 'dependency-cache.py'),
   'produce', '--phase', phase, '--work', path.join(process.env.RUNNER_TEMP, 'nc'),
   '--cache', path.join(process.env.RUNNER_TEMP, 'bc'), '--node', process.execPath];

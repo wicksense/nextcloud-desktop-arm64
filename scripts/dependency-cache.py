@@ -38,9 +38,10 @@ def sha256(path):
 def namespace(root=ROOT):
     lock = json.loads((root / 'config/versions.json').read_text())
     manifest = json.loads((root / 'config/vcpkg.json').read_text())
+    settings = json.loads((root / 'config/cache.json').read_text())
     data = {'vcpkg': lock['vcpkg'], 'qt': lock['qt'],
             'manifest': {k: v for k, v in manifest.items() if k not in ('name', 'version-string')},
-            'cache': json.loads((root / 'config/cache.json').read_text())}
+            'cache': {k: settings[k] for k in ('schema', 'namespaceVersion', 'provider', 'uploader')}}
     for path in ['config/arm64-native.cmake', 'scripts/dependencies.ps1']:
         data[path] = sha256(root / path)
     data['patches'] = {p.name: sha256(p) for p in sorted((root / 'patches/dependencies').glob('*.patch'))}
@@ -93,6 +94,24 @@ def trusted_run(run, workflow_id, repo_id, branch):
             and run.get('event') == 'workflow_dispatch'
             and run.get('head_repository', {}).get('id') == repo_id
             and not run.get('pull_requests') and re.fullmatch(r'[a-f0-9]{40}', run.get('head_sha', '')))
+
+
+def producer_boundary(run, jobs, config):
+    """Return (accepted, fixed artifact cutoff); legacy exceptions are reviewed data."""
+    source_jobs = {'base', 'icons', 'qml', 'full', 'warm', config['boundaryJob']}
+    boundary = any(j['name'] == config['boundaryJob'] and j.get('conclusion') == 'success' for j in jobs)
+    if boundary and all(j['name'] in source_jobs for j in jobs):
+        return True, None
+    for snapshot in config.get('legacySnapshots', []):
+        if run['id'] == snapshot['run'] and run['head_sha'] == snapshot['commit']:
+            # The immutable timestamps/digests bind only artifacts inspected at a
+            # known dependency-only point. A later rerun/client cannot extend it.
+            return True, snapshot['before']
+    return False, None
+
+
+def before_cutoff(item, cutoff):
+    return cutoff is None or (item.get('created_at', cutoff) < cutoff and item.get('updated_at', cutoff) < cutoff)
 
 
 def extract_package(artifact_zip, destination, abi):
@@ -168,7 +187,14 @@ def restore(cache, logs, current_run_only=False):
             continue
         if current_run_only and str(run['id']) != os.environ['GITHUB_RUN_ID']:
             continue
+        jobs = list(api.pages(f"actions/runs/{run['id']}/jobs?filter=all", 'jobs', 5))
+        accepted, cutoff = producer_boundary(run, jobs, config)
+        if not accepted:
+            print(f"Ignoring run {run['id']}: no reviewed producer-only boundary", flush=True)
+            continue
         for item in api.pages(f"actions/runs/{run['id']}/artifacts", 'artifacts', 5):
+            if not before_cutoff(item, cutoff):
+                continue
             name = item['name']
             match = next(((source, value, prefix) for source, value, prefix in prefixes if name.startswith(prefix)), None)
             if match is None:
@@ -200,7 +226,7 @@ def restore(cache, logs, current_run_only=False):
                 raise ValueError(f"Cache artifact {item['id']} ({name}) rejected: {error}") from error
             temporary.unlink()
             seen.add(('src-' if is_source else '') + abi)
-            evidence.append({'kind': 'source' if is_source else 'binary', 'abi': abi, 'producerNamespace': producer_namespace, 'run': run['id'], 'commit': run['head_sha'],
+            evidence.append({'kind': 'source' if is_source else 'binary', 'abi': abi, 'producerNamespace': producer_namespace, 'legacyCutoff': cutoff, 'run': run['id'], 'commit': run['head_sha'],
                              'artifact': item['id'], 'artifactSha256': digest[7:],
                              'packageSha256': sha256(package), 'bytes': package.stat().st_size})
             print(f"Restored package {abi} from trusted dependency run {run['id']}", flush=True)
@@ -344,7 +370,7 @@ def main():
     parser.add_argument('mode', choices=['restore', 'produce'])
     parser.add_argument('--work', required=True)
     parser.add_argument('--cache', required=True)
-    parser.add_argument('--phase', choices=['base', 'qml', 'full'], default='full')
+    parser.add_argument('--phase', choices=['base', 'icons', 'qml', 'full'], default='full')
     parser.add_argument('--node', default='node')
     parser.add_argument('--current-run-only', action='store_true')
     parser.add_argument('--verify-only', action='store_true')

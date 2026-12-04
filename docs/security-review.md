@@ -73,7 +73,8 @@ build and attest WiX and the Microsoft toolchain before using this pipeline.
 - Candidate updates do not change the approved configuration. Builds use the
   checked-in patch manifest; conflicts, missing patches and checksum failures stop.
 - A dependency-only producer checkpoints completed packages before later failures.
-  It never executes Nextcloud source. Cache readers validate workflow/run identity,
+  It never executes Nextcloud source, and no client job shares its workflow run.
+  Cache readers validate a producer-only boundary, frozen legacy snapshots, workflow/run identity,
   namespace and artifact digests. See [cache trust review](build-performance.md).
   This relies on GitHub/trusted producer integrity; ABI hashes are not signatures.
 - Artifacts include source/patch identity, dependency inventories, per-file hashes,

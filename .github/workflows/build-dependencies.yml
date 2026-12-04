@@ -19,7 +19,15 @@ concurrency:
   group: trusted-arm64-dependency-producer
   cancel-in-progress: false
 jobs:
+  boundary:
+    name: cache-producer-v2
+    if: github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    steps:
+      - name: Producer-only workflow boundary
+        run: echo 'This workflow runs reviewed dependency code and synthetic icon tests only.'
   base:
+    needs: boundary
     if: github.ref_name == github.event.repository.default_branch
     runs-on: windows-11-arm
     timeout-minutes: 350
@@ -51,8 +59,34 @@ jobs:
             ${{ runner.temp }}/nc/logs/**
             ${{ runner.temp }}/nc/vcpkg/buildtrees/**/*.log
           retention-days: 30
-  qml:
+  icons:
     needs: base
+    runs-on: windows-11-arm
+    timeout-minutes: 45
+    env:
+      GH_TOKEN: ${{ github.token }}
+      CACHE_DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+      NC_BUILD_JOBS: ${{ inputs.jobs }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Source Qt SVG and validate the bounded offscreen renderer
+        uses: ./tools/dependency-build
+        with:
+          phase: icons
+          cold: ${{ inputs.cold }}
+      - name: Diagnostics
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: dependency-icons-diagnostics
+          path: |
+            ${{ runner.temp }}/nc/logs/**
+            ${{ runner.temp }}/nc/vcpkg/buildtrees/**/*.log
+          retention-days: 30
+  qml:
+    needs: icons
     runs-on: windows-11-arm
     timeout-minutes: 350
     env:
@@ -128,11 +162,3 @@ jobs:
           name: dependency-warm-benchmark
           path: ${{ runner.temp }}/nc/logs/**
           retention-days: 30
-  client:
-    needs: warm
-    uses: ./.github/workflows/build-arm64.yml
-    permissions:
-      contents: read
-      actions: read
-      id-token: write
-      attestations: write

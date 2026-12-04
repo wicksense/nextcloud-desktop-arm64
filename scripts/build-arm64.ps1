@@ -81,20 +81,8 @@ try {
         '-DVCPKG_MANIFEST_MODE=OFF', '-DVCPKG_TARGET_TRIPLET=arm64-native', "-DVCPKG_INSTALLED_DIR=$WorkDir/deps")
     Invoke-Checked cmake (@('-S',"$script:ProjectRoot/tools/icon-tools",'-B',"$WorkDir/icon-tools") + $baseArgs)
     Invoke-Checked cmake @('--build',"$WorkDir/icon-tools",'--parallel',$env:CMAKE_BUILD_PARALLEL_LEVEL)
-    $renderer = "$WorkDir/icon-tools/nc-svg-render.exe"
-    $smokePng = "$WorkDir/icon-tools/renderer-smoke.png"
-    $oldDebugPlugins = $env:QT_DEBUG_PLUGINS
-    $env:QT_DEBUG_PLUGINS = '1'
-    try {
-        $render = Start-Process $renderer -ArgumentList @('-w','16','-h','16',
-            "$WorkDir/desktop/theme/colored/state-error.svg",'-o',$smokePng) -PassThru -NoNewWindow `
-            -RedirectStandardOutput "$WorkDir/logs/svg-render.stdout.log" -RedirectStandardError "$WorkDir/logs/svg-render.stderr.log"
-        if (!$render.WaitForExit(45000)) { $render.Kill(); throw 'SVG smoke test timed out; inspect svg-render.stderr.log.' }
-        if ($render.ExitCode -ne 0) { throw "SVG smoke test failed ($($render.ExitCode)); inspect svg-render.stderr.log." }
-        $png = [IO.File]::ReadAllBytes($smokePng)
-        if ($png.Length -lt 24 -or ($png[0..7] -join ',') -ne '137,80,78,71,13,10,26,10' -or
-            ($png[16..23] -join ',') -ne '0,0,0,16,0,0,0,16') { throw 'SVG smoke test did not produce a 16x16 PNG.' }
-    } finally { $env:QT_DEBUG_PLUGINS = $oldDebugPlugins }
+    . "$PSScriptRoot/test-icon-renderer.ps1"
+    Test-IconRenderer -WorkDir $WorkDir -SvgPath "$WorkDir/desktop/theme/colored/state-error.svg"
     $python = (Get-Command python.exe).Source
     "@echo off`r`n`"$python`" `"$script:ProjectRoot/tools/icon-tools/icotool.py`" %*" | Set-Content "$WorkDir/icotool.cmd" -Encoding ascii
     $pkgconf = @(Get-ChildItem "$prefix/tools/pkgconf" -Filter '*.exe' | Where-Object { $_.Name -match '^(pkgconf|pkg-config)' })[0].FullName

@@ -65,8 +65,10 @@ not a demonstrated bit-for-bit reproducible build.
 
 A separate default-branch dependency producer persists immutable per-ABI vcpkg
 artifacts immediately. Client/candidate/PR artifacts are never accepted as cache
-inputs. Base, QML and remaining dependency phases run on separate native runners;
-a fresh warm job requires a complete cache before calling the client build.
+inputs. Base, SVG tool validation, QML and remaining dependency phases run on separate native runners;
+a fresh warm job requires a complete cache before a separate workflow run
+launches the client build. Sharing a reusable client job inside the producer run
+would defeat artifact-cache isolation and is prohibited.
 The uncached source build remains available. See
 [build-performance.md](build-performance.md) for integrity, provenance, source
 retention and the decision to retain patched source Qt.

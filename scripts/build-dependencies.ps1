@@ -3,7 +3,7 @@
 param(
     [Parameter(Mandatory)][string]$WorkDir,
     [Parameter(Mandatory)][string]$CacheDir,
-    [ValidateSet('base','qml','full')][string]$Phase = 'full',
+    [ValidateSet('base','icons','qml','full')][string]$Phase = 'full',
     [switch]$RequireCache
 )
 . "$PSScriptRoot/common.ps1"
@@ -15,4 +15,15 @@ Start-Transcript "$WorkDir/logs/build.log"
 try {
     Enter-NativeToolchain
     Install-Dependencies -WorkDir $WorkDir -CacheDir $CacheDir -Phase $Phase -RequireCache:$RequireCache
+    if ($Phase -eq 'icons') {
+        $prefix = "$WorkDir/deps/arm64-native"
+        $env:PATH = "$prefix/bin;$prefix/tools/Qt6/bin;$env:PATH"
+        $env:QT_PLUGIN_PATH = "$prefix/Qt6/plugins"
+        Invoke-Checked cmake @('-S',"$script:ProjectRoot/tools/icon-tools",'-B',"$WorkDir/icon-tools",'-G','Ninja',
+            '-DCMAKE_BUILD_TYPE=Release',"-DCMAKE_TOOLCHAIN_FILE=$WorkDir/vcpkg/scripts/buildsystems/vcpkg.cmake",
+            '-DVCPKG_MANIFEST_MODE=OFF','-DVCPKG_TARGET_TRIPLET=arm64-native',"-DVCPKG_INSTALLED_DIR=$WorkDir/deps")
+        Invoke-Checked cmake @('--build',"$WorkDir/icon-tools",'--parallel',$env:CMAKE_BUILD_PARALLEL_LEVEL)
+        . "$PSScriptRoot/test-icon-renderer.ps1"
+        Test-IconRenderer -WorkDir $WorkDir -SvgPath "$script:ProjectRoot/tools/icon-tools/test.svg"
+    }
 } finally { Stop-Transcript }

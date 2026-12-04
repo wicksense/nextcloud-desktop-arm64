@@ -6,7 +6,7 @@ on:
       scope:
         description: 'Base graph, or a small foundation subset for early cache validation'
         type: choice
-        options: ['base', 'foundation']
+        options: ['base', 'foundation', 'icons']
         default: 'base'
 permissions:
   contents: read
@@ -35,6 +35,11 @@ jobs:
         if: inputs.scope == 'foundation'
         shell: pwsh
         run: ./scripts/benchmark-foundation.ps1 -WorkDir "$env:RUNNER_TEMP/nc" -CacheDir "$env:RUNNER_TEMP/bc"
+      - name: Source SVG and test the bounded offscreen renderer early
+        if: inputs.scope == 'icons'
+        uses: ./tools/dependency-build
+        with:
+          phase: icons
       - name: Measure Base restore on a fresh native runner; source builds forbidden
         if: inputs.scope == 'base'
         uses: ./tools/dependency-build

@@ -2,7 +2,7 @@
 # Source-only dependency preparation. Never fetches or executes Nextcloud source.
 function Install-Dependencies {
     param([string]$WorkDir, [string]$CacheDir, [switch]$SourceOnly,
-          [ValidateSet('base','qml','full')][string]$Phase = 'full', [switch]$RequireCache)
+          [ValidateSet('base','icons','qml','full')][string]$Phase = 'full', [switch]$RequireCache)
     $lock = Read-Lock
     $vcpkg = "$WorkDir/vcpkg"
     Get-PinnedRepository $lock.vcpkg.repository $lock.vcpkg.commit $vcpkg
@@ -30,6 +30,7 @@ function Install-Dependencies {
     $manifest = Get-Content "$script:ProjectRoot/config/vcpkg.json" -Raw | ConvertFrom-Json
     if ($Phase -ne 'full') {
         $names = @('qtbase','openssl','zlib','sqlite3','pkgconf','cmocka')
+        if ($Phase -eq 'icons') { $names += 'qtsvg' }
         if ($Phase -eq 'qml') { $names += @('qtdeclarative','qtshadertools','qtsvg') }
         $manifest.dependencies = @($manifest.dependencies | Where-Object {
             $name = if ($_ -is [string]) { $_ } else { $_.name }

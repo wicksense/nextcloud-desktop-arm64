@@ -85,6 +85,26 @@ class CacheSecurityTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 cache.extract_package(artifact, root / 'packages', 'a' * 64)
 
+    def test_client_artifact_namespace_is_not_a_producer_boundary(self):
+        config = {'boundaryJob': 'cache-producer-v2', 'legacySnapshots': []}
+        run = {'id': 1, 'head_sha': 'a' * 40}
+        self.assertEqual(cache.producer_boundary(run, [{'name':'client / build','conclusion':'success'}], config), (False, None))
+        self.assertEqual(cache.producer_boundary(run, [{'name':'cache-producer-v2','conclusion':'success'}, {'name':'base','conclusion':'success'}], config), (True, None))
+        self.assertEqual(cache.producer_boundary(run, [{'name':'cache-producer-v2','conclusion':'success'}, {'name':'client / build','conclusion':'success'}], config), (False, None))
+        config['legacySnapshots'] = [{'run':1, 'commit':'a' * 40, 'before':'2026-12-04T18:00:00Z'}]
+        self.assertEqual(cache.producer_boundary(run, [], config), (True, '2026-12-04T18:00:00Z'))
+        self.assertTrue(cache.before_cutoff({'created_at':'2026-12-04T17:00:00Z','updated_at':'2026-12-04T17:00:01Z'}, '2026-12-04T18:00:00Z'))
+        self.assertFalse(cache.before_cutoff({'created_at':'2026-12-04T18:00:00Z','updated_at':'2026-12-04T18:00:00Z'}, '2026-12-04T18:00:00Z'))
+        self.assertFalse(cache.before_cutoff({'created_at':'2026-12-04T17:00:00Z','updated_at':'2026-12-04T19:00:00Z'}, '2026-12-04T18:00:00Z'))
+
+    def test_producer_and_client_are_separate_workflow_runs(self):
+        producer = (ROOT / '.github/workflows/build-dependencies.yml').read_text()
+        self.assertNotIn('uses: ./.github/workflows/', producer)
+        self.assertIn('name: cache-producer-v2', producer)
+        client = (ROOT / '.github/workflows/build-after-dependencies.yml').read_text()
+        self.assertIn('workflow_run:', client)
+        self.assertIn('uses: ./.github/workflows/build-arm64.yml', client)
+
     def test_application_version_does_not_invalidate_dependency_namespace(self):
         import shutil
         with tempfile.TemporaryDirectory() as directory:

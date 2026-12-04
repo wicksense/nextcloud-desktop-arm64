@@ -9,6 +9,22 @@
     "commit": "b7c566a772e6b6bfb58ed0dc250532a479d7789f"
   },
   "compatibleNamespaces": [
-    "9b9feafc7daf5b060b7a254f"
+    "9b9feafc7daf5b060b7a254f",
+    "ae389fb7500ee0131ca799e5"
+  ],
+  "boundaryJob": "cache-producer-v2",
+  "legacySnapshots": [
+    {
+      "run": 47393269373,
+      "commit": "69ac9a4fbc7b4549f924ecd10804810ae4e2cf42",
+      "before": "2026-12-04T18:08:59Z",
+      "review": "Completed failure; every client job skipped."
+    },
+    {
+      "run": 47394950947,
+      "commit": "728fa92dff0955319bb8511e312270cbcd3d12be",
+      "before": "2026-12-04T18:48:22Z",
+      "review": "Completed QML-reader failure; every client job skipped."
+    }
   ]
 }
