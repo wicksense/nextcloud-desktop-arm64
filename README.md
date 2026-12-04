@@ -79,8 +79,10 @@ and benchmark**. It persists each completed package, checks a fresh-runner resto
 then starts the client in a separate workflow. Normal client jobs require matching
 cache entries and report missing packages instead of starting another long source
 build. Select `source_only=true` for the explicit uncached fallback. The measured
-38-package dependency setup takes about five minutes cached versus roughly
-98 minutes cold; application compilation and installer tests are additional.
+initial 38-package dependency setup took about five minutes cached versus roughly
+98 minutes cold. Client compilation then exposed a missing Qt session-management
+feature; the corrected graph is being rebuilt and must be benchmarked again.
+Application compilation and installer tests are additional.
 See [build-performance.md](docs/build-performance.md) for measurements and the
 official Qt binary evaluation.
 

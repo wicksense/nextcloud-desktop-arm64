@@ -163,6 +163,13 @@ class RepositoryPolicyTests(unittest.TestCase):
         self.assertFalse(lock['policy']['updater'])
         self.assertTrue(lock['policy']['binaryCache'])
 
+    def test_required_qt_features_preserve_upstream_startup_and_graphics(self):
+        manifest = json.loads((ROOT / 'config/vcpkg.json').read_text())
+        qt = next(p for p in manifest['dependencies'] if isinstance(p, dict) and p['name'] == 'qtbase')
+        self.assertTrue({'sessionmanager', 'opengl', 'async-io'} <= set(qt['features']))
+        preflight = (ROOT / 'tools/qt-preflight/main.cpp').read_text()
+        self.assertIn('app.isSessionRestored()', preflight)
+
 
 if __name__ == '__main__':
     unittest.main()

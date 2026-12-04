@@ -44,6 +44,8 @@ try {
     $env:QML_IMPORT_PATH = "$prefix/Qt6/qml"
     $env:QML2_IMPORT_PATH = $env:QML_IMPORT_PATH
     $env:PKG_CONFIG_PATH = "$prefix/lib/pkgconfig"
+    . "$PSScriptRoot/test-qt-configuration.ps1"
+    Test-QtConfiguration -WorkDir $WorkDir
 
     # Official libp11 makefiles; command-line MACHINE overrides their x64 default.
     Get-VerifiedDownload $lock.libp11.url $lock.libp11.sha256 "$WorkDir/downloads/libp11.tar.gz"

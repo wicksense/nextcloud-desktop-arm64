@@ -183,7 +183,10 @@ Do not compare a failed partial graph with a successful full graph as a speedup.
 The full dependency setup fell from approximately 98 minutes cold to 5m05s
 cached, about 19 times faster for this measured graph. This comparison includes
 cache transfer/verification and vcpkg setup, and excludes application compilation,
-tests, MSI creation and runner queue time. No successful installer is claimed yet.
+tests, MSI creation and runner queue time. This was the initial feature selection;
+the subsequent client compilation identified a missing session-management feature.
+The corrected graph requires new Qt ABIs and a new warm measurement, as described
+below. No successful installer is claimed yet.
 
 Initial live cache validation: producer
 [47393269373](https://github.com/wicksense/nextcloud-desktop-arm64/actions/runs/47393269373)
@@ -300,7 +303,7 @@ smoke test. Its dependency invocation was 72.9166323 seconds, with four compiler
 processes configured. This confirms the fixed initialization can render on the
 runner; the complete client configure/build and installer remain separate checks.
 
-The portable regression suite now has 26 passing tests, including
+The portable regression suite now has 27 passing tests, including
 workflow-run separation, frozen timestamp cutoffs, source name validation, digest
 and embedded architecture/ABI checks. The full Base and renderer probes used
 reviewed frozen bootstrap snapshots; application build artifacts cannot extend them.
@@ -337,6 +340,13 @@ were configured. That phase shows no physical-memory pressure; it does not prove
 every QML compilation phase is CPU saturated. Raising parallelism above the four
 runner CPUs has no supporting measurement here.
 
+The completed QML source phase in
+[run 47397920938](https://github.com/wicksense/nextcloud-desktop-arm64/actions/runs/47397920938)
+restored 25 packages and built/persisted four more. Its vcpkg invocation took
+2035.8878203 seconds (33m56s), with 91.66% mean whole-runner CPU busy time and
+a minimum 10.91 GiB physical memory available. This more expensive phase also
+shows CPU use close to the four-core limit without physical-memory pressure.
+
 [Client run 47414022103](https://github.com/wicksense/nextcloud-desktop-arm64/actions/runs/47414022103)
 restored the cache in 4m09s, passed the real upstream SVG smoke/configuration, and
 started native compilation. It failed because the local ICO helper parsed ECM's
@@ -346,3 +356,29 @@ accepts that filename and retains all six original PNG payloads, including the
 every embedded image byte. The cached client retry remains separate from the
 successful dependency benchmark; application tests and installer checks are not
 declared successful before they run.
+
+## Corrected Qt feature selection
+
+[Client retry 47419226205](https://github.com/wicksense/nextcloud-desktop-arm64/actions/runs/47419226205)
+passed shell icon generation and compiled over 550 build tasks, then failed at
+upstream `app.isSessionRestored()`. Our explicit QtBase feature list had omitted
+`sessionmanager`, hiding that public Qt API. The fix enables the standard feature;
+no Nextcloud source change or feature removal is used to bypass the error.
+
+The same review restores `opengl` and `async-io`, enabled in the official ARM64
+SDK's Qt feature headers, to preserve standard graphics fallback and asynchronous
+I/O capabilities. Qt Concurrent already selects `future` transitively. Windows
+D-Bus and unused SQL server drivers remain excluded; they are not dependencies
+of this client's Windows implementation. The OpenGL ports copy native import
+libraries from the installed Microsoft Windows SDK and retrieve hash-pinned
+Khronos headers; no new third-party runtime binary distribution is introduced.
+
+A local Qt API preflight now compiles and links session-management/OpenGL calls
+immediately after Base installation, before the expensive QML phase. It executes
+no application code and is not shipped. Changing Qt features changes the cache
+namespace and vcpkg dependency ABIs. The prior namespace remains readable for
+unchanged non-Qt packages and source inputs; stale Qt ABIs cannot satisfy the new
+graph. Qt and its dependants must be rebuilt rather than relabeling old archives.
+The initial 38-package timing remains historical evidence; it is not a benchmark
+of the corrected functional build. A new producer run includes warm verification
+and launches the client separately after success.

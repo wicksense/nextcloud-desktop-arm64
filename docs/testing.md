@@ -6,7 +6,7 @@ On 2026-12-04, the development host was Linux x64. The following checks complete
 
 | Check | Result |
 | --- | --- |
-| Portable Python regression suite | 14 tests passed |
+| Portable Python regression suite | 27 tests passed locally; earlier 26-test suite passed in the native client retry |
 | PowerShell script parsing | Passed using official PowerShell 7.7.0 |
 | MSI inspection C# compilation | Passed; Windows API execution not performed |
 | Workflow YAML parsing and actionlint 1.7.12 | Passed |
@@ -17,6 +17,10 @@ On 2026-12-04, the development host was Linux x64. The following checks complete
 | Windows dependency-plan dry run | Blocked by Linux host / Windows-only tool checks; no unsupported-platform gate was bypassed |
 | Native-platform preflight and repeated patch rejection | Correctly failed on Linux and on an already-patched checkout |
 | First public native CI dependency build | Qt 6.11.2 base/tools/SVG/shader tools, OpenSSL, ICU and KArchive built; Qt Declarative failed at a 263-character generated object path. A short physical runner-temp path is used for the retry. [Run](https://github.com/wicksense/nextcloud-desktop-arm64/actions/runs/47324164994) |
+| Complete source dependency graph | All 38 packages compiled in the original cold retry; staged builds persisted the complete graph across failures |
+| Fresh-runner initial binary cache | All 38 packages restored with source compilation forbidden; transfer/verification 266.06 seconds, vcpkg 39.01 seconds. [Run](https://github.com/wicksense/nextcloud-desktop-arm64/actions/runs/47414027168). The corrected Qt feature graph requires a new measurement. |
+| Native source-built SVG renderer | Synthetic PNG smoke passed; real upstream SVG smoke and client CMake configuration subsequently passed |
+| Client compilation retry | Passed icon generation and over 550 build tasks; failed at missing Qt session-management API. Qt features corrected; no application logic patch. [Run](https://github.com/wicksense/nextcloud-desktop-arm64/actions/runs/47419226205) |
 | Native Windows compilation, upstream CTest, MSI creation | **Not performed** |
 | Installed application startup, runtime imports and MSI execution | **Not performed** |
 | Live isolated sync integration and physical device tests | **Not performed** |

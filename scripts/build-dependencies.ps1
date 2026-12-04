@@ -15,6 +15,8 @@ Start-Transcript "$WorkDir/logs/build.log"
 try {
     Enter-NativeToolchain
     Install-Dependencies -WorkDir $WorkDir -CacheDir $CacheDir -Phase $Phase -RequireCache:$RequireCache
+    . "$PSScriptRoot/test-qt-configuration.ps1"
+    Test-QtConfiguration -WorkDir $WorkDir
     if ($Phase -eq 'icons') {
         $prefix = "$WorkDir/deps/arm64-native"
         $env:PATH = "$prefix/bin;$prefix/tools/Qt6/bin;$env:PATH"
