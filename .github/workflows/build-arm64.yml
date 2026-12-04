@@ -53,22 +53,14 @@ jobs:
           REQUESTED_TAG: ${{ inputs.upstream_tag }}
           EXPECTED_COMMIT: ${{ inputs.expected_commit }}
         run: |
-          # Qt Declarative's generated object names exceed MAX_PATH under the
-          # hosted workspace name. Keep the same files behind a short drive.
-          if (Test-Path N:/) { throw 'Build drive N: is already in use.' }
-          subst N: $env:GITHUB_WORKSPACE
-          if ($LASTEXITCODE -ne 0) { throw 'Could not map the short build drive.' }
-          try {
-            N:/scripts/build-arm64.ps1 -UpstreamTag $env:REQUESTED_TAG -ExpectedCommit $env:EXPECTED_COMMIT
-          } finally {
-            subst N: /D
-            if ($LASTEXITCODE -ne 0) { throw 'Could not remove the build drive mapping.' }
-          }
+          # Short physical paths also remain accessible to Windows Installer's
+          # service, which runs in a different logon session from the compiler.
+          ./scripts/build-arm64.ps1 -WorkDir "$env:RUNNER_TEMP/nc" -UpstreamTag $env:REQUESTED_TAG -ExpectedCommit $env:EXPECTED_COMMIT
       - name: Upload verified installer, hashes, SBOM and source evidence
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
           name: native-arm64-installer
-          path: .work/build/verified-build.zip
+          path: ${{ runner.temp }}/nc/verified-build.zip
           if-no-files-found: error
           retention-days: 14
           compression-level: 0
@@ -78,12 +70,14 @@ jobs:
         with:
           name: arm64-diagnostics
           path: |
-            .work/build/logs/**
-            .work/build/client-build/CMakeCache.txt
-            .work/build/client-build/CMakeFiles/CMakeConfigureLog.yaml
-            .work/build/vcpkg/buildtrees/**/*.log
-            .work/build/msi-sources/**
-            .work/build/output/*.json
+            ${{ runner.temp }}/nc/logs/**
+            ${{ runner.temp }}/nc/source-lock.json
+            ${{ runner.temp }}/nc/deps/vcpkg/status
+            ${{ runner.temp }}/nc/client-build/CMakeCache.txt
+            ${{ runner.temp }}/nc/client-build/CMakeFiles/CMakeConfigureLog.yaml
+            ${{ runner.temp }}/nc/vcpkg/buildtrees/**/*.log
+            ${{ runner.temp }}/nc/msi-sources/**
+            ${{ runner.temp }}/nc/output/*.json
           if-no-files-found: warn
           retention-days: 14
   attest:

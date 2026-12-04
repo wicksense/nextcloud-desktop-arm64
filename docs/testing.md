@@ -16,7 +16,7 @@ On 2026-12-04, the development host was Linux x64. The following checks complete
 | Live read-only maintenance discovery | Found 35.0.5; no newer candidate or official ARM64 artifact observed |
 | Windows dependency-plan dry run | Blocked by Linux host / Windows-only tool checks; no unsupported-platform gate was bypassed |
 | Native-platform preflight and repeated patch rejection | Correctly failed on Linux and on an already-patched checkout |
-| First public native CI dependency build | Qt 6.11.2 base/tools/SVG/shader tools, OpenSSL, ICU and KArchive built; Qt Declarative failed at a 263-character generated object path. Short-drive retry pending. [Run](https://github.com/wicksense/nextcloud-desktop-arm64/actions/runs/47324164994) |
+| First public native CI dependency build | Qt 6.11.2 base/tools/SVG/shader tools, OpenSSL, ICU and KArchive built; Qt Declarative failed at a 263-character generated object path. A short physical runner-temp path is used for the retry. [Run](https://github.com/wicksense/nextcloud-desktop-arm64/actions/runs/47324164994) |
 | Native Windows compilation, upstream CTest, MSI creation | **Not performed** |
 | Installed application startup, runtime imports and MSI execution | **Not performed** |
 | Live isolated sync integration and physical device tests | **Not performed** |

@@ -12,7 +12,7 @@ New-Item -ItemType Directory -Force "$WorkDir/logs" | Out-Null
 Start-Transcript "$WorkDir/logs/build.log"
 try {
     Enter-NativeToolchain
-    if ($WorkDir.Length -gt 30) { throw 'Qt requires a short work path. Use -WorkDir C:/nc or map the repository with subst (see build workflow).' }
+    if ($WorkDir.Length -gt 30) { throw 'Qt requires a short physical work path. Use -WorkDir C:/nc (see build workflow).' }
     $computer = Get-CimInstance Win32_ComputerSystem
     @{ logicalProcessors = $computer.NumberOfLogicalProcessors; memoryBytes = $computer.TotalPhysicalMemory
        workPath = $WorkDir; volumes = @(Get-CimInstance Win32_LogicalDisk | Select-Object DeviceID, FreeSpace, Size) } |
