@@ -32,6 +32,11 @@ $qtBin = "$prefix/tools/Qt6/bin"
 Copy-Item "$prefix/bin/qt6keychain.dll" "$qtBin/qt6keychain.dll"
 Invoke-Checked "$qtBin/windeployqt.exe" @('--release','--no-compiler-runtime','--qmldir',"$WorkDir/desktop/src",
     "$payload/nextcloud.exe","$payload/nextcloudcmd.exe","$payload/CfApiShellExtensions.dll")
+# windeployqt intentionally deploys only qwindows by default. The installed
+# client smoke test uses offscreen rendering, so deploy that source-built backend
+# explicitly too; normal desktop startup continues to use qwindows.
+New-Item -ItemType Directory -Force "$payload/platforms" | Out-Null
+Copy-Item "$prefix/Qt6/plugins/platforms/qoffscreen.dll" "$payload/platforms/"
 # Deployment sometimes omits dynamically discovered TLS backends.
 New-Item -ItemType Directory -Force "$payload/tls" | Out-Null
 Copy-Item "$prefix/Qt6/plugins/tls/*.dll" "$payload/tls/"

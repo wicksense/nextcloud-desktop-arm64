@@ -46,8 +46,11 @@ CfApi components, AA64 PE headers, app-local/system dependency resolution includ
 delay imports, Microsoft signatures on any allowed ARM64X CRT, executable/Qt/MSI
 version agreement, disabled updater, ARM64 MSI template, native embedded custom
 actions, and byte-identical extraction of every harvested file. A clean install,
-console loader/version probe, ten-second GUI event-loop survival with isolated
-configuration and software/offscreen rendering, and uninstall follow.
+console loader/version probe, ten-second GUI survival with isolated
+configuration and software/offscreen rendering, startup-log verification,
+IPC-driven graceful termination of the primary instance, and uninstall follow.
+The headless platform plugin is explicitly deployed; liveness alone is insufficient
+because a Qt startup error dialog can also leave a process alive.
 
 Run the Windows build/verifier only on a disposable VM or runner: it installs and
 uninstalls this product and uses upstream's upgrade identity. Do not run it on a

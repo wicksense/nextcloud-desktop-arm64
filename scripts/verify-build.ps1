@@ -10,7 +10,7 @@ if ($msis.Count -ne 1) { throw 'Expected exactly one MSI.' }
 $msi = $msis[0].FullName
 foreach ($path in @('nextcloud.exe','nextcloudcmd.exe','nextcloudsync.dll','nextcloud_csync.dll',
     'NCContextMenu.dll','NCOverlays.dll','CfApiShellExtensions.dll','platforms/qwindows.dll',
-    'tls/qopensslbackend.dll','sync-exclude.lst','qt.conf')) {
+    'platforms/qoffscreen.dll','tls/qopensslbackend.dll','sync-exclude.lst','qt.conf')) {
     if (!(Test-Path "$payload/$path")) { throw "Missing runtime component: $path" }
 }
 if (!(Get-ChildItem $payload -Recurse -Filter '*sync_vfs_cfapi.dll')) { throw 'CfApi VFS plugin missing.' }
@@ -97,15 +97,31 @@ try {
     $proc = Start-Process "$installed/nextcloudcmd.exe" -ArgumentList '--version' -PassThru -NoNewWindow -RedirectStandardOutput "$WorkDir/logs/version.txt" -RedirectStandardError "$WorkDir/logs/version-error.txt"
     if (!$proc.WaitForExit(30000)) { $proc.Kill(); throw 'Client version probe timed out.' }
     if ($proc.ExitCode -ne 0 -or (Get-Content "$WorkDir/logs/version.txt" -Raw) -notmatch [regex]::Escape($source.version)) { throw 'Installed client loader/version probe failed.' }
-    $gui = Start-Process "$installed/nextcloud.exe" -ArgumentList "--confdir `"$WorkDir/smoke-profile`" --logfile `"$WorkDir/logs/startup.log`"" -PassThru
+    $gui = Start-Process "$installed/nextcloud.exe" -ArgumentList "--confdir `"$WorkDir/smoke-profile`" --logfile `"$WorkDir/logs/startup.log`" --logflush" -PassThru -NoNewWindow `
+        -RedirectStandardOutput "$WorkDir/logs/startup-stdout.log" -RedirectStandardError "$WorkDir/logs/startup-stderr.log"
+    $quit = $null
     try {
         Start-Sleep -Seconds 10
         if ($gui.HasExited) { throw "GUI startup exited early: $($gui.ExitCode)" }
-    } finally { if (!$gui.HasExited) { $gui.Kill(); $gui.WaitForExit() } }
+        if (!(Test-Path "$WorkDir/logs/startup.log")) { throw 'GUI never initialized its startup log; inspect startup-stderr.log.' }
+        $startup = Get-Content "$WorkDir/logs/startup.log" -Raw
+        if ($startup -notmatch 'platform:\s+"?offscreen"?' -or $startup -notmatch [regex]::Escape($source.version)) {
+            throw 'GUI startup log did not confirm the expected version and offscreen platform.'
+        }
+        # Upstream forwards --quit to the existing instance. Its normal exit
+        # proves that the primary Qt event loop processed the IPC command.
+        $quit = Start-Process "$installed/nextcloud.exe" -ArgumentList "--confdir `"$WorkDir/smoke-profile`" --quit" -PassThru -NoNewWindow `
+            -RedirectStandardOutput "$WorkDir/logs/quit-stdout.log" -RedirectStandardError "$WorkDir/logs/quit-stderr.log"
+        if (!$quit.WaitForExit(30000) -or $quit.ExitCode -ne 0) { throw 'Secondary instance could not send the quit command.' }
+        if (!$gui.WaitForExit(30000) -or $gui.ExitCode -ne 0) { throw 'Primary GUI did not process IPC quit and exit normally.' }
+    } finally {
+        if ($quit -and !$quit.HasExited) { $quit.Kill(); $quit.WaitForExit() }
+        if (!$gui.HasExited) { $gui.Kill(); $gui.WaitForExit() }
+    }
 } finally {
     $env:PATH = $savedPath
     if ($installAttempted) { Invoke-Msi "/x $($properties.ProductCode) /qn /l*v `"$WorkDir/logs/msi-uninstall.log`"" }
 }
 @{ architecture = 'passed'; imports = 'passed'; version = 'passed'; cabinet = 'passed';
     install = 'passed'; startupOffscreen = 'passed'; uninstall = 'passed';
-    physicalDevice = 'not performed'; liveSync = 'not performed' } | ConvertTo-Json | Set-Content "$output/verification.json"
+    startupEvidence = 'startup log plus graceful IPC quit'; physicalDevice = 'not performed'; liveSync = 'not performed' } | ConvertTo-Json | Set-Content "$output/verification.json"
