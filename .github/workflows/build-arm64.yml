@@ -53,7 +53,17 @@ jobs:
           REQUESTED_TAG: ${{ inputs.upstream_tag }}
           EXPECTED_COMMIT: ${{ inputs.expected_commit }}
         run: |
-          ./scripts/build-arm64.ps1 -UpstreamTag $env:REQUESTED_TAG -ExpectedCommit $env:EXPECTED_COMMIT
+          # Qt Declarative's generated object names exceed MAX_PATH under the
+          # hosted workspace name. Keep the same files behind a short drive.
+          if (Test-Path N:/) { throw 'Build drive N: is already in use.' }
+          subst N: $env:GITHUB_WORKSPACE
+          if ($LASTEXITCODE -ne 0) { throw 'Could not map the short build drive.' }
+          try {
+            N:/scripts/build-arm64.ps1 -UpstreamTag $env:REQUESTED_TAG -ExpectedCommit $env:EXPECTED_COMMIT
+          } finally {
+            subst N: /D
+            if ($LASTEXITCODE -ne 0) { throw 'Could not remove the build drive mapping.' }
+          }
       - name: Upload verified installer, hashes, SBOM and source evidence
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
@@ -78,7 +88,7 @@ jobs:
           retention-days: 14
   attest:
     needs: build
-    if: github.event_name != 'pull_request' && github.ref_name == github.event.repository.default_branch && vars.ENABLE_ATTESTATIONS == 'true'
+    if: github.event_name != 'pull_request' && github.ref_name == github.event.repository.default_branch && (github.event.repository.private == false || vars.ENABLE_ATTESTATIONS == 'true')
     runs-on: ubuntu-latest
     permissions:
       contents: read

@@ -7,8 +7,9 @@ Actions and native Windows ARM64 runner entitlement. Configure branch protection
 for the approved default branch, require reviews/checks, restrict workflow/lock/
 patch modifications, and allow Actions to create draft pull requests if maintenance
 PRs are desired. Protect the `release` environment with required reviewers and
-**prevent self-review**, limit it to the default branch, and set repository variable
-`ENABLE_ATTESTATIONS=true` where GitHub artifact attestations are available.
+**prevent self-review** and limit it to the default branch. Public trusted builds
+automatically request GitHub artifact attestations. For private repositories, set
+`ENABLE_ATTESTATIONS=true` only when the plan supports them.
 The publication script refuses an environment without those review protections.
 Do not add signing keys to this repository. No secrets are needed for builds.
 
