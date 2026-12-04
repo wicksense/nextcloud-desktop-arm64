@@ -72,7 +72,7 @@ class CacheSecurityTests(unittest.TestCase):
             artifact = root / 'artifact'
             source = b'synthetic source bytes'
             with zipfile.ZipFile(artifact, 'w') as z:
-                z.writestr('source.tar.gz', source)
+                z.writestr('msys2-pkgconf-1~3.0.7-1-any.pkg.tar.zst', source)
             result = cache.extract_source(artifact, root / 'downloads', hashlib.sha256(source).hexdigest())
             self.assertEqual(result.read_bytes(), source)
             with self.assertRaises(ValueError):

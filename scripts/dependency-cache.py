@@ -130,7 +130,7 @@ def extract_source(artifact_zip, destination, expected_sha):
     destination.mkdir(parents=True, exist_ok=True)
     with zipfile.ZipFile(artifact_zip) as z:
         entries = z.infolist()
-        if len(entries) != 1 or not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.+-]{0,200}', entries[0].filename):
+        if len(entries) != 1 or not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.+~-]{0,200}', entries[0].filename):
             raise ValueError('Unexpected source artifact members')
         entry = entries[0]
         if entry.file_size > MAX_ARCHIVE or entry.is_dir():
@@ -193,8 +193,11 @@ def restore(cache, logs, current_run_only=False):
                     target.write(block)
             if sha256(temporary) != digest[7:]:
                 raise ValueError('GitHub artifact digest mismatch')
-            package = (extract_source(temporary, logs.parent / 'downloads/vcpkg', abi) if is_source
-                       else extract_package(temporary, cache, abi))
+            try:
+                package = (extract_source(temporary, logs.parent / 'downloads/vcpkg', abi) if is_source
+                           else extract_package(temporary, cache, abi))
+            except ValueError as error:
+                raise ValueError(f"Cache artifact {item['id']} ({name}) rejected: {error}") from error
             temporary.unlink()
             seen.add(('src-' if is_source else '') + abi)
             evidence.append({'kind': 'source' if is_source else 'binary', 'abi': abi, 'producerNamespace': producer_namespace, 'run': run['id'], 'commit': run['head_sha'],
