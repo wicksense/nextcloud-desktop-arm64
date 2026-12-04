@@ -95,6 +95,25 @@ class ArchitectureTests(unittest.TestCase):
             (root / 'missing.dll').write_bytes(image())
             self.assertEqual(len(audit(root, system)), 2)
 
+    def test_windows_drv_import_and_architecture_are_checked(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = pathlib.Path(directory)
+            payload, system = root / 'payload', root / 'system'
+            payload.mkdir()
+            system.mkdir()
+            (payload / 'client.exe').write_bytes(image(name='winspool.drv'))
+            with self.assertRaises(ValueError):
+                audit(payload, system)
+            (system / 'winspool.drv').write_bytes(image())
+            self.assertEqual(audit(payload, system)[0]['imports'], ['winspool.drv'])
+            (payload / 'bad.drv').write_bytes(image(machine=0x8664))
+            with self.assertRaises(ValueError):
+                audit(payload, system)
+
+    def test_non_library_import_extension_is_rejected(self):
+        with self.assertRaises(ValueError):
+            PE(image(name='unexpected.txt')).imports()
+
     def test_empty_tree_fails(self):
         with tempfile.TemporaryDirectory() as directory:
             with self.assertRaises(ValueError):

@@ -62,7 +62,7 @@ class PE:
         if end < 0:
             raise ValueError('Unterminated DLL name')
         name = self.data[offset:end].decode('ascii').lower()
-        if not name or any(x in name for x in '/\\:') or not name.endswith('.dll'):
+        if not name or any(x in name for x in '/\\:') or not name.endswith(('.dll', '.drv')):
             raise ValueError('Invalid import name')
         return name
 
@@ -93,7 +93,7 @@ class PE:
 
 def audit(root, system_dir=None, arm64x=()):
     root = pathlib.Path(root)
-    paths = sorted(p for p in root.rglob('*') if p.is_file() and p.suffix.lower() in ('.exe', '.dll', '.pyd'))
+    paths = sorted(p for p in root.rglob('*') if p.is_file() and p.suffix.lower() in ('.exe', '.dll', '.drv', '.pyd'))
     if not paths:
         raise ValueError('No PE files found')
     allowed = {x.lower() for x in arm64x}

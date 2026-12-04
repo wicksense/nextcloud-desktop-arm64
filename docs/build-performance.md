@@ -31,8 +31,9 @@ checked against their `.sha256` sidecars, extracted, and inspected without execu
 All 320 PE executables/DLLs in those two archives identify as AA64, including
 moc, rcc, qmlcachegen, qmltestrunner, Qt Quick Controls and the OpenSSL TLS plugin.
 Both debug/release DLLs are supplied. No runtime or link test of this SDK was
-performed. The strict import auditor rejected two PrintSupport DLL import names;
-that unrelated optional module needs investigation before any full-SDK adoption.
+performed. The initial import auditor rejected two PrintSupport DLLs because they import
+Windows `WINSPOOL.DRV`. That is a valid system library, not an SDK defect; the
+auditor now accepts `.drv` module names and checks app-local driver architecture.
 The sidecar checks are supplier integrity checks, not independent authentication.
 
 The extracted configuration reports shared Qt, Schannel and runtime-loaded OpenSSL
@@ -240,7 +241,7 @@ test has an outer 45-second limit and verifies a 16x16 PNG. The renderer has its
 own 30-second deadline covering Qt initialization, rendering and shutdown, so
 subsequent CMake SVG calls cannot silently wait for hours. Installed-client
 verification clears build plugin/QML paths before testing the packaged client.
-The native renderer fix still requires its actual smoke test to run successfully.
+The native renderer smoke test subsequently passed; see the measured results below.
 
 ## Workflow isolation correction
 
@@ -298,3 +299,19 @@ The access-policy regression suite now has 22 passing portable tests, including
 workflow-run separation, frozen timestamp cutoffs, source name validation, digest
 and embedded architecture/ABI checks. The full Base and renderer probes used
 reviewed frozen bootstrap snapshots; application build artifacts cannot extend them.
+
+The native GUI verifier was tightened after reviewing deployment source. Qt's
+[6.11.2 windeployqt code](https://github.com/qt/qtbase/blob/v6.11.2/src/tools/windeployqt/main.cpp)
+deploys only qwindows by default. The package now explicitly includes its
+source-built qoffscreen backend for the headless startup check. Verification
+requires the version/platform startup log, then sends upstream's `--quit` command
+from a second instance and requires the primary process to exit normally. A
+blocked error dialog cannot pass on liveness alone. These installed-client checks
+still await an actual installer build; the synthetic renderer has passed.
+
+The SDK inspection also exposed a checker bug: Qt PrintSupport legitimately
+imports `WINSPOOL.DRV`, which Microsoft documents as the
+[OpenPrinter runtime library](https://learn.microsoft.com/en-us/windows/win32/printdocs/openprinter).
+The auditor now supports DLL/DRV imports, continues checking their availability,
+and checks architecture for any app-local DRV. Regression cases reject missing
+system drivers, x64 app-local drivers and unexpected import extensions.
