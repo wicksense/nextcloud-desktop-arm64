@@ -1,0 +1,49 @@
+{
+  "reviewDate": "2026-12-04",
+  "official": {
+    "tag": "v35.0.5",
+    "commit": "ff17eae15133515d7bf9031f47cc6be271b140ca"
+  },
+  "comparisons": [
+    {
+      "repository": "https://github.com/Dudiebug/nextclouddesktoparm",
+      "head": "ebeb1af4a0139e3e8f1f401cc740e2b89a747553",
+      "officialBase": "8cda11a8b749a8d2e59f7cd7e784bc8f51353419",
+      "diffSha256": "69ebe87fcc91153ae493360d29a603b700d78ae90ae7b98bef5a45c2639d078c",
+      "files": [
+        ".github/scripts/patch-craft-arm64.py",
+        ".github/workflows/arm64-release.yml",
+        ".github/workflows/upstream-main-canary.yml",
+        ".github/workflows/upstream-release-watch.yml",
+        "README.md"
+      ]
+    },
+    {
+      "repository": "https://github.com/krotkeN/desktop",
+      "head": "4935933af4758e94ff79994729aecf932b57ee95",
+      "officialBase": "a7e0262fafeb26225f2e8f74dfe0a4f21486db3b",
+      "diffSha256": "7e706f7bf47acff1a76186f49cc78d586aaf420e71a8b78a7354c1f681190d8c",
+      "files": [
+        ".github/workflows/windows-arm64-build-and-test.yml",
+        ".github/workflows/windows-arm64-release.yml",
+        "CMakeLists.txt",
+        "admin/win/CMakeLists.txt",
+        "admin/win/msi/CMakeLists.txt",
+        "admin/win/msi/Platform.wxi",
+        "admin/win/msi/collect-transform.xsl.in",
+        "admin/win/msi/generate-update-xml.ps1",
+        "admin/win/msi/make-arm64-msi.ps1",
+        "admin/win/scripts/defaults.inc.bat",
+        "admin/win/tools/NCMsiHelper/CMakeLists.txt",
+        "admin/win/tools/NCMsiHelper/NCMsiHelper.wxs",
+        "src/gui/filedetails/datefieldbackend.cpp",
+        "src/gui/updater/ocupdater.cpp",
+        "src/gui/updater/ocupdater.h",
+        "src/libsync/vfs/cfapi/shellext/CMakeLists.txt",
+        "test/testdatefieldbackend.cpp",
+        "test/testsystraysynccontrolqt.cpp",
+        "test/testupdater.cpp"
+      ]
+    }
+  ]
+}

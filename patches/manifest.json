@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "patches": [
+    {
+      "path": "patches/dependencies/0001-qtbase-hsts-expired-policy.patch",
+      "sha256": "08099aa2f8bf4a10581ea82db42656628c472b058acabb1765f69b1b733b1154",
+      "target": "qtbase"
+    },
+    {
+      "path": "patches/nextcloud/0001-windows-arm64-installer-target.patch",
+      "sha256": "1f7acf3b9f1ae9cbd8f78db77c3e985f2c1b2546e60607aa32f5d7e4c02e18f2",
+      "target": "nextcloud"
+    },
+    {
+      "path": "patches/nextcloud/0002-cfapi-sdk-host-tools.patch",
+      "sha256": "c1625534c948fee059402dbbec8d07c3d3e600fcfe97302c598626394827e207",
+      "target": "nextcloud"
+    }
+  ]
+}

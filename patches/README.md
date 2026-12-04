@@ -1,0 +1,27 @@
+# Patch register
+
+The application comes from the official commit in [versions.json](../config/versions.json).
+[manifest.json](manifest.json) fixes patch order, target and SHA-256. Every patch
+is mandatory; failed context or an upstream-integrated patch requires a maintainer
+to review/remove it. The automation never regenerates or weakens patches.
+
+| Patch | Purpose and provenance | Security / removal condition |
+| --- | --- | --- |
+| [Windows installer target](nextcloud/0001-windows-arm64-installer-target.patch) | Independently expressed build-only adaptation informed by krotkeN commit `4935933af4758e94ff79994729aecf932b57ee95`, official base `a7e0262fafeb26225f2e8f74dfe0a4f21486db3b`. Detect the compiler target, set MSI architecture, choose ARM64 SDK libraries and 64-bit WiX branches. | No registry operations, authentication or sync logic added. Remove once official CMake/WiX handles ARM64 with the selected SDK. Based on upstream GPL-2.0-or-later files. |
+| [CfApi SDK host tools](nextcloud/0002-cfapi-sdk-host-tools.patch) | Host-tool lookup informed by the same port and verified against official 35.0.5. Prefer ARM64 SDK tools on an ARM64 host; x64/x86 host-tool fallback is explicit. | Does not change CfApi runtime code. Compile fails if no suitable tool exists. Remove when upstream selects host tools correctly. Based on upstream GPL-2.0-or-later files. |
+| [Qt HSTS](dependencies/0001-qtbase-hsts-expired-policy.patch) | Verbatim Nextcloud Qt patch from `nextcloud/craft-blueprints-kde` commit `0a90cd063b15a90d52b20108f5f22cd2b7841cd6`, path `libs/qt6/qtbase/qtbase-hsts-expired-policy.diff`. Moves erase after the observed policy is used. | Preserves an upstream dependency security fix for expired HSTS policy handling; no TLS checks disabled. Applies to Qt 6.11.2 source via the exported Qt recipe. Retain Qt's original source licensing (LGPL/GPL choices), not this repository's helper-script license. Remove only after confirming the fix is in the new Qt source. |
+
+The Qt recipe is exported from vcpkg tree
+`afa1f0a738df218e1e206f7de5dce8f2296a68a9`, commit
+`b08975f4fdf01ad9a5c08db8f1953a57d11e8b26`. Its source SHA-512 was verified
+against the downloaded official Qt archive. The recipe's own upstream patches
+remain intact; the HSTS patch is appended. Nextcloud's macOS style and path patches
+are irrelevant to this Windows target. Its QTEST_MAX_WARNINGS adjustment and SBOM
+staging patch are not silently claimed present: vcpkg supplies a different recipe
+and its supplier SBOMs. Reassess those differences on any Qt test/build failure.
+
+To reproduce comparison evidence, clone each reference repository without running
+its scripts, fetch official history, then run `git merge-base` and
+`git diff <officialBase> <head>` using [source-evidence.json](../docs/source-evidence.json).
+Keep diffs and review notes when refreshing a patch. No unofficial source repository
+is fetched by the build pipeline.

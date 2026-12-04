@@ -1,0 +1,65 @@
+{
+  "schema": 1,
+  "upstream": {
+    "repository": "https://github.com/nextcloud/desktop.git",
+    "tag": "v35.0.5",
+    "version": "35.0.5",
+    "commit": "ff17eae15133515d7bf9031f47cc6be271b140ca"
+  },
+  "vcpkg": {
+    "repository": "https://github.com/microsoft/vcpkg.git",
+    "commit": "a7ec8170916d8c01ce1efc151de2b36aec45702b",
+    "qtRecipeTree": "afa1f0a738df218e1e206f7de5dce8f2296a68a9",
+    "tool": {
+      "url": "https://github.com/microsoft/vcpkg-tool/releases/download/2026-11-30/vcpkg-arm64.exe",
+      "sha256": "24812d9349972037c5cb5c21d535a7a86904845463eb16041bfbe6165dbc3ecf"
+    },
+    "qtRecipeCommit": "b08975f4fdf01ad9a5c08db8f1953a57d11e8b26"
+  },
+  "qt": {
+    "version": "6.11.2"
+  },
+  "libp11": {
+    "version": "0.4.21",
+    "url": "https://github.com/OpenSC/libp11/releases/download/libp11-0.4.21/libp11-0.4.21.tar.gz",
+    "sha256": "efdb523aef8613d447e6a2d38227d4b389866f4bcf4b503130acd7f759490847"
+  },
+  "wix": {
+    "version": "5.0.2",
+    "sourceCommit": "aa65968c419420d32e3e1b647aea0082f5ca5b78",
+    "packages": [
+      {
+        "id": "wix",
+        "url": "https://api.nuget.org/v3-flatcontainer/wix/5.0.2/wix.5.0.2.nupkg",
+        "sha256": "f30ef0c74e2a986126539c5780be93ac24e8136eaf723b1937b26272703ae173"
+      },
+      {
+        "id": "wixtoolset.dutil",
+        "url": "https://api.nuget.org/v3-flatcontainer/wixtoolset.dutil/5.0.2/wixtoolset.dutil.5.0.2.nupkg",
+        "sha256": "aa4f0668044318820e6c31ffef9f4141830c9fd8ebbe038281329423916547fe"
+      },
+      {
+        "id": "wixtoolset.ui.wixext",
+        "url": "https://api.nuget.org/v3-flatcontainer/wixtoolset.ui.wixext/5.0.2/wixtoolset.ui.wixext.5.0.2.nupkg",
+        "sha256": "5ef2c707614b9f70b6bbadd2d4abcb4124efee215e9b16bfbc80113079a604c7"
+      },
+      {
+        "id": "wixtoolset.util.wixext",
+        "url": "https://api.nuget.org/v3-flatcontainer/wixtoolset.util.wixext/5.0.2/wixtoolset.util.wixext.5.0.2.nupkg",
+        "sha256": "dda1cc1b4d3b2305b1246f167c6af6fcded5000be84b3bbff3dda4f442bf4740"
+      },
+      {
+        "id": "wixtoolset.wcautil",
+        "url": "https://api.nuget.org/v3-flatcontainer/wixtoolset.wcautil/5.0.2/wixtoolset.wcautil.5.0.2.nupkg",
+        "sha256": "2620e55b5ff832569b9010973ddd8a629c57b1c140b4d80f5b59dac4d5cc4c36"
+      }
+    ]
+  },
+  "policy": {
+    "architecture": "ARM64",
+    "updater": false,
+    "crashReporter": false,
+    "binaryCache": false,
+    "releaseApproved": false
+  }
+}

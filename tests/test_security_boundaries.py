@@ -1,0 +1,149 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+import importlib.util
+import json
+import pathlib
+import re
+import struct
+import sys
+import tempfile
+import unittest
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / 'scripts'))
+from pe_audit import ARM64, ARM64X, PE, audit
+
+
+def load(name, filename):
+    spec = importlib.util.spec_from_file_location(name, ROOT / filename)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+discovery = load('discovery', 'scripts/check-upstream.py')
+
+
+def image(machine=ARM64, name=None, delay=False):
+    data = bytearray(1536)
+    data[:2] = b'MZ'
+    struct.pack_into('<I', data, 0x3C, 128)
+    data[128:132] = b'PE\0\0'
+    struct.pack_into('<HH', data, 132, machine, 1)
+    struct.pack_into('<H', data, 148, 240)
+    optional = 152
+    struct.pack_into('<H', data, optional, 0x20B)
+    struct.pack_into('<Q', data, optional + 24, 0x140000000)
+    struct.pack_into('<I', data, optional + 60, 512)
+    struct.pack_into('<I', data, optional + 108, 16)
+    struct.pack_into('<IIII', data, 400, 1024, 4096, 1024, 512)
+    if name:
+        if delay:
+            struct.pack_into('<II', data, optional + 112 + 13 * 8, 4096, 64)
+            struct.pack_into('<II', data, 512, 1, 4224)
+        else:
+            struct.pack_into('<II', data, optional + 112 + 8, 4096, 40)
+            struct.pack_into('<IIIII', data, 512, 4352, 0, 0, 4224, 4368)
+        encoded = name.encode() + b'\0'
+        data[640:640 + len(encoded)] = encoded
+    return bytes(data)
+
+
+class ArchitectureTests(unittest.TestCase):
+    def test_machine_from_header(self):
+        self.assertEqual(PE(image()).machine, ARM64)
+
+    def test_normal_and_delay_imports(self):
+        for delay in (False, True):
+            self.assertEqual(PE(image(name='Qt6Core.dll', delay=delay)).imports(), ['qt6core.dll'])
+
+    def test_truncated_and_out_of_bounds_header(self):
+        for data in (b'', b'MZ', image()[:160]):
+            with self.assertRaises(ValueError):
+                PE(data)
+
+    def test_out_of_bounds_import_rva(self):
+        data = bytearray(image(name='normal.dll'))
+        struct.pack_into('<I', data, 524, 0xFFFFFFFF)
+        with self.assertRaises(ValueError):
+            PE(data).imports()
+
+    def test_path_traversal_import(self):
+        with self.assertRaises(ValueError):
+            PE(image(name='../malicious.dll')).imports()
+
+    def test_x64_rejected_despite_arm64_filename(self):
+        with tempfile.TemporaryDirectory() as directory:
+            pathlib.Path(directory, 'native-arm64.exe').write_bytes(image(machine=0x8664))
+            with self.assertRaisesRegex(ValueError, 'Architecture mismatch'):
+                audit(directory)
+
+    def test_arm64x_requires_explicit_exception(self):
+        with tempfile.TemporaryDirectory() as directory:
+            pathlib.Path(directory, 'vcruntime140.dll').write_bytes(image(machine=ARM64X))
+            with self.assertRaises(ValueError):
+                audit(directory)
+            self.assertEqual(len(audit(directory, arm64x=['vcruntime140.dll'])), 1)
+
+    def test_missing_delay_import_is_failure(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = pathlib.Path(directory)
+            (root / 'app.exe').write_bytes(image(name='missing.dll', delay=True))
+            system = root / 'system'
+            system.mkdir()
+            with self.assertRaisesRegex(ValueError, 'Missing import'):
+                audit(root, system)
+            (root / 'missing.dll').write_bytes(image())
+            self.assertEqual(len(audit(root, system)), 2)
+
+    def test_empty_tree_fails(self):
+        with tempfile.TemporaryDirectory() as directory:
+            with self.assertRaises(ValueError):
+                audit(directory)
+
+
+class MaintenanceTests(unittest.TestCase):
+    def test_prereleases_drafts_and_special_tags_ignored(self):
+        releases = [{'tag_name': tag, 'prerelease': pre, 'draft': draft} for tag, pre, draft in [
+            ('v35.0.5', False, False), ('v36.0.0', True, False), ('v40.0.0', False, True),
+            ('v35.0.4_DO_NOT_USE', False, False), ('v35.0.6-rc1', False, False),
+            ('v9.9.9', False, False), ('v35.0.6', False, False)]]
+        self.assertEqual(discovery.stable_release(releases)['tag_name'], 'v35.0.6')
+
+    def test_empty_release_list(self):
+        self.assertIsNone(discovery.stable_release([]))
+
+
+class RepositoryPolicyTests(unittest.TestCase):
+    def test_action_refs_are_immutable(self):
+        for file in (ROOT / '.github/workflows').glob('*.yml'):
+            for uses in re.findall(r'uses:\s*(\S+)', file.read_text()):
+                self.assertTrue(uses.startswith('./.github/workflows/') or re.fullmatch(r'actions/[a-z-]+@[a-f0-9]{40}', uses), uses)
+
+    def test_patch_digest_and_application_boundary(self):
+        import hashlib
+        manifest = json.loads((ROOT / 'patches/manifest.json').read_text())
+        actual = set()
+        for patch in manifest['patches']:
+            path = ROOT / patch['path']
+            self.assertEqual(hashlib.sha256(path.read_bytes()).hexdigest(), patch['sha256'])
+            actual.add(path.relative_to(ROOT).as_posix())
+            targets = re.findall(r'^\+\+\+ b/(.+)$', path.read_text(), re.M)
+            self.assertTrue(targets)
+            if patch['target'] == 'nextcloud':
+                for target in targets:
+                    self.assertTrue(target.startswith('admin/win/') or target == 'src/libsync/vfs/cfapi/shellext/CMakeLists.txt', target)
+        self.assertEqual(actual, {p.relative_to(ROOT).as_posix() for p in (ROOT / 'patches').glob('*/*.patch')})
+
+    def test_qt_version_consistent_across_dependency_closure(self):
+        lock = json.loads((ROOT / 'config/versions.json').read_text())
+        manifest = json.loads((ROOT / 'config/vcpkg.json').read_text())
+        overrides = {p['name']: p['version'] for p in manifest['overrides']}
+        for name in ('qtbase', 'qtdeclarative', 'qttools', 'qtlanguageserver', 'qtsvg', 'qtwebsockets', 'qtshadertools', 'qthttpserver', 'qt5compat'):
+            self.assertEqual(overrides[name], lock['qt']['version'])
+        self.assertEqual(manifest['builtin-baseline'], lock['vcpkg']['commit'])
+        self.assertFalse(lock['policy']['updater'])
+        self.assertFalse(lock['policy']['binaryCache'])
+
+
+if __name__ == '__main__':
+    unittest.main()

@@ -1,0 +1,111 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+[CmdletBinding()]
+param([Parameter(Mandatory)][string]$WorkDir)
+. "$PSScriptRoot/common.ps1"
+$source = Get-Content "$WorkDir/source-lock.json" -Raw | ConvertFrom-Json
+$payload = "$WorkDir/payload"
+$output = "$WorkDir/output"
+$msis = @(Get-ChildItem $output -Filter '*.msi')
+if ($msis.Count -ne 1) { throw 'Expected exactly one MSI.' }
+$msi = $msis[0].FullName
+foreach ($path in @('nextcloud.exe','nextcloudcmd.exe','nextcloudsync.dll','nextcloud_csync.dll',
+    'NCContextMenu.dll','NCOverlays.dll','CfApiShellExtensions.dll','platforms/qwindows.dll',
+    'tls/qopensslbackend.dll','sync-exclude.lst','qt.conf')) {
+    if (!(Test-Path "$payload/$path")) { throw "Missing runtime component: $path" }
+}
+if (!(Get-ChildItem $payload -Recurse -Filter '*sync_vfs_cfapi.dll')) { throw 'CfApi VFS plugin missing.' }
+$config = Get-Content "$WorkDir/client-build/CMakeCache.txt" -Raw
+foreach ($pattern in @('BUILD_UPDATER:[^=]+=OFF','BUILD_SHELL_INTEGRATION:BOOL=ON','BUILD_TESTING:BOOL=ON','TOKEN_AUTH_ONLY:BOOL=OFF')) {
+    if ($config -notmatch $pattern) { throw "Required build policy missing: $pattern" }
+}
+$qtConfig = Get-Content "$WorkDir/deps/arm64-native/share/Qt6Core/Qt6CoreConfigVersion.cmake" -Raw
+if ($qtConfig -notmatch [regex]::Escape((Read-Lock).qt.version)) { throw 'Wrong Qt runtime version.' }
+
+# ARM64X is permitted only for the exact Microsoft-signed CRT files distributed
+# with the compiler; every other EXE/DLL must be pure AA64.
+$arm64x = @()
+foreach ($dll in Get-ChildItem $payload -File -Filter '*.dll') {
+    if ($dll.Name -match '^(msvcp140.*|vcruntime140.*|concrt140|vccorlib140)\.dll$') {
+        $sig = Get-AuthenticodeSignature $dll.FullName
+        if ($sig.Status -ne 'Valid' -or $sig.SignerCertificate.Subject -notmatch 'O=Microsoft Corporation(?:,|$)') {
+            throw "Invalid Microsoft CRT signature: $($dll.Name)"
+        }
+        $arm64x += @('--allow-arm64x', $dll.Name)
+    }
+}
+Invoke-Checked python (@("$PSScriptRoot/pe_audit.py",$payload,'--system-dir',"$env:SystemRoot/System32",
+    '--output',"$output/pe-audit.json") + $arm64x)
+$version = [Diagnostics.FileVersionInfo]::GetVersionInfo("$payload/nextcloud.exe").ProductVersion
+if ($version -notmatch "^$([regex]::Escape($source.version))(\D|$)") { throw "Unexpected executable version: $version" }
+
+Add-Type -Path "$PSScriptRoot/MsiInspection.cs"
+$db = [MsiInspection]::new($msi)
+try {
+    if ($db.Template() -cnotmatch '^Arm64;') { throw 'MSI does not target Arm64.' }
+    $properties = @{}
+    foreach ($row in $db.Rows('SELECT `Property`, `Value` FROM `Property`',2)) { $properties[$row[0]] = $row[1] }
+    if ($properties.ProductName -notmatch 'Unofficial ARM64' -or $properties.ALLUSERS -ne '1' -or
+        $properties.SKIPAUTOUPDATE -ne '1') { throw 'MSI identity, machine scope or update policy mismatch.' }
+    $msiVersion = [version]$properties.ProductVersion
+    $expectedVersion = [version]$source.version
+    if ($msiVersion.Major -ne $expectedVersion.Major -or $msiVersion.Minor -ne $expectedVersion.Minor -or
+        $msiVersion.Build -ne $expectedVersion.Build -or $msiVersion.Revision -notin -1,0) { throw 'MSI version mismatch.' }
+    $db.ExtractBinaries("$WorkDir/msi-binaries")
+    foreach ($f in Get-ChildItem "$WorkDir/msi-binaries" -File) {
+        $bytes = [IO.File]::ReadAllBytes($f.FullName)
+        if ($bytes.Length -gt 2 -and $bytes[0] -eq 77 -and $bytes[1] -eq 90) { Move-Item $f.FullName "$($f.FullName).dll" }
+    }
+    if (!(Test-Path "$WorkDir/msi-binaries/NCMsiHelper.bin.dll")) { throw 'Native MSI helper not embedded.' }
+    Invoke-Checked python @("$PSScriptRoot/pe_audit.py","$WorkDir/msi-binaries",'--system-dir',"$env:SystemRoot/System32",'--output',"$output/msi-binary-audit.json")
+    $properties | ConvertTo-Json | Set-Content "$output/msi-properties.json"
+} finally { $db.Dispose() }
+
+function Invoke-Msi([string]$Arguments) {
+    $process = Start-Process "$env:SystemRoot/System32/msiexec.exe" -ArgumentList $Arguments -PassThru
+    if (!$process.WaitForExit(300000)) { $process.Kill(); throw 'msiexec timed out after five minutes.' }
+    if ($process.ExitCode -notin 0,3010) { throw "msiexec failed: $($process.ExitCode). See MSI logs." }
+}
+
+# Administrative extraction exercises the actual cabinet, then compares every
+# harvested file byte-for-byte. No application install custom actions run here.
+Invoke-Msi "/a `"$msi`" /qn TARGETDIR=`"$WorkDir/extracted`" /l*v `"$WorkDir/logs/msi-extract.log`""
+$exe = @(Get-ChildItem "$WorkDir/extracted" -Recurse -Filter nextcloud.exe)
+if ($exe.Count -ne 1) { throw 'MSI cabinet extraction did not contain the client.' }
+$extracted = $exe[0].Directory.FullName
+foreach ($f in Get-ChildItem $payload -File -Recurse) {
+    $relative = [IO.Path]::GetRelativePath($payload,$f.FullName)
+    $installedFile = Join-Path $extracted $relative
+    if (!(Test-Path $installedFile) -or (Get-FileHash $f.FullName).Hash -ne (Get-FileHash $installedFile).Hash) {
+        throw "MSI payload mismatch: $relative"
+    }
+}
+
+# Run only on disposable CI runners or an explicitly disposable test VM.
+$installed = "$WorkDir/installed-client"
+$installAttempted = $false
+$savedPath = $env:PATH
+try {
+    $installAttempted = $true
+    Invoke-Msi "/i `"$msi`" /qn INSTALLDIR=`"$installed`" /l*v `"$WorkDir/logs/msi-install.log`""
+    if (!(Test-Path "$installed/nextcloud.exe")) { throw 'MSI did not install to the requested directory.' }
+    $env:PATH = "$env:SystemRoot/System32;$env:SystemRoot"
+    foreach ($key in @('QT_PLUGIN_PATH','QML_IMPORT_PATH','QML2_IMPORT_PATH')) { Remove-Item "Env:$key" -ErrorAction SilentlyContinue }
+    $env:QT_QPA_PLATFORM = 'offscreen'
+    $env:QT_QUICK_BACKEND = 'software'
+    # The GUI executable's --version opens a message box on Windows. The console
+    # client prints its version; GUI identity is checked from its PE resource above.
+    $proc = Start-Process "$installed/nextcloudcmd.exe" -ArgumentList '--version' -PassThru -NoNewWindow -RedirectStandardOutput "$WorkDir/logs/version.txt" -RedirectStandardError "$WorkDir/logs/version-error.txt"
+    if (!$proc.WaitForExit(30000)) { $proc.Kill(); throw 'Client version probe timed out.' }
+    if ($proc.ExitCode -ne 0 -or (Get-Content "$WorkDir/logs/version.txt" -Raw) -notmatch [regex]::Escape($source.version)) { throw 'Installed client loader/version probe failed.' }
+    $gui = Start-Process "$installed/nextcloud.exe" -ArgumentList "--confdir `"$WorkDir/smoke-profile`" --logfile `"$WorkDir/logs/startup.log`"" -PassThru
+    try {
+        Start-Sleep -Seconds 10
+        if ($gui.HasExited) { throw "GUI startup exited early: $($gui.ExitCode)" }
+    } finally { if (!$gui.HasExited) { $gui.Kill(); $gui.WaitForExit() } }
+} finally {
+    $env:PATH = $savedPath
+    if ($installAttempted) { Invoke-Msi "/x $($properties.ProductCode) /qn /l*v `"$WorkDir/logs/msi-uninstall.log`"" }
+}
+@{ architecture = 'passed'; imports = 'passed'; version = 'passed'; cabinet = 'passed';
+    install = 'passed'; startupOffscreen = 'passed'; uninstall = 'passed';
+    physicalDevice = 'not performed'; liveSync = 'not performed' } | ConvertTo-Json | Set-Content "$output/verification.json"

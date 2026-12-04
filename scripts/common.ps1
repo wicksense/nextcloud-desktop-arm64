@@ -1,0 +1,79 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+Set-StrictMode -Version Latest
+$ErrorActionPreference = 'Stop'
+$script:ProjectRoot = Split-Path $PSScriptRoot -Parent
+
+function Invoke-Checked {
+    param([string]$File, [string[]]$Arguments)
+    Write-Host "> $File $($Arguments -join ' ')"
+    & $File @Arguments
+    if ($LASTEXITCODE -ne 0) { throw "$File failed with exit code $LASTEXITCODE" }
+}
+
+function Read-Lock {
+    $lock = Get-Content "$script:ProjectRoot/config/versions.json" -Raw | ConvertFrom-Json
+    if ($lock.upstream.repository -cne 'https://github.com/nextcloud/desktop.git' -or
+        $lock.vcpkg.repository -cne 'https://github.com/microsoft/vcpkg.git' -or
+        $lock.upstream.commit -cnotmatch '^[a-f0-9]{40}$' -or
+        $lock.vcpkg.commit -cnotmatch '^[a-f0-9]{40}$' -or $lock.policy.updater) {
+        throw 'Invalid source lock or unsafe updater policy.'
+    }
+    return $lock
+}
+
+function Get-VerifiedDownload {
+    param([string]$Url, [string]$Sha256, [string]$Destination)
+    if ($Url -cnotmatch '^https://' -or $Sha256 -cnotmatch '^[a-f0-9]{64}$') { throw 'Invalid download pin.' }
+    if (!(Test-Path $Destination)) {
+        New-Item -ItemType Directory -Force (Split-Path $Destination -Parent) | Out-Null
+        Invoke-WebRequest -Uri $Url -OutFile "$Destination.partial" -MaximumRetryCount 3
+        if ((Get-FileHash "$Destination.partial" -Algorithm SHA256).Hash.ToLowerInvariant() -cne $Sha256) {
+            throw "Download checksum mismatch: $Url"
+        }
+        Move-Item "$Destination.partial" $Destination
+    }
+    if ((Get-FileHash $Destination -Algorithm SHA256).Hash.ToLowerInvariant() -cne $Sha256) {
+        throw "Cached download checksum mismatch: $Destination"
+    }
+}
+
+function Get-PinnedRepository {
+    param([string]$Url, [string]$Commit, [string]$Destination)
+    if ($Commit -cnotmatch '^[a-f0-9]{40}$' -or $Url -cnotmatch '^https://github.com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+\.git$') {
+        throw 'Invalid repository pin.'
+    }
+    if (Test-Path $Destination) { throw "Use a clean work directory; already exists: $Destination" }
+    Invoke-Checked git @('init', $Destination)
+    Invoke-Checked git @('-C', $Destination, 'remote', 'add', 'origin', $Url)
+    Invoke-Checked git @('-C', $Destination, 'fetch', '--no-tags', '--depth=1', 'origin', $Commit)
+    Invoke-Checked git @('-C', $Destination, '-c', 'core.hooksPath=NUL', 'checkout', '--detach', $Commit)
+    if ((& git -C $Destination rev-parse HEAD).Trim() -cne $Commit) { throw 'Git commit mismatch.' }
+}
+
+function Enter-NativeToolchain {
+    if (!$IsWindows -or [Runtime.InteropServices.RuntimeInformation]::OSArchitecture -ne 'Arm64' -or
+        [Runtime.InteropServices.RuntimeInformation]::ProcessArchitecture -ne 'Arm64') {
+        throw 'Run in native ARM64 PowerShell on Windows ARM64.'
+    }
+    $vswhere = "${env:ProgramFiles(x86)}/Microsoft Visual Studio/Installer/vswhere.exe"
+    $vs = & $vswhere -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.ARM64 -property installationPath
+    if ($LASTEXITCODE -ne 0 -or !$vs) { throw 'Install Visual Studio C++ ARM64 tools and Windows SDK.' }
+    $dump = & cmd.exe /d /s /c "`"`"$vs/VC/Auxiliary/Build/vcvarsall.bat`" arm64 >nul && set`""
+    if ($LASTEXITCODE -ne 0) { throw 'vcvarsall arm64 failed.' }
+    foreach ($line in $dump) {
+        if ($line -match '^([^=]+)=(.*)$') { [Environment]::SetEnvironmentVariable($Matches[1], $Matches[2], 'Process') }
+    }
+    if ($env:VSCMD_ARG_TGT_ARCH -ne 'arm64') { throw 'MSVC target must be arm64.' }
+    # Prevent preinstalled x64 runtime packages from satisfying dependency lookups.
+    $env:PATH = (($env:PATH -split ';') | Where-Object {
+        $_ -and $_ -notmatch '(?i)Strawberry|OpenSSL|Inkscape|mingw|msys64|Git\\usr\\bin'
+    }) -join ';'
+    $env:VCPKG_DISABLE_METRICS = '1'
+    $env:DOTNET_CLI_TELEMETRY_OPTOUT = '1'
+    $env:VCPKG_BINARY_SOURCES = 'clear'
+    $env:VCPKG_DEFAULT_TRIPLET = 'arm64-native'
+    $env:VCPKG_DEFAULT_HOST_TRIPLET = 'arm64-native'
+    $env:VCPKG_MAX_CONCURRENCY = '4'
+    $env:CMAKE_BUILD_PARALLEL_LEVEL = '4'
+    $env:QT_QPA_PLATFORM = 'offscreen'
+}

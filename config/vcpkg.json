@@ -1,0 +1,103 @@
+{
+  "name": "nextcloud-desktop-arm64-deps",
+  "version-string": "35.0.5",
+  "builtin-baseline": "a7ec8170916d8c01ce1efc151de2b36aec45702b",
+  "dependencies": [
+    {
+      "name": "qtbase",
+      "default-features": false,
+      "features": [
+        "brotli",
+        "concurrent",
+        "dnslookup",
+        "doubleconversion",
+        "freetype",
+        "gui",
+        "harfbuzz",
+        "icu",
+        "jpeg",
+        "network",
+        "openssl",
+        "pcre2",
+        "png",
+        "sql-sqlite",
+        "testlib",
+        "thread",
+        "widgets",
+        "windeployqt",
+        "zstd"
+      ]
+    },
+    "qtdeclarative",
+    "qtshadertools",
+    "qtsvg",
+    "qtwebsockets",
+    "qt5compat",
+    {
+      "name": "qttools",
+      "default-features": false,
+      "features": [
+        "linguist"
+      ]
+    },
+    "qthttpserver",
+    {
+      "name": "karchive",
+      "features": [
+        "bzip2",
+        "lzma",
+        "openssl",
+        "translations",
+        "zstd"
+      ]
+    },
+    "qtkeychain-qt6",
+    "kdsingleapplication",
+    "openssl",
+    "zlib",
+    "sqlite3",
+    {
+      "name": "pkgconf",
+      "host": true
+    },
+    "cmocka"
+  ],
+  "overrides": [
+    {
+      "name": "qtbase",
+      "version": "6.11.2"
+    },
+    {
+      "name": "qtdeclarative",
+      "version": "6.11.2"
+    },
+    {
+      "name": "qtshadertools",
+      "version": "6.11.2"
+    },
+    {
+      "name": "qtsvg",
+      "version": "6.11.2"
+    },
+    {
+      "name": "qtwebsockets",
+      "version": "6.11.2"
+    },
+    {
+      "name": "qt5compat",
+      "version": "6.11.2"
+    },
+    {
+      "name": "qttools",
+      "version": "6.11.2"
+    },
+    {
+      "name": "qthttpserver",
+      "version": "6.11.2"
+    },
+    {
+      "name": "qtlanguageserver",
+      "version": "6.11.2"
+    }
+  ]
+}

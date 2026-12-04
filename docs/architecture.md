@@ -1,0 +1,69 @@
+# Architecture
+
+This repository contains orchestration, three reviewable patches and verification
+tools. It does not mirror Nextcloud Desktop. A clean work directory owns all source,
+dependency, installation and package output. Scripts reject reused source clones
+so old build products cannot accidentally enter a fresh candidate.
+
+## Data flow
+
+1. [versions.json](../config/versions.json) fixes the official release/commit,
+   vcpkg registry/tool, Qt version/recipe tree, libp11 source hash and WiX packages.
+2. [fetch-upstream.ps1](../scripts/fetch-upstream.ps1) fetches the official tag,
+   resolves annotated tags to commits, verifies the approved pin or expected
+   candidate commit, checks source version and writes a per-build source lock.
+3. [apply-patches.ps1](../scripts/apply-patches.ps1) hashes patches and applies
+   Nextcloud build patches with `git apply --check`; there is no three-way repair.
+4. [build-arm64.ps1](../scripts/build-arm64.ps1) selects a native ARM64 MSVC
+   environment, source-builds dependency recipes, builds icon rendering tools,
+   compiles the full GUI/client/shell/helper targets and runs upstream CTest.
+5. [package.ps1](../scripts/package.ps1) deploys runtime/QML/TLS resources and
+   ARM64 CRTs, converts scratch copies of upstream WiX authoring, and builds MSI.
+6. [verify-build.ps1](../scripts/verify-build.ps1) checks architecture/imports,
+   MSI properties and Binary streams, cabinet hashes, installation, loader/startup
+   and uninstallation on a disposable Windows host.
+7. [make-evidence.py](../scripts/make-evidence.py) emits a dependency inventory,
+   CycloneDX summary, supplier SPDX documents, per-file hashes, source bundle and
+   unsigned provenance statement, then packages the verified output ZIP. An
+   optional separate job attests that ZIP using GitHub's OIDC identity.
+
+The ordinary build job has only `contents: read`. Attestation has separate,
+scoped OIDC/attestation permissions. Scheduled maintenance builds a candidate
+before a separate writer job proposes its metadata. It cannot approve a version.
+
+## Deliberate departures from upstream
+
+- Source-based vcpkg recipes replace Craft because the reviewed Craft version
+  cannot bootstrap Windows ARM64 without broad compiler/dependency workarounds.
+  Qt remains 6.11.2, with overrides for every Qt module in its dependency closure.
+  The current source registry fixes other transitive versions, including KDE
+  6.32.0 and QtKeychain 0.18.0. This is a different dependency closure from Craft.
+- The runner's serviced native MSVC compiler replaces an assumed VS2022 install;
+  the current `windows-11-arm` label uses VS2026. Target architecture is checked.
+- WiX 5 provides ARM64 helper libraries and custom actions; WiX 3 does not.
+  Official authoring is converted at build time and retained in the work tree.
+  The installer UI is English only; application translations remain deployed.
+- A small source-built Qt SVG renderer and PNG-to-ICO wrapper replace a separate
+  binary graphics toolchain. They consume upstream icons without modifying them.
+- The updater is explicitly off. Crash reporting is explicitly off, matching
+  upstream's unsupported ARM target policy. Sync, TLS, credential storage,
+  Explorer and virtual-files code is not patched or disabled.
+
+The MSI ProductName says “Unofficial ARM64”; registry/application identity and
+upgrade codes remain upstream-compatible. The installer targets per-machine
+installation. No automatic signing, certificate creation/import or trust changes
+occur. Upgrade behavior must be validated before a real installation.
+
+## Repetition and supply-chain boundaries
+
+Runtime dependencies compile from hash-verified source recipes; vcpkg's tool
+downloads and WiX's official signed packages remain explicit supplier-binary
+dependencies. SHA checks do not prove source correspondence. Windows/compiler
+images are serviced rather than immutable. MSI product GUIDs, timestamps, debug
+paths and archive metadata vary. This is an auditable pinned-input build design,
+not a demonstrated bit-for-bit reproducible build.
+
+No dependency/build caches are shared, so PRs cannot poison a trusted binary
+cache. Cold builds trade speed for a simpler trust boundary. If runner disk/time
+limits are reached, retain the failure logs and use a larger isolated native ARM64
+runner; any future cache must be separately reviewed for trust and integrity.

@@ -1,0 +1,120 @@
+# Testing and release evidence
+
+## What has actually run
+
+On 2026-12-04, the development host was Linux x64. The following checks completed:
+
+| Check | Result |
+| --- | --- |
+| Portable Python regression suite | 14 tests passed |
+| PowerShell script parsing | Passed using official PowerShell 7.7.0 |
+| MSI inspection C# compilation | Passed; Windows API execution not performed |
+| Workflow YAML parsing and actionlint 1.7.12 | Passed |
+| Both Nextcloud patches on official 35.0.5 | Applied cleanly; `git diff --check` passed |
+| Qt source archive SHA-512 and HSTS patch context | Matched pinned recipe; patch check passed |
+| Official fetch script | Retrieved tag, verified pinned commit and source version |
+| Live read-only maintenance discovery | Found 35.0.5; no newer candidate or official ARM64 artifact observed |
+| Windows dependency-plan dry run | Blocked by Linux host / Windows-only tool checks; no unsupported-platform gate was bypassed |
+| Native-platform preflight and repeated patch rejection | Correctly failed on Linux and on an already-patched checkout |
+| Native Windows compilation, upstream CTest, MSI creation | **Not performed** |
+| Installed application startup, runtime imports and MSI execution | **Not performed** |
+| Live isolated sync integration and physical device tests | **Not performed** |
+
+The verifier's existence does not mean its Windows checks have passed. No ARM64
+installer has been produced in this session. Update this record with run URLs,
+source/patch hashes, test reports, image/toolchain identity and device evidence
+when actual tests complete. Third-party fork test claims are not our test results.
+
+## Automated pipeline gates
+
+The Python suite checks PE bounds, actual header architecture, both ordinary and
+delay imports, missing dependencies, ARM64X exception handling, strict stable-release
+selection, immutable Action references, patch hashes and the application-code
+boundary. `scripts/test-syntax.ps1` parses all PowerShell and compiles the native
+MSI API wrapper. Run these locally with:
+
+```text
+python -m unittest discover -s tests -v
+pwsh -NoProfile -File scripts/test-syntax.ps1
+actionlint .github/workflows/*.yml
+```
+
+Windows CI then requires a native ARM64 process/compiler, successful source builds,
+all available upstream CTest tests (zero tests is an error), expected main/CLI/shell/
+CfApi components, AA64 PE headers, app-local/system dependency resolution including
+delay imports, Microsoft signatures on any allowed ARM64X CRT, executable/Qt/MSI
+version agreement, disabled updater, ARM64 MSI template, native embedded custom
+actions, and byte-identical extraction of every harvested file. A clean install,
+console loader/version probe, ten-second GUI event-loop survival with isolated
+configuration and software/offscreen rendering, and uninstall follow.
+
+Run the Windows build/verifier only on a disposable VM or runner: it installs and
+uninstalls this product and uses upstream's upgrade identity. Do not run it on a
+daily-use laptop with an existing account. No tests are marked optional just to
+obtain an artifact. Diagnostics are uploaded even on failure.
+
+Import checks do not exercise all dynamically loaded DLLs or COM classes. Offscreen
+startup is not evidence of normal tray rendering, GPU acceleration or Explorer
+activation. Tests that upstream does not register for this platform are not silently
+counted as passed. Release reviewers must inspect the actual CTest list/report.
+
+## Opt-in isolated-server integration
+
+Use an isolated Nextcloud instance with synthetic data, a dedicated unprivileged
+user and an app password. Provision it independently from the client (for example
+an official server container in a disposable VM); record the server image digest,
+version, database and configuration. This repository does not select an unverified
+container tag or start a publicly exposed test server. Provide a normally trusted
+HTTPS endpoint; no `--trust`, certificate validation override or self-signed root
+installation is used.
+
+```powershell
+$env:NC_TEST_USER = 'disposable-test-user'
+# Supply NC_TEST_PASSWORD through a protected local environment/secret manager.
+python scripts/test-sync.py --client C:/verified/nextcloudcmd.exe `
+  --url https://isolated-test.example.invalid `
+  --acknowledge-isolated-test-server
+Remove-Item Env:NC_TEST_PASSWORD
+```
+
+The test creates one GUID-named remote folder, uses an isolated local profile,
+checks 8 MiB upload, remote download, modification and deletions, then deletes
+only its own remote folder. Credentials go to the subprocess environment rather
+than its command line. Captured client output is not printed. Failures are not
+suppressed. Confirm account isolation before using this destructive synthetic
+test. It has **not been run** here. GUI OAuth, credentials, VFS and Explorer require
+the manual procedure below.
+
+## Physical Windows ARM64 checklist
+
+Record tester/date, device and Windows build, installer/hash, originating workflow,
+upstream commit, old client version/architecture, test-server version, test account
+scope and pass/fail evidence for every row. Use expendable data first and preserve
+an independent backup. Redact tokens and real filenames from shared logs.
+
+- [ ] Verify installer ZIP attestation/hashes and all required evidence.
+- [ ] Clean install without trusting a new root certificate; verify process is ARM64.
+- [ ] Uninstall; check Explorer/COM/registry cleanup and preservation of user data.
+- [ ] Reinstall; authenticate in the browser, including MFA/app password flows used
+      by the deployment; confirm credentials survive restart without plaintext storage.
+- [ ] Confirm TLS rejects an invalid certificate on a dedicated negative-test server.
+- [ ] Upload/download synthetic files; compare SHA-256, timestamps and permissions.
+- [ ] Modify locally/remotely; delete locally/remotely; confirm intended trash behavior.
+- [ ] Create simultaneous edits/conflicts; inspect both preserved versions.
+- [ ] Sync large files (including >4 GiB) and many small files; compare hashes.
+- [ ] Select/deselect remote folders and restart; check excluded data remains excluded.
+- [ ] Enable virtual files; confirm CfApi placeholders, hydration, dehydration,
+      pinned availability, disk usage and offline access behavior.
+- [ ] Inspect native Explorer overlays, context menu, thumbnails, custom states,
+      navigation pane and shell restart behavior; check for Explorer crashes.
+- [ ] Check tray icon/menu, notification and high-DPI/multi-monitor rendering.
+- [ ] Restart the app and Windows; confirm account/configuration/VFS continuity.
+- [ ] Interrupt network during upload/download, resume and compare final hashes.
+- [ ] Upgrade an existing official x64 install in a disposable ARM64 VM, preserving
+      account/settings/sync journal/VFS; check old shell DLLs are unloaded/replaced.
+- [ ] Upgrade a previous local ARM64 build; test rollback using retained installer.
+- [ ] Confirm no built-in updater can download/launch an x64 replacement.
+- [ ] Review Accessibility, antivirus/enterprise policy and unsigned-installer warnings.
+
+None of these manual boxes is checked by default. A candidate is not approved
+for publication merely because compilation or portable tests pass.
