@@ -6,7 +6,7 @@ on:
       scope:
         description: 'Base graph, or a small foundation subset for early cache validation'
         type: choice
-        options: ['base', 'foundation', 'icons']
+        options: ['base', 'foundation', 'icons', 'full']
         default: 'base'
 permissions:
   contents: read
@@ -40,6 +40,12 @@ jobs:
         uses: ./tools/dependency-build
         with:
           phase: icons
+      - name: Verify the complete dependency graph; source builds forbidden
+        if: inputs.scope == 'full'
+        uses: ./tools/dependency-build
+        with:
+          phase: full
+          verify-only: 'true'
       - name: Measure Base restore on a fresh native runner; source builds forbidden
         if: inputs.scope == 'base'
         uses: ./tools/dependency-build

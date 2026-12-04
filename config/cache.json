@@ -25,6 +25,12 @@
       "commit": "728fa92dff0955319bb8511e312270cbcd3d12be",
       "before": "2026-12-04T18:48:22Z",
       "review": "Completed QML-reader failure; every client job skipped."
+    },
+    {
+      "run": 47397920938,
+      "commit": "8abcd995ae419d39720c205108e7421b3607c9d5",
+      "before": "2026-12-04T19:42:30Z",
+      "review": "All dependency jobs completed; subsequent warm scope error skipped every client job. Frozen at full dependency job completion."
     }
   ]
 }

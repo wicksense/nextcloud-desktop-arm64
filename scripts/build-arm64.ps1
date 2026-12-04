@@ -27,7 +27,13 @@ try {
     & "$PSScriptRoot/apply-patches.ps1" -SourceDir "$WorkDir/desktop"
     $sourceLock = Get-Content "$WorkDir/source-lock.json" -Raw | ConvertFrom-Json
     . "$PSScriptRoot/dependencies.ps1"
-    Install-Dependencies -WorkDir $WorkDir -CacheDir $CacheDir -SourceOnly:$SourceOnly
+    # Keep library source compilation in the producer-only workflow. The explicit
+    # SourceOnly switch retains the original uncached fallback for diagnosis.
+    try { Install-Dependencies -WorkDir $WorkDir -CacheDir $CacheDir -SourceOnly:$SourceOnly -RequireCache:([bool]$CacheDir -and !$SourceOnly) }
+    catch {
+        if ($CacheDir -and !$SourceOnly) { throw "Dependency cache incomplete. Run the Native ARM64 dependency cache workflow, or select source_only for the explicit uncached fallback. $($_.Exception.Message)" }
+        throw
+    }
     $vcpkg = "$WorkDir/vcpkg"
     $prefix = "$WorkDir/deps/arm64-native"
     $qtBin = "$prefix/tools/Qt6/bin"
