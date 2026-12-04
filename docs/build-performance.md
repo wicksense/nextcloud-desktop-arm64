@@ -170,7 +170,9 @@ Do not compare a failed partial graph with a successful full graph as a speedup.
 | Measurement | Observed result |
 | --- | --- |
 | Earlier public cold run 47324164994 | 48m48s to failure during QtDeclarative; incomplete graph |
-| Existing cold run 47333014640 | Still running after five hours at investigation start; no cache |
+| Full cold dependencies, run 47333014640 | All 38 packages completed at 13:57:44 UTC, about 98 minutes after dependency installation began; no cache |
+| Same run, client configuration | Stalled at first SVG icon from 13:58:39 to the configured six-hour limit at 18:18:31 UTC |
+| Native foundation cache-only probe | 18.08 seconds vcpkg invocation; 59.78 seconds broader cache transfer/validation; 9 packages installed with compilation forbidden |
 | Official Base + Declarative archive download/hash check | 6.68 seconds locally; excludes extraction, remaining modules, application build/tests; not a usable secure build benchmark |
 | New cold staged graph | Pending actual workflow completion |
 | Fresh-runner warm full graph | Pending actual workflow completion |
@@ -201,3 +203,39 @@ The first 25 resource samples cover foundation packages, not QtDeclarative:
 mean whole-runner CPU busy time was 65.91%; minimum available physical memory was
 12,399,865,856 bytes of 17,169,387,520. No physical-memory pressure was observed in
 that interval. This does not establish the cause of the old Qt build's long run.
+
+## Native subset benchmark and original hang diagnosis
+
+[Native cache-only run 47395778299](https://github.com/wicksense/nextcloud-desktop-arm64/actions/runs/47395778299)
+succeeded on a fresh native ARM64 runner. Nine packages (cmocka, OpenSSL, pkgconf,
+SQLite, zstd and four vcpkg helpers) were installed with `--only-binarycaching`.
+Their accumulated cold processing times in the failed producer were about
+5m40s (rounded log values). The warm vcpkg invocation took 18.079912 seconds,
+including compiler detection; extraction itself reported 1.2 seconds and package
+installation 323ms. Transfer/digest verification took 59.776866 seconds for the
+broader available cache: 14 binaries and 20 source/tool inputs. These scopes
+differ; do not treat 18 seconds as the full workflow or Qt restore time. All 12
+PE files in the installed subset were AA64. The existing failed-run checkpoints
+were genuinely reused; no package source compilation was allowed.
+
+The original uncached run was not manually cancelled. Its configured six-hour
+limit stopped it at 18:18:31 UTC; diagnostics were retained. QtBase took about
+20 minutes, QtDeclarative about 45 minutes, and all 38 dependencies completed
+in about 98 minutes. The next four hours were spent in the first SVG conversion
+inside Nextcloud's CMake configure step. This revises the initial assumption that
+Qt compilation accounted for the entire five-hour duration.
+
+The custom renderer uses QGuiApplication outside Qt's installed tool directory.
+Qt's [exact platform initialization source](https://github.com/qt/qtbase/blob/ef55f427f2c8b410d34f8a7681020a3000cf6866/src/gui/kernel/qguiapplication.cpp)
+shows a modal MessageBox on Windows when a release process has no console and
+cannot initialize a platform plugin. Upstream's SVG execute_process suppresses
+output/errors and has no timeout. This is consistent with the hang; the old run
+has no plugin trace proving the precise loader failure.
+
+The build now supplies the pinned Qt plugin/QML paths to build tools and tests,
+and runs a diagnostic renderer smoke test before client configuration. The smoke
+test has an outer 45-second limit and verifies a 16x16 PNG. The renderer has its
+own 30-second deadline covering Qt initialization, rendering and shutdown, so
+subsequent CMake SVG calls cannot silently wait for hours. Installed-client
+verification clears build plugin/QML paths before testing the packaged client.
+The native renderer fix still requires its actual smoke test to run successfully.

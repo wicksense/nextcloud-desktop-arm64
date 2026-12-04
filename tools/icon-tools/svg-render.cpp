@@ -4,10 +4,39 @@
 #include <QPainter>
 #include <QSvgRenderer>
 #include <QStringList>
+#include <chrono>
+#include <condition_variable>
+#include <cstdio>
+#include <cstdlib>
+#include <mutex>
+#include <thread>
+
+// Qt can show a modal Windows error dialog when its platform plugin is absent.
+// Keep this tool bounded even if initialization, SVG rendering or shutdown hangs.
+class Deadline {
+    std::mutex mutex;
+    std::condition_variable changed;
+    bool done = false;
+    std::thread worker{[this] {
+        std::unique_lock<std::mutex> lock(mutex);
+        if (!changed.wait_for(lock, std::chrono::seconds(30), [this] { return done; })) {
+            std::fputs("SVG renderer exceeded 30 seconds; inspect Qt plugin setup.\n", stderr);
+            std::fflush(stderr);
+            std::_Exit(124);
+        }
+    }};
+public:
+    ~Deadline() {
+        { std::lock_guard<std::mutex> lock(mutex); done = true; }
+        changed.notify_one();
+        worker.join();
+    }
+};
 
 // Implements the width/height/input/output CLI used by upstream GenerateIconsUtils.
 int main(int argc, char **argv)
 {
+    Deadline deadline;
     QGuiApplication app(argc, argv);
     const auto a = app.arguments();
     if (a.size() != 8 || a[1] != "-w" || a[3] != "-h" || a[6] != "-o") return 2;
