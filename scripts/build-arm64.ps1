@@ -5,7 +5,8 @@ param(
     [ValidatePattern('^(v[0-9]+\.[0-9]+\.[0-9]+)?$')][string]$UpstreamTag,
     [ValidatePattern('^([a-f0-9]{40})?$')][string]$ExpectedCommit,
     [string]$CacheDir,
-    [switch]$SourceOnly
+    [switch]$SourceOnly,
+    [ValidatePattern('^([A-Za-z][A-Za-z0-9_]*Test)?$')][string]$DiagnosticTest
 )
 . "$PSScriptRoot/common.ps1"
 $WorkDir = [IO.Path]::GetFullPath($WorkDir)
@@ -100,10 +101,36 @@ try {
         "-DWIX_SDK_PATH=$WorkDir/wix-sdk", '-DBUILD_UPDATER=OFF','-DWITH_CRASHREPORTER=OFF',
         '-DBUILD_TESTING=ON','-DBUILD_SHELL_INTEGRATION=ON','-DBUILD_WIN_TOOLS=ON','-DBUILD_WIN_MSI=ON',
         '-DTOKEN_AUTH_ONLY=OFF','-DMIRALL_VERSION_SUFFIX=','-DPLUGINDIR=bin'))
+    if ($DiagnosticTest) {
+        # Diagnostic workflow only: build the original upstream test target and
+        # native installer helper, never create a verified installer artifact.
+        Invoke-Checked cmake @('--build',"$WorkDir/client-build",'--target',$DiagnosticTest,'NCMsiHelper64',
+            '--parallel',$env:CMAKE_BUILD_PARALLEL_LEVEL)
+        & "$PSScriptRoot/diagnose-test.ps1" -WorkDir $WorkDir -TestName $DiagnosticTest
+        return
+    }
     Invoke-Checked cmake @('--build',"$WorkDir/client-build",'--parallel',$env:CMAKE_BUILD_PARALLEL_LEVEL)
     $env:PATH = "$WorkDir/client-build/bin;$env:PATH"
-    Invoke-Checked ctest @('--test-dir',"$WorkDir/client-build",'--output-on-failure','--timeout','300',
-        '--no-tests=error','--stop-on-failure','--output-junit',"$WorkDir/logs/ctest.xml")
+    try {
+        Invoke-Checked ctest @('--test-dir',"$WorkDir/client-build",'--output-on-failure','--timeout','300',
+            '--no-tests=error','--stop-on-failure','--output-junit',"$WorkDir/logs/ctest.xml")
+    } catch {
+        $ctestFailure = $_
+        $failedTests = "$WorkDir/client-build/Testing/Temporary/LastTestsFailed.log"
+        if (Test-Path $failedTests) {
+            foreach ($line in Get-Content $failedTests) {
+                if ($line -match '^\d+:([A-Za-z][A-Za-z0-9_]*Test)$') {
+                    $name = $Matches[1]
+                    if (Test-Path "$WorkDir/client-build/bin/$name.exe") {
+                        try { & "$PSScriptRoot/diagnose-test.ps1" -WorkDir $WorkDir -TestName $name }
+                        catch { Write-Warning "Additional diagnostic result: $($_.Exception.Message)" }
+                    }
+                }
+            }
+        }
+        # A diagnostic rerun never overrides the original failed test gate.
+        throw $ctestFailure
+    }
     Invoke-Checked cmake @('--install',"$WorkDir/client-build")
     & "$PSScriptRoot/package.ps1" -WorkDir $WorkDir
     & "$PSScriptRoot/verify-build.ps1" -WorkDir $WorkDir

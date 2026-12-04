@@ -15,6 +15,11 @@
       "path": "patches/nextcloud/0002-cfapi-sdk-host-tools.patch",
       "sha256": "c1625534c948fee059402dbbec8d07c3d3e600fcfe97302c598626394827e207",
       "target": "nextcloud"
+    },
+    {
+      "path": "patches/nextcloud/0003-static-installer-helper-runtime.patch",
+      "sha256": "9ef6ad0a43962c1b3802d0b02b9838097373325ea8805769c782b5d216a45325",
+      "target": "nextcloud"
     }
   ]
 }

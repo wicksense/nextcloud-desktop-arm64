@@ -6,8 +6,9 @@ small build patches, compiles ARM64 dependencies and produces a native MSI with
 audit evidence. Neither unofficial reference port supplies source or binaries to
 the build.
 
-**Status: native Windows ARM64 CI builds in progress; no completed installer yet.**
-No installer has been compiled or validated in this development session. Portable regression
+**Status: native client compilation passed; test and installer validation remain.**
+No installer has been created or validated. The full native build and 76 upstream
+tests passed; a date-field unit test is under investigation. Portable regression
 tests, patch checks and syntax/workflow validation have passed. The complete
 evidence matrix and unperformed tests are in [testing.md](docs/testing.md).
 Do not treat these scripts as a tested production client.
@@ -20,7 +21,7 @@ Windows release index currently offers x64, with no ARM64 MSI observed. See
 ## Trust model
 
 The repository minimizes divergence from official Nextcloud application logic.
-Its two Nextcloud patches touch CMake/WiX build files only; a third patch retains
+Its three Nextcloud patches touch CMake/WiX build files only; a fourth patch retains
 Nextcloud's Qt HSTS fix. Source/patch identity, Qt recipe tree, vcpkg registry,
 source hashes and Action commit SHAs are pinned. Runtime dependencies build from
 source, with ARM64 deployment checks. A separate trusted dependency workflow persists
@@ -81,7 +82,8 @@ cache entries and report missing packages instead of starting another long sourc
 build. Select `source_only=true` for the explicit uncached fallback. The measured
 initial 38-package dependency setup took about five minutes cached versus roughly
 98 minutes cold. Client compilation then exposed a missing Qt session-management
-feature; the corrected graph is being rebuilt and must be benchmarked again.
+feature. After correcting it, all dependency stages and the native Qt API check
+passed; fresh-runner dependency setup took 3m41s including transfer and preflight.
 Application compilation and installer tests are additional.
 See [build-performance.md](docs/build-performance.md) for measurements and the
 official Qt binary evaluation.
@@ -172,8 +174,9 @@ source, installer and validation evidence.
 
 ## Known limitations
 
-- Native compilation, installer creation, CTest, runtime checks, isolated-server
-  sync and physical-device tests have not run here. All user-facing sync features
+- Complete client compilation, installer creation, CTest and runtime verification
+  have not yet passed. Isolated-server sync and physical-device tests have not run.
+  All user-facing sync features
   remain unvalidated by this project until corresponding tests complete.
 - CfApi files-on-demand and Explorer integration are required build components;
   native COM activation, hydration and dehydration still require real-device tests.

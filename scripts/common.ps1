@@ -21,6 +21,18 @@ function Read-Lock {
     return $lock
 }
 
+function Assert-StandaloneInstallerRuntime {
+    param([string]$AuditPath)
+    # A serviced CI image may hide a dependency absent on a clean laptop.
+    foreach ($image in (Get-Content $AuditPath -Raw | ConvertFrom-Json)) {
+        foreach ($dependency in $image.imports) {
+            if ($dependency -match '^(?:msvcp|msvcr|vcruntime|concrt|vccorlib)[0-9].*\.dll$') {
+                throw "Installer custom action $($image.path) requires a preinstalled C++ redistributable: $dependency"
+            }
+        }
+    }
+}
+
 function Get-VerifiedDownload {
     param([string]$Url, [string]$Sha256, [string]$Destination)
     if ($Url -cnotmatch '^https://' -or $Sha256 -cnotmatch '^[a-f0-9]{64}$') { throw 'Invalid download pin.' }

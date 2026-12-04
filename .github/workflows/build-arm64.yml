@@ -85,6 +85,7 @@ jobs:
             ${{ runner.temp }}/nc/source-lock.json
             ${{ runner.temp }}/nc/deps/vcpkg/status
             ${{ runner.temp }}/nc/client-build/CMakeCache.txt
+            ${{ runner.temp }}/nc/client-build/Testing/Temporary/**
             ${{ runner.temp }}/nc/client-build/CMakeFiles/CMakeConfigureLog.yaml
             ${{ runner.temp }}/nc/vcpkg/buildtrees/**/*.log
             ${{ runner.temp }}/nc/msi-sources/**

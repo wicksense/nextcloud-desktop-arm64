@@ -382,3 +382,37 @@ graph. Qt and its dependants must be rebuilt rather than relabeling old archives
 The initial 38-package timing remains historical evidence; it is not a benchmark
 of the corrected functional build. A new producer run includes warm verification
 and launches the client separately after success.
+
+## Corrected graph: measured successful run
+
+[Producer run 47423275878](https://github.com/wicksense/nextcloud-desktop-arm64/actions/runs/47423275878)
+passed every stage, including the native session-management/OpenGL compile/link
+preflight and SVG rendering. It ran from 20:54 to 22:28 UTC on 2026-12-04,
+approximately 94 minutes including repeated cache transfers, all source phases
+and the final warm job. This was a resumed rebuild of changed Qt inputs, not a
+fully cold graph: unrelated binary packages and source/tool downloads were reused.
+
+| Corrected phase | vcpkg time | New binary ABIs | Mean runner CPU | Minimum available RAM |
+| --- | ---: | ---: | ---: | ---: |
+| Base | 14m46s | 1 | 82.09% | 11.40 GiB |
+| QML | 47m59s | 3 | 92.72% | 10.74 GiB |
+| Remaining dependencies | 6m45s | 7 | 73.85% | 11.21 GiB |
+
+The separate SVG phase also passed. The new source packages were persisted while
+the producer ran. The fresh-runner warm gate restored 50 binary archives across
+current/retained epochs; 12 are superseded Qt variants. vcpkg selected and
+installed exactly **38 required packages**, with `--only-binarycaching`; no
+dependency source compilation occurred in that warm test. The new QtBase features
+and public API link test both passed.
+
+Transfer/digest verification took 145.4506525 seconds. Preparation, vcpkg and the
+Qt preflight took another 75.1960253 seconds, totaling **3m41s**. The vcpkg call
+alone took 45.3987534 seconds, including its reported 18-second shared extraction.
+Do not add that nested invocation time to the 75-second measurement. Transfers
+vary: the subsequently triggered client restored its cache in 5m24s. No matched
+fully cold benchmark of the corrected graph or complete installer time is claimed.
+
+The producer-only boundary was accepted by the separate client workflow, which
+automatically started [run 47438468033](https://github.com/wicksense/nextcloud-desktop-arm64/actions/runs/47438468033).
+Client compilation, upstream tests and installed MSI verification remain separate
+gates; dependency success does not establish their result.

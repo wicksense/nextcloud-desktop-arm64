@@ -85,6 +85,17 @@ build and attest WiX and the Microsoft toolchain before using this pipeline.
 
 ## Installer and update policy
 
+Upstream's helper subtree requests a static CRT by replacing `/MD` in flag
+strings. With modern CMake CMP0091, the runtime comes from the
+[`MSVC_RUNTIME_LIBRARY` property](https://cmake.org/cmake/help/latest/prop_tgt/MSVC_RUNTIME_LIBRARY.html)
+and the observed build flags contain no `/MD` string to replace. The third
+Nextcloud build patch sets that property only for the helper subtree, preserving
+upstream's static-runtime intent. The MSI binary audit additionally rejects
+Visual C++ redistributable DLL imports: a serviced build runner already has those
+DLLs, which could otherwise hide failure on a clean laptop before app-local CRT
+files are installed. This correction still requires a new native build and MSI
+verification; source inspection is not a successful installation test.
+
 The upstream install directory, account/configuration identity, protocol and COM
 registration are retained. The MSI display name explicitly says unofficial ARM64;
 changing the application identity would break configuration/registry migration.
@@ -104,7 +115,9 @@ self-signed root certificate from an unofficial README.
 
 ## Unresolved / release blockers
 
-1. No native compilation, loader test or MSI run has completed in this session.
+1. Native client compilation, the dependency graph and native Qt API gate passed.
+   CTest passed 76 tests before failing at DateFieldBackendTest; 27 tests remain
+   unrun. Installed-client loader tests and MSI execution have not occurred.
 2. Native CfApi, Explorer COM activation, DPAPI/credential storage, OAuth, upgrade
    migration and loss/recovery behavior need Windows ARM64 tests.
 3. Unsigned packages can trigger SmartScreen and enterprise policy restrictions.

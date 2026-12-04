@@ -6,11 +6,11 @@ On 2026-12-04, the development host was Linux x64. The following checks complete
 
 | Check | Result |
 | --- | --- |
-| Portable Python regression suite | 27 tests passed locally; earlier 26-test suite passed in the native client retry |
+| Portable Python regression suite | 27 tests passed locally and in native CI |
 | PowerShell script parsing | Passed using official PowerShell 7.7.0 |
 | MSI inspection C# compilation | Passed; Windows API execution not performed |
 | Workflow YAML parsing and actionlint 1.7.12 | Passed |
-| Both Nextcloud patches on official 35.0.5 | Applied cleanly; `git diff --check` passed |
+| All three Nextcloud patches on official 35.0.5 | Applied cleanly; `git diff --check` passed |
 | Qt source archive SHA-512 and HSTS patch context | Matched pinned recipe; patch check passed |
 | Official fetch script | Retrieved tag, verified pinned commit and source version |
 | Live read-only maintenance discovery | Found 35.0.5; no newer candidate or official ARM64 artifact observed |
@@ -21,7 +21,11 @@ On 2026-12-04, the development host was Linux x64. The following checks complete
 | Fresh-runner initial binary cache | All 38 packages restored with source compilation forbidden; transfer/verification 266.06 seconds, vcpkg 39.01 seconds. [Run](https://github.com/wicksense/nextcloud-desktop-arm64/actions/runs/47414027168). The corrected Qt feature graph requires a new measurement. |
 | Native source-built SVG renderer | Synthetic PNG smoke passed; real upstream SVG smoke and client CMake configuration subsequently passed |
 | Client compilation retry | Passed icon generation and over 550 build tasks; failed at missing Qt session-management API. Qt features corrected; no application logic patch. [Run](https://github.com/wicksense/nextcloud-desktop-arm64/actions/runs/47419226205) |
-| Native Windows compilation, upstream CTest, MSI creation | **Not performed** |
+| Corrected source graph and Qt feature gate | Base, icons, QML, remaining dependencies and cache-only warm gate all passed; required session-management/OpenGL API compiled and linked natively. [Run](https://github.com/wicksense/nextcloud-desktop-arm64/actions/runs/47423275878) |
+| Corrected cache-only installation | All 38 required packages installed with compilation forbidden; 145.45s transfer + 75.20s preparation/install/preflight = 3m41s. 50 cached ABIs include 12 superseded Qt variants; they are not 50 installed packages. |
+| Complete native client compilation | **Passed** in [client run](https://github.com/wicksense/nextcloud-desktop-arm64/actions/runs/47438468033); main executable linked at 22:46:21 UTC |
+| Upstream CTest | 76 passed, `DateFieldBackendTest` failed, 27 not run because the suite stops on failure; 104 discovered. Detailed diagnostic run required; no failure waived. |
+| MSI creation and verification | **Not performed**; blocked by the test failure |
 | Installed application startup, runtime imports and MSI execution | **Not performed** |
 | Live isolated sync integration and physical device tests | **Not performed** |
 
@@ -29,6 +33,14 @@ The verifier's existence does not mean its Windows checks have passed. No ARM64
 installer has been produced in this session. Update this record with run URLs,
 source/patch hashes, test reports, image/toolchain identity and device evidence
 when actual tests complete. Third-party fork test claims are not our test results.
+
+Use **Diagnose upstream ARM64 test** for a specific original upstream test target.
+It uses the approved sources and cached dependencies, compiles only that target
+and the installer helper, and writes detailed QtTest output to a file. It cannot
+produce a verified installer. Normal CTest failures also trigger a diagnostic
+rerun where a matching executable exists; the original failure still fails the
+build even if that rerun passes. Test environment/timezone and temporary CTest
+logs are retained, so a future failure need not require a blind full rebuild.
 
 ## Automated pipeline gates
 

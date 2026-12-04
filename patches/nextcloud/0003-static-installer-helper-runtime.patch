@@ -1,0 +1,12 @@
+--- a/admin/win/tools/CMakeLists.txt
++++ b/admin/win/tools/CMakeLists.txt
+@@ -50,6 +50,9 @@
+ set(CMAKE_SHARED_LINKER_FLAGS "${CMAKE_SHARED_LINKER_FLAGS} ${LINKER_FLAGS}")
+ 
+ # Use static runtime for all subdirectories
++# CMP0091 selects the runtime through this property, outside CMAKE_CXX_FLAGS.
++# Installer helpers must load before app-local CRT files have been installed.
++set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
+ foreach(buildType "" "_DEBUG" "_MINSIZEREL" "_RELEASE" "_RELWITHDEBINFO")
+     string(REPLACE "/MD" "/MT" "CMAKE_CXX_FLAGS${buildType}" "${CMAKE_CXX_FLAGS${buildType}}")
+ endforeach()

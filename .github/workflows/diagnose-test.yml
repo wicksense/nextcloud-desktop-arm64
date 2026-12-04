@@ -1,0 +1,42 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+name: Diagnose upstream ARM64 test
+on:
+  workflow_dispatch:
+    inputs:
+      test_target:
+        description: 'Original upstream test executable target; diagnostic only'
+        type: string
+        default: DateFieldBackendTest
+permissions:
+  contents: read
+  actions: read
+jobs:
+  diagnose:
+    if: github.ref_name == github.event.repository.default_branch
+    runs-on: windows-11-arm
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Restore reviewed dependency packages
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python scripts/dependency-cache.py restore --work "$env:RUNNER_TEMP/nc" --cache "$env:RUNNER_TEMP/bc"
+      - name: Compile original test and retain detailed QtTest output
+        shell: pwsh
+        env:
+          DIAGNOSTIC_TEST: ${{ inputs.test_target }}
+        run: ./scripts/build-arm64.ps1 -WorkDir "$env:RUNNER_TEMP/nc" -CacheDir "$env:RUNNER_TEMP/bc" -DiagnosticTest $env:DIAGNOSTIC_TEST
+      - name: Diagnostic evidence; never an installer or release
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: upstream-test-diagnostics
+          path: |
+            ${{ runner.temp }}/nc/logs/**
+            ${{ runner.temp }}/nc/source-lock.json
+            ${{ runner.temp }}/nc/client-build/CMakeCache.txt
+            ${{ runner.temp }}/nc/client-build/Testing/Temporary/**
+          retention-days: 14

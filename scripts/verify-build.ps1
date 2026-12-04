@@ -57,6 +57,10 @@ try {
     }
     if (!(Test-Path "$WorkDir/msi-binaries/NCMsiHelper.bin.dll")) { throw 'Native MSI helper not embedded.' }
     Invoke-Checked python @("$PSScriptRoot/pe_audit.py","$WorkDir/msi-binaries",'--system-dir',"$env:SystemRoot/System32",'--output',"$output/msi-binary-audit.json")
+    # CI has Visual C++ installed; a clean laptop may not. Custom actions load
+    # before app-local runtimes are deployed and must follow upstream's static
+    # CRT intent rather than accidentally relying on the build runner's CRT.
+    Assert-StandaloneInstallerRuntime -AuditPath "$output/msi-binary-audit.json"
     $properties | ConvertTo-Json | Set-Content "$output/msi-properties.json"
 } finally { $db.Dispose() }
 
