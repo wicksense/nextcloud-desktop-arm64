@@ -6,8 +6,8 @@ small build patches, compiles ARM64 dependencies and produces a native MSI with
 audit evidence. Neither unofficial reference port supplies source or binaries to
 the build.
 
-**Status: implemented pipeline, not yet proven by a Windows build.** No installer
-has been compiled or validated in this development session. Portable regression
+**Status: native Windows ARM64 CI builds in progress; no completed installer yet.**
+No installer has been compiled or validated in this development session. Portable regression
 tests, patch checks and syntax/workflow validation have passed. The complete
 evidence matrix and unperformed tests are in [testing.md](docs/testing.md).
 Do not treat these scripts as a tested production client.
@@ -60,11 +60,12 @@ only under the ignored work directory and in generated corresponding-source arti
 
 ## Trigger a build
 
-After approving repository hosting, enable GitHub Actions and access to
-`windows-11-arm`. The current label is native ARM64 and currently uses a VS2026
-image; the scripts check the actual native process and compiler target. Private
-repositories may require paid runner entitlement. No account or signing secrets
-are required for a build.
+The [public repository](https://github.com/wicksense/nextcloud-desktop-arm64) uses
+GitHub's standard `windows-11-arm` runner: currently 4 CPU / 16 GB RAM, with free
+standard runner execution for public repositories. Actual runner assignment and
+native compiler setup have succeeded. The label currently uses a VS2026 image;
+the scripts check the actual native process and compiler target. No account or
+signing secrets are required for a build. See the [visibility audit](docs/publication-audit.md).
 
 Open **Actions → Native ARM64 build → Run workflow**. Leave `upstream_tag` empty
 to build the approved commit. To test another official release, supply a strict
@@ -147,8 +148,9 @@ the release policy. Publication requires a successful manual build of that exact
 current default-branch commit, a verified ZIP attestation, and a protected `release`
 environment reviewer who cannot self-approve. The initial release approval flag
 is false. See [maintenance.md](docs/maintenance.md) for setup, promotion, patch
-maintenance, source/license review and failure diagnostics. No repository or
-release is published by preparing these local files.
+maintenance, source/license review and failure diagnostics. Repository visibility
+does not approve installer publication: an independent security review and explicit
+owner approval are still required before any release.
 
 If official ARM64 support becomes available, verify the official signature and
 feature parity, test account/configuration/VFS migration in a disposable VM, follow

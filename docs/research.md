@@ -142,7 +142,9 @@ Do not claim bit-for-bit reproducibility.
 ## Execution limits
 
 The local host is Linux x64, with no Windows SDK/MSVC and initially no PowerShell.
-There is no authenticated GitHub CLI account or configured repository remote.
-Source comparison, patch application and portable verification tests can run
-here. Windows compilation, MSI execution and physical-device behavior cannot
-be established here. No successful native build or feature validation is claimed.
+GitHub CLI authentication was subsequently verified through the VM's existing
+account. The repository is now hosted publicly after the [visibility audit](publication-audit.md),
+and actual native Windows ARM64 CI builds have begun. Compiler setup and several
+dependency compilations succeeded in the initial attempts; no complete client/MSI
+build or feature validation has yet been established. Physical-device tests remain
+separate from hosted CI.
