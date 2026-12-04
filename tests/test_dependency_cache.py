@@ -49,7 +49,7 @@ class CacheSecurityTests(unittest.TestCase):
         abi = 'a' * 64
         inner = io.BytesIO()
         with zipfile.ZipFile(inner, 'w') as z:
-            z.writestr('share/test/copyright', 'synthetic package')
+            z.writestr('CONTROL', f'Package: synthetic\nArchitecture: arm64-native\nAbi: {abi}\n')
         with tempfile.TemporaryDirectory() as directory:
             root = pathlib.Path(directory)
             for names in [[f'../{abi}.zip'], [f'{abi}.zip', 'extra'], ['unexpected.zip']]:
@@ -64,6 +64,26 @@ class CacheSecurityTests(unittest.TestCase):
             result = cache.extract_package(root / 'artifact', root, abi)
             self.assertEqual(result, root / abi[:2] / f'{abi}.zip')
             self.assertEqual(result.read_bytes(), inner.getvalue())
+
+    def test_source_digest_and_package_identity_mismatches_fail(self):
+        import hashlib
+        with tempfile.TemporaryDirectory() as directory:
+            root = pathlib.Path(directory)
+            artifact = root / 'artifact'
+            source = b'synthetic source bytes'
+            with zipfile.ZipFile(artifact, 'w') as z:
+                z.writestr('source.tar.gz', source)
+            result = cache.extract_source(artifact, root / 'downloads', hashlib.sha256(source).hexdigest())
+            self.assertEqual(result.read_bytes(), source)
+            with self.assertRaises(ValueError):
+                cache.extract_source(artifact, root / 'downloads', '0' * 64)
+            inner = io.BytesIO()
+            with zipfile.ZipFile(inner, 'w') as z:
+                z.writestr('CONTROL', 'Architecture: x64-windows\nAbi: ' + 'a' * 64 + '\n')
+            with zipfile.ZipFile(artifact, 'w') as z:
+                z.writestr('a' * 64 + '.zip', inner.getvalue())
+            with self.assertRaises(ValueError):
+                cache.extract_package(artifact, root / 'packages', 'a' * 64)
 
     def test_application_version_does_not_invalidate_dependency_namespace(self):
         import shutil

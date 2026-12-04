@@ -116,8 +116,12 @@ def extract_package(artifact_zip, destination, abi):
             shutil.copyfileobj(source, target, 1024 * 1024)
         # Catch incomplete archives before allowing vcpkg to consume them.
         with zipfile.ZipFile(temporary) as package:
-            if not package.namelist():
-                raise ValueError('Empty package archive')
+            if 'CONTROL' not in package.namelist() or package.getinfo('CONTROL').file_size > 1024 * 1024:
+                raise ValueError('Missing or oversized vcpkg package identity')
+            fields = dict(line.split(': ', 1) for line in package.read('CONTROL').decode().splitlines()
+                          if ': ' in line and not line.startswith(' '))
+            if fields.get('Abi') != abi or fields.get('Architecture') != 'arm64-native':
+                raise ValueError('vcpkg package ABI or architecture mismatch')
         temporary.replace(out)
         return out
 
@@ -252,6 +256,7 @@ def produce(args):
     child = subprocess.Popen(command)
     persisted = set(restored)
     stable = {}
+    source_hashes = {}
     previous = None
     started = time.monotonic()
     last_sample = 0
@@ -291,7 +296,10 @@ def produce(args):
                     for source in sorted((work / 'downloads/vcpkg').glob('*')):
                         if not source.is_file() or not source.name.endswith(('.tar.gz', '.tar.xz', '.tar.bz2', '.tgz', '.zip', '.7z', '.tar', '.patch')):
                             continue
-                        identity = 'src-' + sha256(source)
+                        stamp = (source.name, source.stat().st_size, source.stat().st_mtime_ns)
+                        if stamp not in source_hashes:
+                            source_hashes[stamp] = sha256(source)
+                        identity = 'src-' + source_hashes[stamp]
                         if identity not in persisted:
                             publish_package(source, args.node, uploader, logs, source=True)
                             persisted.add(identity)

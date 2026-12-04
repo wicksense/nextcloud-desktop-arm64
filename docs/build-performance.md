@@ -78,7 +78,7 @@ vcpkg uses `clear;files,<short physical cache>,readwrite`. Microsoft stores
 `<first two ABI characters>/<ABI>.zip`, atomically publishing each completed
 archive. The supervisor detects these archives and uploads each as a separate
 immutable artifact, with compression disabled because vcpkg already compressed it.
-Source archives are saved once by content hash before the associated binary is
+Source and build-tool download archives are saved once by content hash before the associated binary is
 published. Restores recover sources too, so the client evidence bundle retains
 available corresponding-source inputs. Recipes and SPDX inventories remain the
 source/hash authority; this is not a declaration of complete license compliance.
@@ -180,8 +180,9 @@ No measured cold-to-warm speedup or successful installer is claimed yet.
 Initial live cache validation: producer
 [47393269373](https://github.com/wicksense/nextcloud-desktop-arm64/actions/runs/47393269373)
 uploaded packages before its Base job finished. A separate Linux download verified
-GitHub digests and restored four binary packages plus three source archives in
+GitHub digests and restored four binary packages plus three download archives (two source inputs and the
+existing recipe-pinned Strawberry Perl build tool) in
 27.66 seconds. The restored cmocka DLL is AA64. This demonstrates incremental
 artifact availability and the reader, not Windows installation or a full warm
-dependency benchmark. Nineteen portable regression tests passed locally after the
-metadata URL correction, and the previous eighteen passed on the native runner.
+dependency benchmark. Twenty portable regression tests now pass locally, including embedded ABI and
+architecture mismatch rejection; earlier suites also passed on the native runner.
