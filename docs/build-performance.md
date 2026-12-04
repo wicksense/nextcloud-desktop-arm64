@@ -174,7 +174,9 @@ Do not compare a failed partial graph with a successful full graph as a speedup.
 | Same run, client configuration | Stalled at first SVG icon from 13:58:39 to the configured six-hour limit at 18:18:31 UTC |
 | Native foundation cache-only probe | 18.08 seconds vcpkg invocation; 59.78 seconds broader cache transfer/validation; 9 packages installed with compilation forbidden |
 | Official Base + Declarative archive download/hash check | 6.68 seconds locally; excludes extraction, remaining modules, application build/tests; not a usable secure build benchmark |
-| New cold staged graph | Pending actual workflow completion |
+| Staged Base cache-only probe | 25 packages; 86.31 seconds transfer/verification + 24.32 seconds vcpkg; no package compilation |
+| Early native SVG tool check | Passed after 25 cache hits and one Qt SVG source build; renderer produced a 16x16 PNG |
+| New cold staged graph | First graph was interrupted by bootstrap bugs; resumed graph still compiling |
 | Fresh-runner warm full graph | Pending actual workflow completion |
 
 No measured cold-to-warm speedup or successful installer is claimed yet.
@@ -273,3 +275,26 @@ Library recipes, patches, manifest features, triplet, compiler ABI and the
 dependency preparation script still govern compatibility. This avoids rebuilding
 dependencies merely to tighten a cache access policy. The prior namespace is
 explicitly retained when adding the SVG-only phase: its library inputs are unchanged.
+
+## Qt Base and renderer measurements
+
+[Base cache-only run 47404536591](https://github.com/wicksense/nextcloud-desktop-arm64/actions/runs/47404536591)
+restored all 25 requested packages with source fallback forbidden. Transfer and
+verification took 86.3133398 seconds for 25 binaries and 64 source/tool inputs.
+The vcpkg invocation took 24.3229576 seconds, including compiler detection; archive
+extraction reported 7 seconds. Package installation reported 630ms for QtBase
+after the shared extraction phase. These timings cover the Base graph, not QML,
+the application, tests or packaging. The original cold full dependency graph took
+about 98 minutes; a full cached graph is still awaiting completion.
+
+[Early renderer run 47403915123](https://github.com/wicksense/nextcloud-desktop-arm64/actions/runs/47403915123)
+also succeeded natively. It restored the same 25 packages, source-built Qt SVG,
+compiled the renderer with native ARM64 MSVC and passed the synthetic 16x16 PNG
+smoke test. Its dependency invocation was 72.9166323 seconds, with four compiler
+processes configured. This confirms the fixed initialization can render on the
+runner; the complete client configure/build and installer remain separate checks.
+
+The access-policy regression suite now has 22 passing portable tests, including
+workflow-run separation, frozen timestamp cutoffs, source name validation, digest
+and embedded architecture/ABI checks. The full Base and renderer probes used
+reviewed frozen bootstrap snapshots; application build artifacts cannot extend them.
