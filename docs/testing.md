@@ -119,3 +119,8 @@ an independent backup. Redact tokens and real filenames from shared logs.
 
 None of these manual boxes is checked by default. A candidate is not approved
 for publication merely because compilation or portable tests pass.
+
+CTest stops on the first failing test to avoid spending hours on repeated modal
+or environment failures. A failure still fails the build and prevents packaging;
+all discovered tests must run successfully in a passing build. Fix the cause and
+rerun the full suite. No failing test is silently skipped or treated as passed.

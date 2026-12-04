@@ -107,7 +107,7 @@ try {
     Invoke-Checked cmake @('--build',"$WorkDir/client-build",'--parallel',$env:CMAKE_BUILD_PARALLEL_LEVEL)
     $env:PATH = "$WorkDir/client-build/bin;$env:PATH"
     Invoke-Checked ctest @('--test-dir',"$WorkDir/client-build",'--output-on-failure','--timeout','300',
-        '--no-tests=error','--output-junit',"$WorkDir/logs/ctest.xml")
+        '--no-tests=error','--stop-on-failure','--output-junit',"$WorkDir/logs/ctest.xml")
     Invoke-Checked cmake @('--install',"$WorkDir/client-build")
     & "$PSScriptRoot/package.ps1" -WorkDir $WorkDir
     & "$PSScriptRoot/verify-build.ps1" -WorkDir $WorkDir
