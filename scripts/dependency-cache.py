@@ -8,6 +8,7 @@ No external packages or long-lived credentials are used by this helper.
 """
 import argparse
 import ctypes
+import datetime
 import hashlib
 import json
 import os
@@ -111,7 +112,17 @@ def producer_boundary(run, jobs, config):
 
 
 def before_cutoff(item, cutoff):
-    return cutoff is None or (item.get('created_at', cutoff) < cutoff and item.get('updated_at', cutoff) < cutoff)
+    if cutoff is None:
+        return True
+    if not all(key in item for key in ('created_at', 'updated_at')):
+        return False
+    def utc(value):
+        result = datetime.datetime.fromisoformat(value.replace('Z', '+00:00'))
+        if result.tzinfo is None:
+            raise ValueError('Cache cutoff/timestamp must have a UTC offset')
+        return result.astimezone(datetime.timezone.utc)
+    limit = utc(cutoff)
+    return utc(item['created_at']) < limit and utc(item['updated_at']) < limit
 
 
 def extract_package(artifact_zip, destination, abi):

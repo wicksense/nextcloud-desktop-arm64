@@ -124,6 +124,12 @@ class CacheSecurityTests(unittest.TestCase):
             manifest['version-string'] = '999.0.0'
             (root / 'config/vcpkg.json').write_text(json.dumps(manifest))
             self.assertEqual(before, cache.namespace(root))
+            policy = json.loads((root / 'config/cache.json').read_text())
+            policy['retentionDays'] = 7
+            policy['legacySnapshots'] = []
+            policy['compatibleNamespaces'] = ['a' * 24]
+            (root / 'config/cache.json').write_text(json.dumps(policy))
+            self.assertEqual(before, cache.namespace(root))
             with (root / 'config/arm64-native.cmake').open('a') as f:
                 f.write('\nset(VCPKG_CRT_LINKAGE static)\n')
             self.assertNotEqual(before, cache.namespace(root))

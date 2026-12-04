@@ -8,8 +8,32 @@ permissions:
   contents: read
   actions: read
 jobs:
-  client:
+  inspect:
     if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == github.event.repository.default_branch && github.event.workflow_run.head_repository.full_name == github.repository
+    runs-on: ubuntu-latest
+    outputs:
+      ready: ${{ steps.boundary.outputs.ready }}
+    steps:
+      - id: boundary
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PRODUCER_RUN_ID: ${{ github.event.workflow_run.id }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$PRODUCER_RUN_ID/jobs?per_page=100" > producer-jobs.json
+          python3 - <<'PYTHON'
+          import json, os
+          jobs = json.load(open('producer-jobs.json'))
+          allowed = {'cache-producer-v2','base','icons','qml','full','warm'}
+          ready = (jobs['total_count'] <= 100
+                   and any(j['name'] == 'cache-producer-v2' and j['conclusion'] == 'success' for j in jobs['jobs'])
+                   and all(j['name'] in allowed for j in jobs['jobs']))
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as f:
+              f.write('ready=' + str(ready).lower() + '\n')
+          print('Verified producer-only boundary:', ready)
+          PYTHON
+  client:
+    needs: inspect
+    if: needs.inspect.outputs.ready == 'true'
     uses: ./.github/workflows/build-arm64.yml
     permissions:
       contents: read
