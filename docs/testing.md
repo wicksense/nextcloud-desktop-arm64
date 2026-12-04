@@ -25,6 +25,7 @@ On 2026-12-04, the development host was Linux x64. The following checks complete
 | Corrected cache-only installation | All 38 required packages installed with compilation forbidden; 145.45s transfer + 75.20s preparation/install/preflight = 3m41s. 50 cached ABIs include 12 superseded Qt variants; they are not 50 installed packages. |
 | Complete native client compilation | **Passed** in [client run](https://github.com/wicksense/nextcloud-desktop-arm64/actions/runs/47438468033); main executable linked at 22:46:21 UTC |
 | Upstream CTest | 76 passed, `DateFieldBackendTest` failed, 27 not run because the suite stops on failure; 104 discovered. Diagnostic 47443332321 confirmed a UTC/local boundary conversion failure under Pacific time; no failure waived. |
+| Focused date-boundary causal regression | [47446476496](https://github.com/wicksense/nextcloud-desktop-arm64/actions/runs/47446476496) passed: official source fails in Pacific time; the two-line correction passes in Pacific/UTC/Tokyo. Cached Qt Base; no GUI/application compilation. This does not establish full upstream CTest success. |
 | Native installer helper diagnostic | AA64 compilation and system-only import audit passed in run 47443332321; not an MSI installation test |
 | MSI creation and verification | **Not performed**; blocked by the test failure |
 | Installed application startup, runtime imports and MSI execution | **Not performed** |
@@ -57,7 +58,13 @@ application. Each stage can also be invoked on the matching extracted checkpoint
 ./scripts/run-build-stage.ps1 -WorkDir D:/a/_temp/nc -Stage Verify
 ```
 
-Source/patch identity, image, compiler, SDK and physical path must match. The
+Compilation inputs/patches, image, compiler, SDK and physical path must match.
+For script fixes after a completed manual build, the existing diagnostic workflow
+accepts `checkpoint_run`, the reviewed `checkpoint_sha256` printed in the compile
+log, and `checkpoint_stage` (UpstreamTests, Package or PackageAndVerify). This uses
+current reviewed packaging code without rebuilding the application; changes to
+compilation inputs require a new compile. These diagnostic runs never produce a
+verified bundle. The
 checkpoint has three-day retention; dependency artifacts retain thirty days.
 All registered upstream tests now run to expose later failures. Packaging and
 verification have independent steps even after a test failure, but the workflow

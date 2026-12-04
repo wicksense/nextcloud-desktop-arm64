@@ -2,7 +2,8 @@
 
 ## Current evidence and decision
 
-Pause further full builds until the focused date-boundary regression passes.
+The focused date-boundary regression is now passed; the evidence below supports
+one cached application compilation to create the first retained checkpoint.
 Keep the existing pinned vcpkg/MSVC/WiX path and all accepted binary packages.
 The latest complete application compilation already succeeded in
 [47438468033](https://github.com/wicksense/nextcloud-desktop-arm64/actions/runs/47438468033).
@@ -35,7 +36,7 @@ installation success.
 
 ## Complete CI history audit
 
-The repository API returned 45 runs through the targeted diagnostic, with no
+The repository API returned 45 runs through diagnostic 47443332321, with no
 second page: 27 successful repository/dependency checks, 12 failures, five
 cancellations and one skipped consumer. All unsuccessful runs are listed here.
 Failures discovered during bootstrap are distinguished from remaining blockers.
@@ -115,7 +116,7 @@ The existing build workflow is refactored, with no new distribution service:
    upstream source, test fixtures, dependencies and installer inputs in a three-day
    run-local checkpoint **before** executing any tests or MSI packaging.
 2. A separate validation job verifies the checkpoint SHA-256 against the completed
-   compile job's output, and checks source/patch identity, physical path, image,
+   compile job's output, and checks compilation-input/patch identity, physical path, image,
    MSVC and SDK before reuse. It can be rerun without recompiling the application.
 3. Copying to staging, upstream tests, installer generation and installation/runtime verification are
    separate script stages and workflow steps. All tests run so later failures are
@@ -125,14 +126,27 @@ The existing build workflow is refactored, with no new distribution service:
    require both upstream tests and installer verification to pass. Public release
    publication remains disabled and requires the independent review and approval.
 
+[Focused regression 47446476496](https://github.com/wicksense/nextcloud-desktop-arm64/actions/runs/47446476496)
+passed on native Windows ARM64: original source returned 42 in Pacific time and
+zero in UTC/Tokyo; patched source returned zero in all three. Cached Base setup
+took 30.44 seconds, with source compilation forbidden; the whole job took 4m40s
+including cache transfer/setup. No application GUI library was compiled.
+
 The completed old client run retained logs, not its compiled executable. Its
 expired runner filesystem cannot be recovered; dependency binaries are preserved.
 One application recompilation will be needed to create the first checkpoint.
-Thereafter use the failed validation job's rerun, or invoke
-`run-build-stage.ps1` on an extracted matching checkpoint, rather than a full run.
+Thereafter rerun a failed validation job for transient failures. For a packaging
+or verifier code fix, the existing diagnostic workflow accepts the completed manual
+build run ID and its explicitly reviewed checkpoint SHA-256, and executes only
+UpstreamTests, Package or PackageAndVerify. It checks the repository, default
+branch, manual build workflow and successful compile job before downloading.
+A compilation-input fingerprint permits packaging-only changes while rejecting
+changes to source, compiler setup, flags, patches or library inputs; the original
+compilation commit remains recorded. No diagnostic run emits a verified bundle.
+This avoids recompiling the application just to fix an installer script.
 
-Before that compilation, the lightweight original/patched timezone probe must
-pass. The evidence predicts resolution of the **known** date assertion because
+The original/patched timezone probe passed before that compilation is triggered.
+The evidence predicts resolution of the **known** date assertion because
 it directly corrects the two inconsistent conversions. It does not predict that
 27 unrun tests, WiX binding, complete payload deployment, installed startup or
 physical Explorer/VFS/authentication tests will all pass. Those remain explicit

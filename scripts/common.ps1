@@ -21,6 +21,26 @@ function Read-Lock {
     return $lock
 }
 
+function Get-CompilationInputHash {
+    param([ValidatePattern('^[a-f0-9]{40}$')][string]$SourceCommit)
+    # Packaging/verifier/documentation fixes may reuse a reviewed checkpoint.
+    # Changes to compiler setup, source, flags, patches or dependencies may not.
+    $files = @('config/versions.json','config/vcpkg.json','config/arm64-native.cmake',
+        'patches/manifest.json','scripts/build-arm64.ps1','scripts/common.ps1',
+        'scripts/fetch-upstream.ps1','scripts/apply-patches.ps1','scripts/dependencies.ps1',
+        'scripts/test-qt-configuration.ps1','scripts/test-icon-renderer.ps1')
+    foreach ($folder in @('patches/nextcloud','patches/dependencies','tools/icon-tools','tools/qt-preflight')) {
+        $files += Get-ChildItem "$script:ProjectRoot/$folder" -File -Recurse |
+            Where-Object { $_.FullName -notmatch '__pycache__|\.pyc$' } |
+            ForEach-Object { [IO.Path]::GetRelativePath($script:ProjectRoot,$_.FullName).Replace('\','/') }
+    }
+    $records = @($SourceCommit) + @($files | Sort-Object -Unique | ForEach-Object {
+        "$_`:$((Get-FileHash "$script:ProjectRoot/$_" -Algorithm SHA256).Hash)"
+    })
+    return [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData(
+        [Text.Encoding]::UTF8.GetBytes(($records -join "`n")))).ToLowerInvariant()
+}
+
 function Assert-StandaloneInstallerRuntime {
     param([string]$AuditPath)
     # A serviced CI image may hide a dependency absent on a clean laptop.

@@ -8,12 +8,13 @@ Start-Transcript "$WorkDir/logs/$Stage.log"
 try {
     Enter-NativeToolchain
     $checkpoint = Get-Content "$WorkDir/logs/compiled-checkpoint.json" -Raw | ConvertFrom-Json
-    if ($checkpoint.workPath -ine $WorkDir -or $checkpoint.orchestrationCommit -cne $env:GITHUB_SHA -or
+    if ($checkpoint.workPath -ine $WorkDir -or
+        $checkpoint.compilationInputsHash -cne (Get-CompilationInputHash -SourceCommit $checkpoint.upstreamCommit) -or
         $checkpoint.patchesSha256 -cne (Get-FileHash "$script:ProjectRoot/patches/manifest.json").Hash -or
         $checkpoint.vcToolsVersion -cne $env:VCToolsVersion -or
         $checkpoint.windowsSdkVersion -cne $env:WindowsSDKVersion -or
         $checkpoint.imageVersion -cne $env:ImageVersion) {
-        throw 'Compiled checkpoint source, paths or toolchain differ; do not reuse it on this runner.'
+        throw 'Compiled checkpoint compilation inputs, paths or toolchain differ; do not reuse it on this runner.'
     }
     $prefix = "$WorkDir/deps/arm64-native"
     $env:PATH = "$prefix/bin;$prefix/tools/Qt6/bin;$env:PATH"

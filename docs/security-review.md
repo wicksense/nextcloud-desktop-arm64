@@ -86,7 +86,12 @@ build and attest WiX and the Microsoft toolchain before using this pipeline.
 The compiled application checkpoint is a separate, run-local debugging artifact,
 never accepted by the dependency-cache reader. Its SHA-256 is bound to the compile
 job output, not trusted solely from a checksum inside the same artifact. Validation
-requires matching orchestration/patch identity, paths, image, compiler and SDK.
+requires matching compilation-input/patch identity, paths, image, compiler and SDK.
+A manual targeted diagnostic may reuse a completed manual default-branch build
+only with an explicitly reviewed checkpoint SHA-256 and a successful compile job.
+Packaging/verifier changes can reuse it; source/compiler/flag/dependency changes
+alter the compilation fingerprint and are rejected. Original compilation identity
+is retained separately from the current packaging workflow commit.
 Failed tests remain failed even when installer steps run for diagnosis. Verified
 bundles/attestations still require every required stage to succeed.
 

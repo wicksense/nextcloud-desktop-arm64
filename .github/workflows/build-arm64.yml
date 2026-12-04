@@ -78,7 +78,9 @@ jobs:
           $archive = "$env:RUNNER_TEMP/compiled-arm64.tar.gz"
           tar -czf $archive --exclude=./vcpkg/buildtrees --exclude=./vcpkg/packages -C "$env:RUNNER_TEMP/nc" .
           if ($LASTEXITCODE -ne 0) { throw 'Compiled checkpoint archive failed.' }
-          "sha256=$((Get-FileHash $archive -Algorithm SHA256).Hash)" >> $env:GITHUB_OUTPUT
+          $hash = (Get-FileHash $archive -Algorithm SHA256).Hash
+          Write-Host "Compiled checkpoint SHA-256: $hash"
+          "sha256=$hash" >> $env:GITHUB_OUTPUT
       - name: Upload compiled checkpoint before any upstream tests or MSI steps
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:

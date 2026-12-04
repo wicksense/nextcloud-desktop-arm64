@@ -123,6 +123,7 @@ try {
     } | ConvertTo-Json | Set-Content "$WorkDir/logs/toolchain-info.json"
     @{ workPath = $WorkDir; orchestrationCommit = $env:GITHUB_SHA
        upstreamCommit = $sourceLock.commit
+       compilationInputsHash = Get-CompilationInputHash -SourceCommit $sourceLock.commit
        patchesSha256 = (Get-FileHash "$script:ProjectRoot/patches/manifest.json").Hash
        vcToolsVersion = $env:VCToolsVersion; windowsSdkVersion = $env:WindowsSDKVersion
        imageVersion = $env:ImageVersion } | ConvertTo-Json | Set-Content "$WorkDir/logs/compiled-checkpoint.json"
