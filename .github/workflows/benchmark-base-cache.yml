@@ -2,6 +2,12 @@
 name: Benchmark native ARM64 Base cache
 on:
   workflow_dispatch:
+    inputs:
+      scope:
+        description: 'Base graph, or a small foundation subset for early cache validation'
+        type: choice
+        options: ['base', 'foundation']
+        default: 'base'
 permissions:
   contents: read
   actions: read
@@ -21,7 +27,16 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Restore trusted packages for the foundation probe
+        if: inputs.scope == 'foundation'
+        shell: pwsh
+        run: python scripts/dependency-cache.py restore --work "$env:RUNNER_TEMP/nc" --cache "$env:RUNNER_TEMP/bc"
+      - name: Benchmark foundation subset; source builds forbidden
+        if: inputs.scope == 'foundation'
+        shell: pwsh
+        run: ./scripts/benchmark-foundation.ps1 -WorkDir "$env:RUNNER_TEMP/nc" -CacheDir "$env:RUNNER_TEMP/bc"
       - name: Measure Base restore on a fresh native runner; source builds forbidden
+        if: inputs.scope == 'base'
         uses: ./tools/dependency-build
         with:
           phase: base
