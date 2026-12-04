@@ -74,6 +74,16 @@ stable tag such as `v35.0.5`; that is a candidate and does not change the approv
 lock. Daily maintenance also builds new stable candidates before proposing them.
 PR changes affecting build code run native checks with read-only permissions.
 
+For a new or expired dependency cache, first run **Native ARM64 dependency cache
+and benchmark**. It persists each completed package, checks a fresh-runner restore,
+then starts the client in a separate workflow. Normal client jobs require matching
+cache entries and report missing packages instead of starting another long source
+build. Select `source_only=true` for the explicit uncached fallback. The measured
+38-package dependency setup takes about five minutes cached versus roughly
+98 minutes cold; application compilation and installer tests are additional.
+See [build-performance.md](docs/build-performance.md) for measurements and the
+official Qt binary evaluation.
+
 The Windows scripts can also run on a **disposable native ARM64 VM**, with native
 PowerShell 7, Python 3, Git, CMake, Ninja, current .NET SDK and Visual Studio C++
 ARM64 tools/Windows SDK already installed. Use a short path and sufficient free

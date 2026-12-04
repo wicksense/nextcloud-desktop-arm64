@@ -177,10 +177,13 @@ Do not compare a failed partial graph with a successful full graph as a speedup.
 | Official Base + Declarative archive download/hash check | 6.68 seconds locally; excludes extraction, remaining modules, application build/tests; not a usable secure build benchmark |
 | Staged Base cache-only probe | 25 packages; 86.31 seconds transfer/verification + 24.32 seconds vcpkg; no package compilation |
 | Early native SVG tool check | Passed after 25 cache hits and one Qt SVG source build; renderer produced a 16x16 PNG |
-| New cold staged graph | First graph was interrupted by bootstrap bugs; resumed graph still compiling |
-| Fresh-runner warm full graph | Pending actual workflow completion |
+| Resumed staged source graph | Base, QML and full dependency jobs completed; all 38 packages retained across bootstrap failures |
+| Fresh-runner warm full graph, run 47414027168 | All 38 packages restored; 266.06 seconds transfer/verification + 39.01 seconds vcpkg; source compilation forbidden |
 
-No measured cold-to-warm speedup or successful installer is claimed yet.
+The full dependency setup fell from approximately 98 minutes cold to 5m05s
+cached, about 19 times faster for this measured graph. This comparison includes
+cache transfer/verification and vcpkg setup, and excludes application compilation,
+tests, MSI creation and runner queue time. No successful installer is claimed yet.
 
 Initial live cache validation: producer
 [47393269373](https://github.com/wicksense/nextcloud-desktop-arm64/actions/runs/47393269373)
@@ -189,7 +192,7 @@ GitHub digests and restored four binary packages plus three download archives (t
 existing recipe-pinned Strawberry Perl build tool) in
 27.66 seconds. The restored cmocka DLL is AA64. This demonstrates incremental
 artifact availability and the reader, not Windows installation or a full warm
-dependency benchmark. Twenty portable regression tests now pass locally, including embedded ABI and
+dependency benchmark. Portable regression tests cover embedded ABI and
 architecture mismatch rejection; earlier suites also passed on the native runner.
 
 The first producer failed after 6m28s when `--clean-after-build` deleted an
@@ -261,12 +264,14 @@ separation. The explicit publication workflow still requires a separately approv
 manual native build; automatic candidate runs do not approve releases.
 
 The reader requires the producer-only boundary and rejects unknown job names.
-Two reviewed bootstrap runs have explicit run/commit/time snapshots in
-[cache.json](../config/cache.json); both completed with every client job skipped.
+Three reviewed bootstrap runs have explicit run/commit/time snapshots in
+[cache.json](../config/cache.json); all completed with every client job skipped.
 Only artifacts created and last updated strictly before their frozen cutoffs are
 accepted. Later reruns or a client cannot extend these immutable snapshots.
-The active superseded orchestration is left running; its cache entries are
-quarantined unless a separate review records a safe dependency-only snapshot.
+The last bootstrap producer completed all dependency phases and then failed a
+warm-restore scope check. Its dependency-only snapshot was reviewed and frozen
+at the full dependency job's completion. The warm scope was corrected to include
+retained packages from earlier approved epochs. No running build was cancelled.
 GitHub timestamps/digests and artifact immutability remain trust assumptions, not
 independent proof of trustworthy binaries.
 
@@ -286,7 +291,7 @@ The vcpkg invocation took 24.3229576 seconds, including compiler detection; arch
 extraction reported 7 seconds. Package installation reported 630ms for QtBase
 after the shared extraction phase. These timings cover the Base graph, not QML,
 the application, tests or packaging. The original cold full dependency graph took
-about 98 minutes; a full cached graph is still awaiting completion.
+about 98 minutes; the complete cached measurement is recorded below.
 
 [Early renderer run 47403915123](https://github.com/wicksense/nextcloud-desktop-arm64/actions/runs/47403915123)
 also succeeded natively. It restored the same 25 packages, source-built Qt SVG,
@@ -295,7 +300,7 @@ smoke test. Its dependency invocation was 72.9166323 seconds, with four compiler
 processes configured. This confirms the fixed initialization can render on the
 runner; the complete client configure/build and installer remain separate checks.
 
-The access-policy regression suite now has 22 passing portable tests, including
+The portable regression suite now has 26 passing tests, including
 workflow-run separation, frozen timestamp cutoffs, source name validation, digest
 and embedded architecture/ABI checks. The full Base and renderer probes used
 reviewed frozen bootstrap snapshots; application build artifacts cannot extend them.
@@ -315,3 +320,29 @@ imports `WINSPOOL.DRV`, which Microsoft documents as the
 The auditor now supports DLL/DRV imports, continues checking their availability,
 and checks architecture for any app-local DRV. Regression cases reject missing
 system drivers, x64 app-local drivers and unexpected import extensions.
+
+## Complete cached graph and client retry
+
+[Full cache-only run 47414027168](https://github.com/wicksense/nextcloud-desktop-arm64/actions/runs/47414027168)
+passed on a fresh native Windows ARM64 runner with package compilation forbidden.
+It restored all 38 binary packages and 77 source/tool inputs. Download and digest
+verification took 266.0581513 seconds; the vcpkg invocation took 39.0108783 seconds.
+The measured dependency stage after restore, including preparation, took
+54.065699 seconds. These scopes overlap: do not add the vcpkg invocation to that
+54-second measurement. No new packages were compiled or persisted by this probe.
+
+The successful source Base phase sampled mean whole-runner CPU busy time of
+84.55%, with a minimum 11.08 GiB physical memory available. Four compiler processes
+were configured. That phase shows no physical-memory pressure; it does not prove
+every QML compilation phase is CPU saturated. Raising parallelism above the four
+runner CPUs has no supporting measurement here.
+
+[Client run 47414022103](https://github.com/wicksense/nextcloud-desktop-arm64/actions/runs/47414022103)
+restored the cache in 4m09s, passed the real upstream SVG smoke/configuration, and
+started native compilation. It failed because the local ICO helper parsed ECM's
+`-r PNG` as a boolean and rejected the largest shell-state PNG. The helper now
+accepts that filename and retains all six original PNG payloads, including the
+1024px raw image. A regression test uses the failing command shape and verifies
+every embedded image byte. The cached client retry remains separate from the
+successful dependency benchmark; application tests and installer checks are not
+declared successful before they run.
