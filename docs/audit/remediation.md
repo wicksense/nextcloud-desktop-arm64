@@ -129,6 +129,32 @@ vcpkg ABIs, with dependency source fallback forbidden. No Qt rebuild is authoriz
 by this repair. Publication flags remain false. Candidate tests, MSI/evidence,
 independent re-review and physical-device validation remain pending.
 
+## Application attempt 47572450967 — compilation passed, archive failed
+
+[Run 47572450967](https://github.com/wicksense/nextcloud-desktop-arm64/actions/runs/47572450967)
+successfully completed native application/test/shell compilation from signed main
+`270142aa398ab8a20364f57350ca731ea7e10428`. Its cache-only dependency installation
+passed in 37.78 seconds. The compiled metadata is retained, but the application
+binaries were not uploaded because the following tar archive step failed.
+
+The retained `arm64-diagnostics` artifact 15956190821 was downloaded and its outer
+SHA-256 verified: `b5f5f800f9fb0d3402a47254e8e30f6b91c00b8ec2b934e91dc52a4a6123033e`.
+The complete job log is local. Tar failed within about two seconds, without a
+retained native exit code, stderr, executable identity or final archive size.
+Initial build-drive free space was 234,372,247,552 bytes; this is not a measurement
+at archive failure. Those observations do not establish the cause. Tests, MSI,
+checkpoint sealing and candidate evidence did not run.
+
+The existing diagnostic workflow now has an explicit checkpoint-only probe. It
+captures the selected tar executable/version/hash, actual native exit status and
+stderr, Windows application crash events, volume space, path/permission facts and
+archive size. A small read-only/Unicode fixture precedes the real cache-only/source
+layout. It compiles no application or dependency and emits diagnostic evidence,
+never a compiled checkpoint or verified installer. Production checkpoint signature
+requirements are unchanged. Identify the failure and validate the eventual repair
+on native Windows ARM64 before recompiling the application. All 39 dependency
+packages remain pinned and preserved; no Qt rebuild or publication is authorized.
+
 ## Dependency relationships and parallel execution
 
 The selected official vcpkg recipe metadata was inspected at Qt recipe commit
