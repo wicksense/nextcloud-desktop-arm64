@@ -11,6 +11,10 @@ on:
         description: 'Compile only the real date backend; compare original and patched behavior in three timezones'
         type: boolean
         default: false
+      checkpoint_probe:
+        description: 'Diagnose checkpoint archiving on native ARM64 without application compilation'
+        type: boolean
+        default: false
       checkpoint_run:
         description: 'Optional completed manual build run whose compiled checkpoint has been reviewed'
         type: string
@@ -39,15 +43,19 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: python scripts/dependency-cache.py restore --work "$env:RUNNER_TEMP/nc" --cache "$env:RUNNER_TEMP/bc"
       - name: Compile original test and retain detailed QtTest output
-        if: inputs.checkpoint_run == '' && inputs.date_boundary_probe != true
+        if: inputs.checkpoint_run == '' && inputs.date_boundary_probe != true && inputs.checkpoint_probe != true
         shell: pwsh
         env:
           DIAGNOSTIC_TEST: ${{ inputs.test_target }}
         run: ./scripts/build-arm64.ps1 -WorkDir "$env:RUNNER_TEMP/nc" -CacheDir "$env:RUNNER_TEMP/bc" -DiagnosticTest $env:DIAGNOSTIC_TEST
       - name: Isolate UTC boundary regression without compiling the application
-        if: inputs.checkpoint_run == '' && inputs.date_boundary_probe == true
+        if: inputs.checkpoint_run == '' && inputs.date_boundary_probe == true && inputs.checkpoint_probe != true
         shell: pwsh
         run: ./scripts/test-date-boundaries.ps1 -WorkDir "$env:RUNNER_TEMP/nc" -CacheDir "$env:RUNNER_TEMP/bc"
+      - name: Diagnose checkpoint archiving without compiling the application
+        if: inputs.checkpoint_run == '' && inputs.checkpoint_probe == true
+        shell: pwsh
+        run: ./scripts/test-checkpoint.ps1 -WorkDir "$env:RUNNER_TEMP/nc" -CacheDir "$env:RUNNER_TEMP/bc"
       - name: Diagnose one stage using explicitly reviewed compiled output
         if: inputs.checkpoint_run != ''
         shell: pwsh
