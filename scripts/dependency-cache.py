@@ -210,12 +210,14 @@ def restore(cache, logs, current_run_only=False):
             download(api, seals[0], temporary)
             statement_path = logs / f"dependency-{run['id']}-{phase}.json"
             with zipfile.ZipFile(temporary) as z:
-                if z.namelist() != ['dependency-stage.json'] or z.infolist()[0].file_size > 8 * 1024**2:
+                if set(z.namelist()) != {'dependency-stage.json', 'provenance.sigstore.json'} or len(z.infolist()) != 2 or any(x.file_size > 8 * 1024**2 for x in z.infolist()):
                     raise ValueError('Invalid dependency seal members')
                 statement_path.write_bytes(z.read('dependency-stage.json'))
+                bundle = statement_path.with_suffix('.sigstore.json')
+                bundle.write_bytes(z.read('provenance.sigstore.json'))
             statement = verifier.read(statement_path)
             verifier.validate_identity(statement, run, phase, api.repo, namespace())
-            proof = verifier.verify_attestation(statement_path, api.repo, run['head_sha'], run['id'])
+            proof = verifier.verify_attestation(statement_path, api.repo, run['head_sha'], run['id'], bundle)
             verifier.write(statement_path.with_suffix('.verification.json'), proof)
             stages.append({'run': run['id'], 'commit': run['head_sha'], 'stage': phase,
                            'statementSha256': sha256(statement_path), 'artifact': seals[0]['id'],
