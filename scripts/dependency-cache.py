@@ -283,12 +283,40 @@ def publish_package(package, node, uploader, logs, source=False):
     if result.returncode:
         raise RuntimeError(f'Package persistence failed for {package.stem}; see official uploader diagnostics')
     # The official action writes artifact-id and artifact-digest to GITHUB_OUTPUT.
-    fields = dict(line.split('=', 1) for line in output_file.read_text().splitlines() if '=' in line)
+    fields = action_outputs(output_file.read_text())
     record = {'kind': 'source' if source else 'binary', 'abi': identity, 'name': artifact_name,
               'artifact': int(fields['artifact-id']), 'artifactSha256': fields['artifact-digest'],
               'packageSha256': sha256(package)}
     with (logs / 'package-outputs.jsonl').open('a') as f:
         f.write(json.dumps(record) + '\n')
+
+
+def action_outputs(text):
+    """Parse the runner file-command format used by @actions/core.setOutput."""
+    result, lines, index = {}, text.splitlines(), 0
+    while index < len(lines):
+        line = lines[index]
+        index += 1
+        if not line:
+            continue
+        if '<<' in line and ('=' not in line or line.index('<<') < line.index('=')):
+            name, delimiter = line.split('<<', 1)
+            if not name or not delimiter:
+                raise ValueError('Invalid action output delimiter')
+            values = []
+            while index < len(lines) and lines[index] != delimiter:
+                values.append(lines[index])
+                index += 1
+            if index == len(lines):
+                raise ValueError('Unterminated action output')
+            index += 1
+            value = '\n'.join(values)
+        else:
+            name, value = line.split('=', 1)
+        if name in result:
+            raise ValueError('Duplicate action output')
+        result[name] = value
+    return result
 
 
 def produce(args):
