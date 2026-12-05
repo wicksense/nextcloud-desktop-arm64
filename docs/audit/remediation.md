@@ -7,38 +7,69 @@ production approval. No installer publication is authorized.
 
 ## Resume status — 2026-12-05
 
-- The original working MSI, compiled checkpoint and validation evidence are
-  preserved locally. All 24 newly compiled foundation packages from source run
-  47534529753 are also preserved, with both artifact and package hashes checked.
-- Targeted verification run 47540248522 stopped at the log parser, before native
-  ABI verification: vcpkg prints selected features between the package name and
-  triplet. The corrected parser checks exact name, features, version (including
-  port revision), ARM64 triplet and positive completion. All 24 actual captured
-  records pass locally; regression cases reject failed, altered or mismatched
-  records. The local suite passes 43 tests and workflow lint passes.
-- Local inspection of the preserved packages found 64 ARM64 PE images. Every
-  code image has CFG. Two ICU data-only copies have no entry point, executable
-  sections, imports, TLS callbacks or CLR metadata; CFG has no calls to protect.
-  The verifier proves this structurally, with regression tests, rather than
-  exempting names. ASLR, high-entropy ASLR and DEP remain mandatory for all images.
-- Targeted verification [47542542734](https://github.com/wicksense/nextcloud-desktop-arm64/actions/runs/47542542734)
-  **passed** on native Windows ARM64: all 24 packages installed from matching
-  ABIs with source compilation forbidden, compiler fingerprints matched, 32
-  runtime PE images passed architecture/import/mitigation checks, and native
-  SHA-256, SQLite and compression probes passed. Loaded versions were OpenSSL
-  3.5.10, SQLite 3.54.1 and zlib 1.4. vcpkg's cache-only install took 15.26 seconds.
-  A separate Ubuntu job sealed the output manifest. Its artifact digest and
-  Sigstore signature were independently verified locally against the exact
-  workflow, full main ref, commit and run invocation. Evidence and bundle are
-  preserved locally; immutable IDs/digests are in [baseline-preservation.json](baseline-preservation.json).
-- [dependencies.lock.json](../../config/dependencies.lock.json) now selects that
-  successful attestor, not the failed source run. This is a verified foundation
-  subset, not a completed Qt dependency graph. The next targeted compilation
-  stops after Qt Base and its separate seal, reusing those packages. Record its
-  run ID here and hand off while compilation runs.
-  Qt compilation, the new application/tests/MSI, full evidence assembly and
-  physical-device validation remain outstanding. The historical MSI is still
-  evaluation-only.
+- Historical MSI/checkpoint/evidence and all 24 foundation packages remain
+  preserved locally. Foundation verification 47542542734 passed native ABI-only
+  installation, compiler/architecture/mitigation checks and crypto/SQL/zlib probes;
+  its separate attestation was verified locally.
+- Qt Base run [47543426472](https://github.com/wicksense/nextcloud-desktop-arm64/actions/runs/47543426472)
+  **passed base and seal-base**. Its one newly compiled package is Qt 6.11.3#1;
+  all 24 foundation packages were restored. Native build/preflight time was
+  1,311.15 seconds (21m51s), mean CPU use 90.15%, minimum available memory 11.26 GiB.
+- The Qt package, diagnostics, manifest, signature bundle and job logs are
+  preserved locally. Artifact and inner-package SHA-256 match the attested
+  manifest. Full ref, exact commit, signer workflow, GitHub-hosted identity and
+  run/attempt invocation were independently verified. All 71 Qt PE images are
+  ARM64 with ASLR/high-entropy-ASLR/DEP/CFG. Qt's own SPDX 2.x document is present
+  with 110 package entries; that is not a completed application SBOM or license audit.
+- [dependencies.lock.json](../../config/dependencies.lock.json) selects both
+  verified producers by exact run/commit/namespace/workflow. Keep both: the Base
+  seal records restored foundation materials but emits only its newly compiled
+  Qt package. No failed-run exception or wildcard namespace is used. Immutable
+  artifact IDs/digests and local locations are in
+  [baseline-preservation.json](baseline-preservation.json).
+- The existing dependency workflow now resumes with a cache-only Base gate,
+  then SVG/icon verification. After its seal, QML/shader tools/Qt5Compat and the
+  remaining independent libraries run in parallel. Both seals are prerequisites
+  for the complete-graph cache-only warm gate. Completed packages remain persisted
+  individually. No new jobs, service, cache provider or application changes were added.
+- Local validation passes 51 Python tests, PowerShell syntax/native-helper
+  compilation, real phase-selector checks and actionlint. The phase tests prove
+  every original root/default/feature is preserved, Qt Base inputs are identical,
+  and the parallel roots overlap only in already-cached inputs. Native execution
+  of this revised graph remains pending.
+- At the owner's explicit request, Prevent self-review is disabled. Mandatory
+  owner approval, disabled administrator bypass and main-only deployments remain.
+  Publication policy now approves exact earlier candidate bytes from main ancestry;
+  mocked positive/negative tests pass. Both release flags remain false and no
+  publication workflow or installer release has been triggered.
+- Next: dispatch the remaining dependency stages, record the run ID locally and
+  hand off. The new application/tests/MSI, complete source/SBOM/provenance/notices,
+  physical-device/migration testing and explicit approval are still outstanding.
+
+## Dependency relationships and parallel execution
+
+The selected official vcpkg recipe metadata was inspected at Qt recipe commit
+`4caebdfcae001b8edc7c09b52cd89a46ae3b617a` and registry commit
+`a7ec8170916d8c01ce1efc151de2b36aec45702b`:
+
+- Qt Declarative directly depends on Qt SVG, shader tools and language server.
+  It cannot run independently of SVG. Qt5Compat enables its QML feature by
+  default; preserve it with the QML branch, rather than disabling functionality.
+- Qt Tools' selected Linguist feature requires Designer/Base, not its optional
+  QML feature. Qt translations and the credential/KArchive translation dependencies
+  share those tools. HTTP server, WebSockets (without its unselected optional QML
+  feature), KDSingleApplication and the remaining archive dependencies do not
+  require Declarative. They form the independent remainder branch.
+- Both branches retain the exact original dependency entries, including defaults,
+  host requirements and explicit features. Only phase selection changed; recipes,
+  source pins, Qt Base feature/ABI inputs and compiler flags are unchanged.
+  The orchestration namespace changes with the selector scripts; explicitly pinned
+  older seals remain accepted only with matching compiler identities and exact
+  vcpkg-selected ABIs. The resumed Base gate forbids source fallback.
+- The existing `full` job compiles the `remainder` manifest alongside `qml` after
+  `seal-icons`; `warm` waits for both independent seals and installs the unchanged
+  complete manifest with source fallback forbidden. A `full` stage seal alone is
+  not evidence that the complete dependency closure passed the combined gate.
 
 ## Evidence preserved before expiration
 
@@ -70,11 +101,11 @@ missing cryptographic provenance.
 | F-03 failed-run exceptions | Valid provenance gap; cache-versus-installed count corrected above. Remove legacy snapshots, namespace exceptions and empty boundary marker. Verify actual successful individual compilation jobs plus signed output manifests. | No historical binary is silently promoted. Qt update and CFG flags require new ABIs; new stages must pass, be sealed and be selected by immutable run/commit lock. A later unrelated failure does not invalidate a successful sealed stage. |
 | F-04 persistent poisoning | Valid threat; hashes alone cannot prove correspondence to source. Replace newest-wins selection with explicit producer locks and verify full-ref/source-commit/workflow/run attestations plus archive/package digests and compiler fingerprints. | Compilers receive no artifact/API/OIDC credentials. Separate Ubuntu sealing jobs have OIDC permission and execute no built code. Same-user processes on a compromised runner remain an inherent trust boundary; attestations do not prove a supplier/runner benign. Completed packages persist individually, with unsealed failed-stage output quarantined. |
 | F-05 missing evidence/retention | Valid. Original evidence preserved locally. Public install/download recommendations removed. Candidate must carry complete source, SBOMs, notices and signed build identities. | Original MSI remains evaluation-only. New evidence assembly and offline verification must actually pass before claiming completion. Local preservation alone is not a durable public source offer. |
-| F-06 Qt | Valid and incomplete: newer advisories exist. Move to 6.11.3 plus official post-release backports, retaining the HSTS fix; preserve non-Qt registry pins. | The exact Windows recipe sequence passes strict checks against checksum-verified source; redundant fixes are proven included by official Qt tag ancestry. Native compilation, full tests and installed runtime version still required. See security update analysis below. |
-| F-07 tag called main | Valid latent bypass. Compare full refs; signed seals require refs/heads/main and exact source commit, and producer commits must be ancestors of main. | Regression covers refs/tags/main. Tag creation restriction and protected branch still required. |
+| F-06 Qt | Valid and incomplete: newer advisories exist. Move to 6.11.3 plus official post-release backports, retaining the HSTS fix; preserve non-Qt registry pins. | The exact Windows recipe sequence passes strict checks against checksum-verified source; redundant fixes are proven included by official Qt tag ancestry. Qt Base compilation/preflight and package inspection passed; remaining modules, full tests and installed runtime version still required. See security update analysis below. |
+| F-07 tag called main | Valid latent bypass. Compare full refs; signed seals require refs/heads/main and exact source commit, and producer commits must be ancestors of main. | Regression covers refs/tags/main. Active rulesets prohibit a main tag and protect the main branch. |
 | F-08 attestations vs approval | Valid documentation/consumer ambiguity. Attestation is build identity, never owner approval. Candidate status and source lock must be checked separately; publication stays disabled. | Strict signer workflow/full-ref/exact-source verification required. A successful candidate is not an approved release. |
 | F-09 payload | Valid overbroad copying; static imports alone do not establish absence of dynamic use. Replace blanket DLL copying with deployment/import closure and explicit dynamic runtime components. | Keep upstream functionality, including TLS/PKCS#11, QML, translations and shader support. Record deliberate inclusions; validate installed startup and imports after trimming. |
-| F-10 CFG | Valid hardening gap. Add /guard:cf to dependency triplet, libp11 and application/shell compiler/link flags. | Local inspection confirms CFG on all code images in the 24 foundation packages. Data-only applicability is proven structurally, never by filename. Native verification and the new full payload remain required; supplier custom actions are audited too. |
+| F-10 CFG | Valid hardening gap. Add /guard:cf to dependency triplet, libp11 and application/shell compiler/link flags. | Local inspection confirms CFG on all code images in the 24 foundation packages and all 71 Qt Base PE images. Data-only applicability is proven structurally, never by filename. Native verification and the new full payload remain required; supplier custom actions are audited too. |
 | F-11 installer identity/upgrade | Valid automatic replacement; ProductName already says Unofficial, but Manufacturer and shared UpgradeCode need correction. Use distinct MSI upgrade identity and prevent concurrent official installations. | Configuration identity may remain compatible, but migration requires explicit uninstall and device validation. No claim of x64/VFS migration safety; reverse installation behaviour must also be checked. |
 | F-12 WiX replacements | Valid fail-open risk. Register transformations or assert exact match counts and inspect resulting MSI properties. | Architecture, scope, update policy, independent identity, upgrade rules and installer version must be checked. Remove or justify suppressed WiX warning. |
 | F-13 candidate automation | Valid prediction, not observed failure. Deduplicate candidates using a durable branch before compiling; explicitly configure PR permissions. | No daily full retry loop. Daily discovery remains separate from promotion; candidate test failure stays visible. |
@@ -130,56 +161,56 @@ made. Other runtime dependency advisories must be checked against the actual SBO
 
 ## Next native checks and why they are targeted
 
-The next run stops after Qt Base/foundation compilation and its seal. It tests
-native CFG flags, official security patch application, compiler fingerprints,
-per-package persistence and the separate-runner attestation path. It does not
-compile the application or Qt Quick. After that succeeds, the remaining dependency
-stages reuse those exact sealed packages. Only after cached dependency verification
-passes will the application be compiled, tested and packaged. New Qt/CFG ABIs
-require compilation once; packaging or evidence fixes will reuse signed compiled
-checkpoints. There is no procedural requirement for another five-hour cold build.
+Foundation and Qt Base are verified and retained. The next workflow verifies
+those cached inputs without compiling them, builds SVG, then compiles independent
+QML and remaining-library branches in parallel before a fresh complete-graph
+cache-only verification. Current upstream features/defaults are preserved. Only
+new package ABIs compile; patch failures, tests and signature/hash failures still
+stop their respective stages. Application compilation and MSI validation follow
+only after the graph passes. Packaging/evidence fixes can reuse sealed compiled
+checkpoints when their compilation inputs still match.
 
-## Repository settings implemented
+## Repository settings and usable sole-maintainer release approval
 
-GitHub confirmed these active controls on 2026-12-05:
+The active main and tag rulesets, required portable check, signed commits, resolved
+threads, SHA-pinned GitHub-owned Actions, read-only default tokens and force-push/
+deletion restrictions remain unchanged. On the owner's explicit instruction,
+GitHub's release environment was updated with only `prevent_self_review=false`.
+A before/after API comparison confirmed the same required owner reviewer, same
+main-only deployment branch rules, and `can_admins_bypass=false`. No paid feature,
+new credential or authentication change was needed. Public repository controls
+support this setting; GitHub still pauses every publication job for manual review.
 
-- Main ruleset 28819201 requires PRs, the GitHub Actions `portable` check, signed
-  commits, resolved review threads and an up-to-date base; force-push/deletion
-  are blocked with no bypass actors. PR #1 was merged through this path and its
-  squash commit bdf201c has a verified GitHub signature.
-- Tag rulesets 28819204/28819205 prevent a `main` tag and prevent release-tag
-  update/deletion.
-- Actions are restricted to GitHub-owned actions, SHA pinning is required, and
-  default tokens remain read-only. Candidate PR creation was deliberately enabled.
-- The `release` environment has a required owner reviewer, self-review prevention,
-  a main-branch-only deployment policy and administrator deployment bypass disabled.
+This is practical for a sole maintainer: wicksense can dispatch and then explicitly
+approve that deployment. It is **owner review, not independent human review**.
+Current repository policy and the exact-candidate approval file must also permit
+publication. An account administrator can still edit protections, and account
+2FA status was not exposed by the API; that owner-account trust boundary remains.
+The previous self-review deadlock is resolved without removing the manual gate.
 
-No paid feature, signing key, new token or authentication change was introduced.
-A one-maintainer PR can have zero independent approvals; it still needs checks
-and a signed GitHub merge. The owner cannot approve their own release dispatch.
-A second reviewer/actor is needed for a usable independent publication path.
-Administrators can still edit repository settings; these controls cannot secure
-an account against its own administrator. The API did not expose the account's
-2FA status; the owner must verify that separately.
+The candidate-promotion policy issue is resolved in the publisher:
 
-**Sole-maintainer practicality:** the current release gate is intentionally
-closed and is **not operational for publication by wicksense alone**. GitHub's
-API confirms that wicksense is the only required reviewer, self-review is blocked,
-and administrators cannot bypass deployment review. A workflow dispatched by
-wicksense therefore cannot receive its required approval. Publication needs a
-second trusted actor with appropriate repository access and a documented review
-arrangement; no paid feature is needed for this public repository. Candidate
-artifacts and physical-device testing can proceed without publishing a release.
-No protection has been relaxed to make the sole-maintainer path pass, and no
-installer release is approved.
-
-There is also a pending publication-policy constraint: the current publisher
-requires the build commit to equal current main, while exact installer approval
-is recorded in a subsequent commit. That prevents straightforward promotion of
-an already-tested candidate. Resolve this against immutable candidate digests and
-reviewed source identities before enabling publication; do not rebuild repeatedly
-to try to match a preapproved hash or bypass an approval. This does not block
-dependency verification, candidate artifacts or personal device testing.
+- Schema 2 approval identifies the exact candidate run, attempt, signed
+  orchestration commit, verified-build ZIP SHA-256, MSI SHA-256, upstream commit,
+  independent audit digest and passed physical-device record.
+- The successful manual build must be on main ancestry of the later protected
+  approval commit; it need not equal that newer commit. Full-ref/exact-commit/
+  workflow attestation verification must identify the same run attempt.
+- Original artifact digest, bundle digest, every internal file digest, current
+  upstream/dependency/security pins, patch manifest, required verification/SBOM
+  results and corresponding-source policy fingerprints must match. Compiler,
+  runtime, packaging or verification policy changes require a newly validated
+  bundle; merely accepting any ancestor would be insufficient.
+- Build-time `candidate` and `releaseApproved` flags remain historical facts in
+  the signed ZIP. Later explicit approval authorizes those exact bytes without
+  editing the bundle or rebuilding solely to flip flags. Release tags target the
+  actual candidate commit. Main movement while approval/verification is in flight
+  requires redispatch/review, not recompilation of unchanged candidate inputs.
+- Local tests exercise a complete mocked promotion and reject altered bundle/
+  installer hashes, wrong run/attempt/commit/ref/workflow, forks/non-ancestors,
+  failed runs, changed security inputs/pins, missing approval/reviewers and failed
+  verification/SBOM evidence. No live publication has been attempted. Both
+  approval flags remain false and the exact-candidate fields remain unset.
 
 ## Individual package verification instead of failed-run exceptions
 

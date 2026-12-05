@@ -50,5 +50,35 @@
       "runtimePeImagesAudited": 32,
       "vcpkgCacheOnlySeconds": 15.2648003
     }
+  },
+  "qtBase": {
+    "run": 47543426472,
+    "commit": "91f47a6718d9bd3c7069e8d7bc0a7d3912571124",
+    "nativeJob": 145746607377,
+    "sealJob": 145754004369,
+    "namespace": "2535743f2c76ac5c33c162a8",
+    "binaryArtifact": 15943318323,
+    "binaryArtifactSha256": "470b300d1281921cddfbdbce9b42e464d7dfac2f3a0f84445a02fb1d0ae33c7b",
+    "packageSha256": "3df11503f28fdefd64b236a352cf054f85acbb961a1c6f664bc2941fd39d4e5b",
+    "sealedArtifact": 15942674750,
+    "sealedArtifactSha256": "b506c33b59142e164a2a6a5b7ee7357de0a616067eb0e3c2aa2f9601f38d52d2",
+    "statementSha256": "e0ac29264c9b53db4c83edfd26d2c0287b051079d77808d67667f06315ffbf61",
+    "images": 71,
+    "architectureAndMitigations": "Every image is ARM64, ASLR/high-entropy-ASLR/DEP/CFG pass",
+    "nativeSpdx": [
+      {
+        "path": "sbom/qtbase-6.11.3.spdx",
+        "sha256": "2c8e9e81a635a5c53955c90599f05865e19966253ac3ae92e0d46efbfed7f268",
+        "packages": 110
+      }
+    ],
+    "signatureInvocation": "https://github.com/wicksense/nextcloud-desktop-arm64/actions/runs/47543426472/attempts/1",
+    "preservedLocation": ".work/research/qt-base-47543426472 and .work/research/preserved-qtbase-47543426472.artifact.zip",
+    "restoredFoundationPackages": 24,
+    "compiledPackages": 1,
+    "wallSeconds": 1311.1492876,
+    "meanCpuBusyPercent": 90.15233746284026,
+    "minimumAvailableMemoryBytes": 12092137472,
+    "status": "Native Qt Base compilation and API compile/link preflight passed; package/seal verified locally. New client/runtime tests remain pending."
   }
 }

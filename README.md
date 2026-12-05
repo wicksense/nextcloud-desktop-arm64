@@ -130,9 +130,11 @@ PRs prevent repeated daily builds; failed patches/tests require human investigat
 
 Review candidate requirements, update approved tag/commit and dependency pins in
 a separate reviewed change, rerun all tests, record device validation, and approve
-the release policy. Publication requires a successful manual build of that exact
-current default-branch commit, a verified ZIP attestation, and a protected `release`
-environment reviewer who cannot self-approve. The initial release approval flag
+the release policy. Publication identifies the exact successful manual candidate
+run/attempt/commit and ZIP/MSI hashes in a later protected approval commit. It
+requires main ancestry, verified attestation/evidence and a protected `release`
+environment with mandatory manual owner approval. The sole maintainer may approve
+their own dispatch; this does not constitute independent review. The release approval flag
 is false. See [maintenance.md](docs/maintenance.md) for setup, promotion, patch
 maintenance, source/license review and failure diagnostics. Repository visibility
 does not approve installer publication: an independent security review and explicit

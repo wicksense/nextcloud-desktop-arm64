@@ -7,7 +7,10 @@ Actions and native Windows ARM64 runner entitlement. Configure branch protection
 for the approved default branch, require reviews/checks, restrict workflow/lock/
 patch modifications, and allow Actions to create draft pull requests if maintenance
 PRs are desired. Protect the `release` environment with required reviewers and
-**prevent self-review** and limit it to the default branch. Public trusted builds
+disabled administrator bypass and limit it to the default branch. For this sole
+maintainer, Prevent self-review is disabled by explicit owner request; the owner
+must still manually approve every publication job. This is owner approval, not
+independent human review. Public trusted builds
 automatically request GitHub artifact attestations. For private repositories, set
 `ENABLE_ATTESTATIONS=true` only when the plan supports them.
 The publication script refuses an environment without those review protections.
@@ -34,7 +37,8 @@ can populate accepted per-package caches; see [build performance](build-performa
 The PR writer is a separate fixed-code job with write permissions. Compilation
 has read-only permissions. GitHub's default token does not trigger ordinary PR
 workflows for bot-created PRs; the reusable candidate build already ran in the
-maintenance workflow. Run a new manual build after promoting the lock.
+maintenance workflow. Publication accepts only a successful manual native build;
+the daily bot build is not itself publication approval.
 
 ## Promoting a candidate
 
@@ -52,14 +56,29 @@ maintenance workflow. Run a new manual build after promoting the lock.
    `policy.releaseApproved=false` while evaluation is incomplete.
 5. Run portable checks, a complete native workflow, isolated-server integration
    and the device checklist. Record evidence and limitations in release records.
-6. Review licensing, vulnerability findings, corresponding source completeness,
-   signer status and the complete SBOM. Set `policy.releaseApproved=true` only
-   after these approvals, merge the reviewed change, and manually rebuild that
-   exact default-branch commit with the approved version input left empty.
-7. Dispatch `Publish explicitly approved build` using that successful run ID.
-   A separate environment reviewer approves publication. The publisher verifies
-   current-default-branch identity, checksums, version policy and ZIP attestation.
-   Each release has a unique run-specific tag; earlier releases are retained.
+6. Review licensing, vulnerabilities, complete corresponding source/SBOM/notices,
+   signatures and device evidence. Obtain explicit owner permission to publish.
+   In a later protected PR, set `policy.releaseApproved=true` and complete
+   [release-approval.json](../config/release-approval.json) schema 2: `approved`,
+   candidate run/attempt/commit, SHA-256 of both `verified-build.zip` and the MSI,
+   upstream commit, independent audit digest, device record and owner approval.
+   The device JSON must record `result=passed` and that exact `installerSha256`.
+   Approval-only edits do not require rebuilding or modifying the signed bundle.
+7. Dispatch `Publish explicitly approved build` from the reviewed approval commit
+   using the approved earlier run ID. The owner must approve the paused release
+   environment job manually, even when they dispatched it. The publisher checks
+   main ancestry, exact run attempt, signed commit/workflow/ref, original artifact
+   and bundle digests, internal checksums, current source/dependency/security pins,
+   source-inventory policy fingerprints and required installer/SBOM results.
+   Build-time approval flags are historical; the later approval authorizes the
+   exact bytes. Compiler/runtime/packaging/verification policy changes need a new
+   validated candidate, with checkpoint reuse where safe. If main advances while
+   publication is pending, redispatch and review current policy. The release tag
+   targets the candidate commit; earlier releases remain retained.
+
+The approval file and release flag are currently disabled. These instructions do
+not authorize publication. The policy was tested with mocked artifacts/APIs;
+actual release creation has not been performed.
 
 The publisher produces an unsigned, clearly unofficial release. Where a trusted
 Authenticode signing service is needed, integrate it only after reviewing its
@@ -82,7 +101,8 @@ and rerun integrity checks. Never distribute a PFX or install a self-signed root
 | Startup failure | Review isolated startup log, QML/TLS/platform deployment and native runtime dependencies. Do not use the runner's dependency PATH as a fix. |
 | Disk/time exhaustion | Qt source builds can exceed hosted limits. Capture evidence and use a suitably sized disposable ARM64 runner. |
 
-Artifacts expire after 14 days; only approved releases are durable. Download build
+New sealed checkpoints and package artifacts retain 90 days; diagnostics may
+retain 30 days and older artifacts keep their original expiry. Download build
 evidence before it expires. Review Action SHA updates manually against official
 tags, and retain source/patch provenance for released versions.
 

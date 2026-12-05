@@ -1,8 +1,33 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 # Source-only dependency preparation. Never fetches or executes Nextcloud source.
+function Get-DependencyManifest {
+    param([ValidateSet('foundation','base','icons','qml','remainder','full')][string]$Phase,
+          [string]$RecoveryRoots)
+    $manifest = Get-Content "$script:ProjectRoot/config/vcpkg.json" -Raw | ConvertFrom-Json
+    if ($Phase -eq 'foundation') {
+        $manifest.dependencies = @(Get-Content $RecoveryRoots -Raw | ConvertFrom-Json)
+    } elseif ($Phase -eq 'remainder') {
+        # Qt5Compat's default QML feature must stay with Qt Declarative. The
+        # other roots require only already-sealed Base/SVG and can run beside it.
+        $manifest.dependencies = @($manifest.dependencies | Where-Object {
+            $name = if ($_ -is [string]) { $_ } else { $_.name }
+            $name -notin @('qtdeclarative','qtshadertools','qt5compat')
+        })
+    } elseif ($Phase -ne 'full') {
+        $names = @('qtbase','openssl','zlib','sqlite3','pkgconf','cmocka')
+        if ($Phase -eq 'icons') { $names += 'qtsvg' }
+        if ($Phase -eq 'qml') { $names += @('qtdeclarative','qtshadertools','qtsvg','qt5compat') }
+        $manifest.dependencies = @($manifest.dependencies | Where-Object {
+            $name = if ($_ -is [string]) { $_ } else { $_.name }
+            $name -in $names
+        })
+    }
+    return $manifest
+}
+
 function Install-Dependencies {
     param([string]$WorkDir, [string]$CacheDir, [switch]$SourceOnly,
-          [ValidateSet('foundation','base','icons','qml','full')][string]$Phase = 'full', [switch]$RequireCache)
+          [ValidateSet('foundation','base','icons','qml','remainder','full')][string]$Phase = 'full', [switch]$RequireCache)
     $lock = Read-Lock
     if ($RequireCache) { Invoke-Checked python @("$PSScriptRoot/stage-provenance.py",'--check-toolchain',$WorkDir) }
     $vcpkg = "$WorkDir/vcpkg"
@@ -19,18 +44,7 @@ function Install-Dependencies {
     $manifestDir = "$WorkDir/manifest"
     New-Item -ItemType Directory -Force $manifestDir | Out-Null
     # Keep identical QtBase features in every phase, so their package ABIs match.
-    $manifest = Get-Content "$script:ProjectRoot/config/vcpkg.json" -Raw | ConvertFrom-Json
-    if ($Phase -eq 'foundation') {
-        $manifest.dependencies = @(Get-Content "$WorkDir/recovery-roots.json" -Raw | ConvertFrom-Json)
-    } elseif ($Phase -ne 'full') {
-        $names = @('qtbase','openssl','zlib','sqlite3','pkgconf','cmocka')
-        if ($Phase -eq 'icons') { $names += 'qtsvg' }
-        if ($Phase -eq 'qml') { $names += @('qtdeclarative','qtshadertools','qtsvg') }
-        $manifest.dependencies = @($manifest.dependencies | Where-Object {
-            $name = if ($_ -is [string]) { $_ } else { $_.name }
-            $name -in $names
-        })
-    }
+    $manifest = Get-DependencyManifest -Phase $Phase -RecoveryRoots "$WorkDir/recovery-roots.json"
     $manifest | ConvertTo-Json -Depth 20 | Set-Content "$manifestDir/vcpkg.json" -Encoding utf8
     $args = @('install', "--x-manifest-root=$manifestDir", "--x-install-root=$WorkDir/deps",
         "--overlay-ports=$WorkDir/overlay", "--overlay-triplets=$script:ProjectRoot/config",
