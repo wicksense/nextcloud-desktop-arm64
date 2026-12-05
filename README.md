@@ -83,7 +83,8 @@ and benchmark**. It persists each completed package, checks a fresh-runner resto
 then seals successful stages on a separate runner. Review the immutable producer
 run/commit/namespace in the dependency lock before explicitly starting the client. Normal client jobs require matching
 cache entries and report missing packages instead of starting another long source
-build. Select `source_only=true` for the explicit uncached fallback. The measured
+build. Uncached source builds remain available through the separate dependency
+producer and the local script; the candidate workflow has no source fallback. The measured
 initial 38-package dependency setup took about five minutes cached versus roughly
 98 minutes cold. Client compilation then exposed a missing Qt session-management
 feature. After correcting it, all dependency stages and the native Qt API check
@@ -174,10 +175,14 @@ references in [research.md](docs/research.md) and the [patch register](patches/R
 ## Build time and cache operations
 
 Run **Native ARM64 dependency cache and benchmark** once to populate per-package
-caches and automatically continue through warm verification and the client build.
+caches and continue through warm verification. Review and lock the resulting
+seals before separately dispatching the client build.
 Use `cold=true` for a measured cold graph; ordinary retries use `cold=false`.
-Completed package uploads survive later build failures and timeouts for 30 days.
-The client workflow also supports `source_only=true` for an uncached source build.
+New sealed dependency artifacts retain 90 days and survive later build failures
+and timeouts. The candidate runs compilation, upstream tests, MSI packaging,
+installer verification and evidence generation in one native job, followed by a
+separate attestation job. Workspace checkpoint creation/restoration is not part
+of that path; explicit archive diagnostics remain in the diagnostic workflow.
 See [build-performance.md](docs/build-performance.md) for trust boundaries, timings,
 resource diagnostics and the official Qt binary evaluation. Precompiled Qt 6.11.2
 is currently blocked by the retained HSTS patch requirement. No releases are

@@ -8,10 +8,6 @@ on:
         type: string
         required: false
         default: ''
-      source_only:
-        description: 'Disable persistent binary-cache restore; rebuild dependencies from source'
-        type: boolean
-        default: false
   workflow_call:
     inputs:
       upstream_tag:
@@ -31,8 +27,6 @@ jobs:
   build:
     runs-on: windows-11-arm
     timeout-minutes: 360
-    outputs:
-      checkpoint_sha256: ${{ steps.checkpoint.outputs.sha256 }}
     permissions:
       contents: read
       actions: read
@@ -49,48 +43,36 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Portable tests failed.' }
           ./scripts/test-syntax.ps1
       - name: Restore reviewed per-package dependency cache
-        if: inputs.source_only != true
         env:
           GH_TOKEN: ${{ github.token }}
         run: python scripts/dependency-cache.py restore --work "$env:RUNNER_TEMP/nc" --cache "$env:RUNNER_TEMP/bc"
-      - name: Compile native application
-        id: compile
+      - name: Compile, test, package and verify native application
+        id: candidate
         env:
           REQUESTED_TAG: ${{ inputs.upstream_tag }}
           EXPECTED_COMMIT: ${{ inputs.expected_commit }}
-          SOURCE_ONLY: ${{ inputs.source_only }}
         run: |
-          # Short physical paths also remain accessible to Windows Installer's
-          # service, which runs in a different logon session from the compiler.
-          ./scripts/build-arm64.ps1 -WorkDir "$env:RUNNER_TEMP/nc" -UpstreamTag $env:REQUESTED_TAG -ExpectedCommit $env:EXPECTED_COMMIT -CacheDir "$env:RUNNER_TEMP/bc" -SourceOnly:($env:SOURCE_ONLY -eq 'true') -Phase Compile
-      - name: Preserve compiled application and all test/installer inputs
-        id: checkpoint
-        run: |
-          # This archive is run-local debugging state, never a dependency cache
-          # input. Keep compiled objects for targeted incremental compilation.
-          python scripts/checkpoint.py archive --work "$env:RUNNER_TEMP/nc" --archive "$env:RUNNER_TEMP/compiled-arm64.tar.gz"
-          if ($LASTEXITCODE -ne 0) { throw 'Compiled checkpoint archive failed; inspect logs/checkpoint-archive.json and Python stderr.' }
-      - name: Upload compiled checkpoint before any upstream tests or MSI steps
-        id: checkpoint-upload
+          # Keep compilation and every required validation stage on this runner.
+          # A cache miss fails closed; source builds belong to the dependency producer.
+          # The short physical path is also accessible to Windows Installer's service.
+          ./scripts/build-arm64.ps1 -WorkDir "$env:RUNNER_TEMP/nc" -UpstreamTag $env:REQUESTED_TAG -ExpectedCommit $env:EXPECTED_COMMIT -CacheDir "$env:RUNNER_TEMP/bc" -Phase All
+      - name: Upload verified installer, hashes, SBOM and source evidence
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
-          name: arm64-compiled-checkpoint
-          path: ${{ runner.temp }}/compiled-arm64.tar.gz
+          name: native-arm64-installer
+          path: ${{ runner.temp }}/nc/verified-build.zip
           if-no-files-found: error
           retention-days: 90
           compression-level: 0
-      - name: Bind checkpoint to compilation and artifact identities
-        env:
-          CHECKPOINT_SHA256: ${{ steps.checkpoint.outputs.sha256 }}
-          CHECKPOINT_ARTIFACT_ID: ${{ steps.checkpoint-upload.outputs.artifact-id }}
-          CHECKPOINT_ARTIFACT_DIGEST: ${{ steps.checkpoint-upload.outputs.artifact-digest }}
-        run: python scripts/checkpoint.py create --work "$env:RUNNER_TEMP/nc" --statement "$env:RUNNER_TEMP/checkpoint-statement.json"
-      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+      - name: Retain MSI for diagnosis; this artifact has no release approval
+        if: ${{ !cancelled() && steps.candidate.outcome == 'failure' }}
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
-          name: checkpoint-statement
-          path: ${{ runner.temp }}/checkpoint-statement.json
-          if-no-files-found: error
-          retention-days: 90
+          name: unverified-arm64-msi
+          path: ${{ runner.temp }}/nc/output/*.msi
+          if-no-files-found: ignore
+          retention-days: 7
+          compression-level: 0
       - name: Upload diagnostics
         if: always()
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
@@ -108,121 +90,8 @@ jobs:
             ${{ runner.temp }}/nc/output/*.json
           if-no-files-found: warn
           retention-days: 90
-  seal-checkpoint:
-    needs: build
-    if: github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      actions: read
-      id-token: write
-      attestations: write
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
-        with:
-          name: checkpoint-statement
-          path: statement
-      - name: Independently verify source, configuration and successful compilation
-        env:
-          GH_TOKEN: ${{ github.token }}
-          REQUESTED_TAG: ${{ inputs.upstream_tag }}
-          EXPECTED_COMMIT: ${{ inputs.expected_commit }}
-        run: python3 scripts/checkpoint.py seal --statement statement/checkpoint-statement.json
-      - id: attest
-        uses: actions/attest-build-provenance@977bb373ede98d70efdf65b84cb5f73e068dcc2a # v3
-        with:
-          subject-path: statement/checkpoint-statement.json
-      - env:
-          ATTESTATION_PATH: ${{ steps.attest.outputs.bundle-path }}
-        run: cp "$ATTESTATION_PATH" statement/provenance.sigstore.json
-      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
-        with:
-          name: sealed-compiled-checkpoint
-          path: statement/*
-          retention-days: 90
-          if-no-files-found: error
-  validate:
-    needs: [build, seal-checkpoint]
-    permissions:
-      contents: read
-      actions: read
-    runs-on: windows-11-arm
-    timeout-minutes: 60
-    defaults:
-      run:
-        shell: pwsh
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
-        with:
-          name: arm64-compiled-checkpoint
-          path: ${{ runner.temp }}/checkpoint
-      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
-        with:
-          name: sealed-compiled-checkpoint
-          path: ${{ runner.temp }}/checkpoint-proof
-      - name: Restore compiled state without compiling dependencies or application
-        id: restore
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: python scripts/checkpoint.py restore --statement "$env:RUNNER_TEMP/checkpoint-proof/checkpoint-statement.json" --bundle "$env:RUNNER_TEMP/checkpoint-proof/provenance.sigstore.json" --archive "$env:RUNNER_TEMP/checkpoint/compiled-arm64.tar.gz" --work "$env:RUNNER_TEMP/nc"
-      - name: Copy compiled application into installer staging
-        id: stage
-        run: ./scripts/run-build-stage.ps1 -WorkDir "$env:RUNNER_TEMP/nc" -Stage InstallToStage
-      - name: Run all upstream tests and retain every failure
-        id: tests
-        if: ${{ !cancelled() && steps.restore.outcome == 'success' }}
-        run: ./scripts/run-build-stage.ps1 -WorkDir "$env:RUNNER_TEMP/nc" -Stage UpstreamTests
-      - name: Generate installer independently of the test outcome
-        id: package
-        if: ${{ !cancelled() && steps.stage.outcome == 'success' }}
-        run: ./scripts/run-build-stage.ps1 -WorkDir "$env:RUNNER_TEMP/nc" -Stage Package
-      - name: Verify installer architecture, runtime, install and uninstall
-        id: verify
-        if: ${{ !cancelled() && steps.package.outcome == 'success' }}
-        run: ./scripts/run-build-stage.ps1 -WorkDir "$env:RUNNER_TEMP/nc" -Stage Verify
-      - name: Retain MSI for diagnosis; this artifact has no release approval
-        if: ${{ !cancelled() && steps.package.outcome == 'success' }}
-        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
-        with:
-          name: unverified-arm64-msi
-          path: ${{ runner.temp }}/nc/output/*.msi
-          if-no-files-found: error
-          retention-days: 7
-          compression-level: 0
-      - name: Assemble evidence only after every required test and verification passed
-        id: evidence
-        if: ${{ !cancelled() && steps.tests.outcome == 'success' && steps.verify.outcome == 'success' }}
-        run: ./scripts/run-build-stage.ps1 -WorkDir "$env:RUNNER_TEMP/nc" -Stage Evidence
-      - name: Upload verified installer, hashes, SBOM and source evidence
-        if: ${{ !cancelled() && steps.evidence.outcome == 'success' }}
-        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
-        with:
-          name: native-arm64-installer
-          path: ${{ runner.temp }}/nc/verified-build.zip
-          if-no-files-found: error
-          retention-days: 90
-          compression-level: 0
-      - name: Retain all stage diagnostics including failed upstream tests
-        if: always()
-        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
-        with:
-          name: arm64-validation-diagnostics
-          path: |
-            ${{ runner.temp }}/nc/logs/**
-            ${{ runner.temp }}/nc/source-lock.json
-            ${{ runner.temp }}/nc/client-build/Testing/Temporary/**
-            ${{ runner.temp }}/nc/msi-sources/**
-            ${{ runner.temp }}/nc/output/*.json
-          if-no-files-found: warn
-          retention-days: 90
   attest:
-    needs: validate
+    needs: build
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && (github.event.repository.private == false || vars.ENABLE_ATTESTATIONS == 'true')
     runs-on: ubuntu-latest
     permissions:
