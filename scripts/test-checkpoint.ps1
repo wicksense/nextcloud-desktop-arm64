@@ -9,7 +9,8 @@ if (!$IsWindows -or [Runtime.InteropServices.RuntimeInformation]::ProcessArchite
     throw 'The checkpoint diagnostic requires native Windows ARM64 PowerShell.'
 }
 $started = Get-Date
-$tar = (Get-Command tar -CommandType Application).Source
+$tar = (Get-Command tar -CommandType Application | Select-Object -First 1).Source
+if ($tar -isnot [string]) { throw 'Tar selection must resolve one executable path.' }
 $report = @{ classification = 'archive diagnostic fixture; never a compiled application checkpoint'
     tarCandidates = @(Get-Command tar -All | Select-Object Name, CommandType, Source)
     tarSha256 = (Get-FileHash $tar -Algorithm SHA256).Hash
@@ -48,6 +49,8 @@ try {
     $smallExit = Invoke-ArchiveProbe 'tar-small' @('-czf',$smallArchive,'-C',$sample,'.')
     $report.smallArchiveBytes = if (Test-Path $smallArchive) { (Get-Item $smallArchive).Length } else { 0 }
     if ($smallExit -ne 0) { throw 'The selected tar fails even on the small read-only/Unicode fixture.' }
+    Invoke-Checked python @("$PSScriptRoot/dependency-cache.py",'restore','--work',$WorkDir,'--cache',$CacheDir)
+    Remove-Item Env:GH_TOKEN -ErrorAction SilentlyContinue
     # Real cache-only installation supplies the same dependency/source layout,
     # junctions and long paths as compilation; no application target is built.
     Enter-NativeToolchain
