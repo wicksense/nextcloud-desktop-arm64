@@ -43,7 +43,8 @@ def namespace(root=ROOT):
     data = {'vcpkg': lock['vcpkg'], 'qt': lock['qt'],
             'manifest': {k: v for k, v in manifest.items() if k not in ('name', 'version-string')},
             'cache': {k: settings[k] for k in ('schema', 'namespaceVersion', 'provider', 'uploader')}}
-    for path in ['config/arm64-native.cmake', 'scripts/dependencies.ps1']:
+    for path in ['config/arm64-native.cmake', 'config/qt-security.json', 'scripts/dependencies.ps1',
+                 'scripts/build-dependencies.ps1', 'scripts/common.ps1', 'scripts/prepare-qt-overlays.py']:
         data[path] = sha256(root / path)
     data['patches'] = {p.name: sha256(p) for p in sorted((root / 'patches/dependencies').glob('*.patch'))}
     return hashlib.sha256(json.dumps(data, sort_keys=True).encode()).hexdigest()[:24]
@@ -97,32 +98,27 @@ def trusted_run(run, workflow_id, repo_id, branch):
             and not run.get('pull_requests') and re.fullmatch(r'[a-f0-9]{40}', run.get('head_sha', '')))
 
 
-def producer_boundary(run, jobs, config):
-    """Return (accepted, fixed artifact cutoff); legacy exceptions are reviewed data."""
-    source_jobs = {'base', 'icons', 'qml', 'full', 'warm', config['boundaryJob']}
-    boundary = any(j['name'] == config['boundaryJob'] and j.get('conclusion') == 'success' for j in jobs)
-    if boundary and all(j['name'] in source_jobs for j in jobs):
-        return True, None
-    for snapshot in config.get('legacySnapshots', []):
-        if run['id'] == snapshot['run'] and run['head_sha'] == snapshot['commit']:
-            # The immutable timestamps/digests bind only artifacts inspected at a
-            # known dependency-only point. A later rerun/client cannot extend it.
-            return True, snapshot['before']
-    return False, None
+def stage_module():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location('stage_provenance', ROOT / 'scripts/stage-provenance.py')
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
 
 
-def before_cutoff(item, cutoff):
-    if cutoff is None:
-        return True
-    if not all(key in item for key in ('created_at', 'updated_at')):
-        return False
-    def utc(value):
-        result = datetime.datetime.fromisoformat(value.replace('Z', '+00:00'))
-        if result.tzinfo is None:
-            raise ValueError('Cache cutoff/timestamp must have a UTC offset')
-        return result.astimezone(datetime.timezone.utc)
-    limit = utc(cutoff)
-    return utc(item['created_at']) < limit and utc(item['updated_at']) < limit
+def download(api, item, target):
+    digest = item.get('digest', '')
+    if not re.fullmatch(r'sha256:[a-f0-9]{64}', digest) or item['size_in_bytes'] > MAX_ARCHIVE or item['expired']:
+        raise ValueError('Missing digest, expired or oversized artifact')
+    with api.request(api.base + f"actions/artifacts/{item['id']}/zip") as response, target.open('wb') as out:
+        total = 0
+        while block := response.read(1024 * 1024):
+            total += len(block)
+            if total > MAX_ARCHIVE:
+                raise ValueError('Oversized cache response')
+            out.write(block)
+    if sha256(target) != digest[7:]:
+        raise ValueError('GitHub artifact digest mismatch')
 
 
 def extract_package(artifact_zip, destination, abi):
@@ -180,69 +176,71 @@ def restore(cache, logs, current_run_only=False):
     logs.mkdir(parents=True, exist_ok=True)
     start = time.monotonic()
     api = GitHub()
-    config = json.loads((ROOT / 'config/cache.json').read_text())
     repo = api.json('')
-    workflow = api.json(f"actions/workflows/{config['producerWorkflow']}")
-    if workflow['path'] != '.github/workflows/' + config['producerWorkflow']:
-        raise ValueError('Cache workflow identity mismatch')
-    namespaces = [namespace()] + config.get('compatibleNamespaces', [])
-    if any(not re.fullmatch(r'[a-f0-9]{24}', value) for value in namespaces):
-        raise ValueError('Invalid reviewed compatible cache namespace')
-    prefixes = [(source, value, ('vcpkgsrc-' if source else 'vcpkg-') + value + '-')
-                for value in namespaces for source in (False, True)]
-    seen = set()
-    evidence = []
-    runs = api.pages(f"actions/workflows/{workflow['id']}/runs?branch={repo['default_branch']}&event=workflow_dispatch", 'workflow_runs', 1)
-    for run in runs:
-        if not trusted_run(run, workflow['id'], repo['id'], repo['default_branch']):
-            continue
-        if current_run_only and str(run['id']) != os.environ['GITHUB_RUN_ID']:
-            continue
-        jobs = list(api.pages(f"actions/runs/{run['id']}/jobs?filter=all", 'jobs', 5))
-        accepted, cutoff = producer_boundary(run, jobs, config)
-        if not accepted:
-            print(f"Ignoring run {run['id']}: no reviewed producer-only boundary", flush=True)
-            continue
-        for item in api.pages(f"actions/runs/{run['id']}/artifacts", 'artifacts', 5):
-            if not before_cutoff(item, cutoff):
+    workflow = api.json('actions/workflows/build-dependencies.yml')
+    selected = [] if current_run_only else json.loads((ROOT / 'config/dependencies.lock.json').read_text())['producers']
+    if os.environ.get('CACHE_PRODUCER_RUN'):
+        selected = [{'run': int(os.environ['CACHE_PRODUCER_RUN']), 'commit': os.environ['CACHE_PRODUCER_COMMIT']}]
+    # A producer may consume its own earlier, separately sealed stages even while
+    # a later stage is running. Ordinary consumers must use the explicit lock.
+    if os.environ.get('GITHUB_WORKFLOW_REF', '').split('@')[0].endswith('/.github/workflows/build-dependencies.yml'):
+        selected = [{'run': int(os.environ['GITHUB_RUN_ID']), 'commit': os.environ['GITHUB_SHA']}] + selected
+    if not selected and os.environ.get('GITHUB_EVENT_NAME') != 'workflow_dispatch':
+        raise ValueError('No dependency producer selected; populate dependencies.lock.json')
+    seen, evidence, stages = set(), [], []
+    verifier = stage_module()
+    for chosen in selected:
+        run = api.json(f"actions/runs/{int(chosen['run'])}")
+        if not trusted_run(run, workflow['id'], repo['id'], repo['default_branch']) or run['head_sha'] != chosen['commit']:
+            raise ValueError('Selected dependency producer identity changed')
+        comparison = api.json(f"compare/{run['head_sha']}...{repo['default_branch']}")
+        if comparison['merge_base_commit']['sha'] != run['head_sha']:
+            raise ValueError('Dependency producer commit is not on the default branch')
+        jobs = list(api.pages(f"actions/runs/{run['id']}/jobs?filter=all", 'jobs'))
+        artifacts = list(api.pages(f"actions/runs/{run['id']}/artifacts", 'artifacts'))
+        by_id = {a['id']: a for a in artifacts}
+        for phase in ('full', 'qml', 'icons', 'base'):
+            seal_name = f'sealed-dependencies-{phase}'
+            seals = [a for a in artifacts if a['name'] == seal_name and not a['expired']]
+            if not seals:
                 continue
-            name = item['name']
-            match = next(((source, value, prefix) for source, value, prefix in prefixes if name.startswith(prefix)), None)
-            if match is None:
-                continue
-            is_source, producer_namespace, prefix = match
-            abi = name.removeprefix(prefix)
-            if (not re.fullmatch(ABI, abi)
-                    or ('src-' if is_source else '') + abi in seen or item['expired']):
-                continue
-            digest = item.get('digest', '')
-            if not re.fullmatch(r'sha256:[a-f0-9]{64}', digest):
-                raise ValueError('Missing GitHub artifact integrity digest')
-            if item['size_in_bytes'] > MAX_ARCHIVE:
-                raise ValueError('Oversized cache artifact')
-            temporary = cache / 'download.partial'
-            with api.request(api.base + f"actions/artifacts/{item['id']}/zip") as response, temporary.open('wb') as target:
-                total = 0
-                while block := response.read(1024 * 1024):
-                    total += len(block)
-                    if total > MAX_ARCHIVE:
-                        raise ValueError('Oversized cache response')
-                    target.write(block)
-            if sha256(temporary) != digest[7:]:
-                raise ValueError('GitHub artifact digest mismatch')
-            try:
-                package = (extract_source(temporary, logs.parent / 'downloads/vcpkg', abi) if is_source
-                           else extract_package(temporary, cache, abi))
-            except ValueError as error:
-                raise ValueError(f"Cache artifact {item['id']} ({name}) rejected: {error}") from error
-            temporary.unlink()
-            seen.add(('src-' if is_source else '') + abi)
-            evidence.append({'kind': 'source' if is_source else 'binary', 'abi': abi, 'producerNamespace': producer_namespace, 'legacyCutoff': cutoff, 'run': run['id'], 'commit': run['head_sha'],
-                             'artifact': item['id'], 'artifactSha256': digest[7:],
-                             'packageSha256': sha256(package), 'bytes': package.stat().st_size})
-            print(f"Restored package {abi} from trusted dependency run {run['id']}", flush=True)
-    report = {'namespace': namespace(), 'elapsedSeconds': time.monotonic() - start,
-              'packages': evidence, 'count': sum(x['kind'] == 'binary' for x in evidence),
+            if len(seals) != 1 or not verifier.successful_stage(jobs, phase, run['run_attempt']):
+                raise ValueError('Dependency stage has no unique successful compilation job')
+            temporary = cache / 'seal.zip'
+            download(api, seals[0], temporary)
+            statement_path = logs / f"dependency-{run['id']}-{phase}.json"
+            with zipfile.ZipFile(temporary) as z:
+                if z.namelist() != ['dependency-stage.json'] or z.infolist()[0].file_size > 8 * 1024**2:
+                    raise ValueError('Invalid dependency seal members')
+                statement_path.write_bytes(z.read('dependency-stage.json'))
+            statement = verifier.read(statement_path)
+            verifier.validate_identity(statement, run, phase, api.repo, namespace())
+            proof = verifier.verify_attestation(statement_path, api.repo, run['head_sha'], run['id'])
+            verifier.write(statement_path.with_suffix('.verification.json'), proof)
+            stages.append({'run': run['id'], 'commit': run['head_sha'], 'stage': phase,
+                           'statementSha256': sha256(statement_path), 'artifact': seals[0]['id'],
+                           'artifactSha256': seals[0]['digest'][7:], 'toolchain': statement['toolchain']})
+            # Outputs are bound by the attested manifest to each immutable upload.
+            for item in statement['outputs']:
+                identity = ('src-' if item['kind'] == 'source' else '') + item['abi']
+                if identity in seen:
+                    continue
+                artifact = by_id[item['artifact']]
+                if artifact['name'] != item['name'] or artifact['digest'] != 'sha256:' + item['artifactSha256']:
+                    raise ValueError('Package does not match its signed stage statement')
+                temporary = cache / 'download.partial'
+                download(api, artifact, temporary)
+                package = (extract_source(temporary, logs.parent / 'downloads/vcpkg', item['abi']) if item['kind'] == 'source'
+                           else extract_package(temporary, cache, item['abi']))
+                temporary.unlink()
+                if sha256(package) != item['packageSha256']:
+                    raise ValueError('Package bytes do not match the signed statement')
+                seen.add(identity)
+                evidence.append({**item, 'run': run['id'], 'commit': run['head_sha'], 'stage': phase,
+                                 'statementSha256': sha256(statement_path), 'bytes': package.stat().st_size})
+                print(f"Restored attested {item['kind']} {item['abi']} from run {run['id']}/{phase}", flush=True)
+    report = {'schema': 2, 'namespace': namespace(), 'elapsedSeconds': time.monotonic() - start,
+              'stages': stages, 'packages': evidence, 'count': sum(x['kind'] == 'binary' for x in evidence),
               'sourceCount': sum(x['kind'] == 'source' for x in evidence)}
     (logs / 'cache-restore.json').write_text(json.dumps(report, indent=2) + '\n')
     return seen
@@ -270,7 +268,11 @@ def publish_package(package, node, uploader, logs, source=False):
     config = json.loads((ROOT / 'config/cache.json').read_text())
     identity = sha256(package) if source else package.stem
     kind = 'vcpkgsrc' if source else 'vcpkg'
-    env.update({'INPUT_NAME': f'{kind}-{namespace()}-{identity}', 'INPUT_PATH': str(package),
+    output_file = logs / 'uploader-output.txt'
+    output_file.write_text('')
+    env['GITHUB_OUTPUT'] = str(output_file)
+    artifact_name = f'{kind}-{namespace()}-{identity}'
+    env.update({'INPUT_NAME': artifact_name, 'INPUT_PATH': str(package),
                 'INPUT_IF-NO-FILES-FOUND': 'error', 'INPUT_RETENTION-DAYS': str(config['retentionDays']),
                 'INPUT_COMPRESSION-LEVEL': '0', 'INPUT_OVERWRITE': 'false', 'INPUT_INCLUDE-HIDDEN-FILES': 'false'})
     start = time.monotonic()
@@ -280,6 +282,13 @@ def publish_package(package, node, uploader, logs, source=False):
                             'elapsedSeconds': time.monotonic() - start, 'exitCode': result.returncode}) + '\n')
     if result.returncode:
         raise RuntimeError(f'Package persistence failed for {package.stem}; see official uploader diagnostics')
+    # The official action writes artifact-id and artifact-digest to GITHUB_OUTPUT.
+    fields = dict(line.split('=', 1) for line in output_file.read_text().splitlines() if '=' in line)
+    record = {'kind': 'source' if source else 'binary', 'abi': identity, 'name': artifact_name,
+              'artifact': int(fields['artifact-id']), 'artifactSha256': fields['artifact-digest'],
+              'packageSha256': sha256(package)}
+    with (logs / 'package-outputs.jsonl').open('a') as f:
+        f.write(json.dumps(record) + '\n')
 
 
 def produce(args):
@@ -299,7 +308,12 @@ def produce(args):
                '-WorkDir', str(work), '-CacheDir', str(cache), '-Phase', args.phase]
     if args.verify_only:
         command.append('-RequireCache')
-    child = subprocess.Popen(command)
+    # The compiler process tree receives no artifact, API, OIDC or Git credentials.
+    # Same-user runner isolation is not a defence against a compromised runner;
+    # source review, deterministic selection and separate-runner sealing remain required.
+    build_env = {k: v for k, v in os.environ.items() if not any(word in k.upper()
+                 for word in ('TOKEN', 'SECRET', 'PASSWORD', 'CREDENTIAL', 'ACTIONS_RUNTIME', 'ACTIONS_ID_TOKEN'))}
+    child = subprocess.Popen(command, env=build_env)
     persisted = set(restored)
     stable = {}
     source_hashes = {}
@@ -352,6 +366,22 @@ def produce(args):
                     publish_package(p, args.node, uploader, logs)
                 persisted.add(p.stem)
             if finished:
+                if child.returncode == 0:
+                    toolchain = json.loads((logs / 'toolchain-identity.json').read_text(encoding='utf-8-sig'))
+                    inputs = {'vcpkg': json.loads((ROOT / 'config/versions.json').read_text())['vcpkg'],
+                              'namespace': namespace(), 'manifestSha256': sha256(ROOT / 'config/vcpkg.json'),
+                              'securityPatchesSha256': sha256(ROOT / 'patches/manifest.json')}
+                    outputs_path = logs / 'package-outputs.jsonl'
+                    outputs = [json.loads(x) for x in outputs_path.read_text().splitlines()] if outputs_path.exists() else []
+                    statement = {'schema': 1, 'identity': {'repository': os.environ['GITHUB_REPOSITORY'],
+                        'workflow': '.github/workflows/build-dependencies.yml', 'ref': os.environ['GITHUB_REF'],
+                        'commit': os.environ['GITHUB_SHA'], 'run': int(os.environ['GITHUB_RUN_ID']),
+                        'attempt': int(os.environ['GITHUB_RUN_ATTEMPT']), 'stage': os.environ.get('CACHE_STAGE', args.phase),
+                        'namespace': namespace()}, 'inputs': inputs,
+                        'inputsSha256': hashlib.sha256(json.dumps(inputs, sort_keys=True).encode()).hexdigest(),
+                        'toolchain': toolchain, 'outputs': outputs,
+                        'materials': json.loads((logs / 'cache-restore.json').read_text())}
+                    (logs / 'dependency-stage.json').write_text(json.dumps(statement, indent=2, sort_keys=True) + '\n')
                 return child.returncode
             time.sleep(3)
     finally:

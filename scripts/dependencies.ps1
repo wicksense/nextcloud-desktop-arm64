@@ -4,6 +4,7 @@ function Install-Dependencies {
     param([string]$WorkDir, [string]$CacheDir, [switch]$SourceOnly,
           [ValidateSet('base','icons','qml','full')][string]$Phase = 'full', [switch]$RequireCache)
     $lock = Read-Lock
+    if ($RequireCache) { Invoke-Checked python @("$PSScriptRoot/stage-provenance.py",'--check-toolchain',$WorkDir) }
     $vcpkg = "$WorkDir/vcpkg"
     Get-PinnedRepository $lock.vcpkg.repository $lock.vcpkg.commit $vcpkg
     Get-VerifiedDownload $lock.vcpkg.tool.url $lock.vcpkg.tool.sha256 "$vcpkg/vcpkg.exe"
@@ -11,18 +12,9 @@ function Install-Dependencies {
     $env:VCPKG_DOWNLOADS = "$WorkDir/downloads/vcpkg"
     New-Item -ItemType Directory -Force $env:VCPKG_DOWNLOADS | Out-Null
 
-    # Export the reviewed Qt 6.11.2 recipe from its immutable tree; all other
-    # recipes come from the locked registry. vcpkg applies the HSTS source patch.
-    $overlay = "$WorkDir/overlay/qtbase"
-    New-Item -ItemType Directory -Force $overlay | Out-Null
+    # Each overlaid recipe and security backport has a reviewed immutable pin.
     Invoke-Checked git @('-C', $vcpkg, 'fetch', '--no-tags', '--depth=1', 'origin', $lock.vcpkg.qtRecipeCommit)
-    Invoke-Checked git @('-C', $vcpkg, 'archive', '--format=tar', "--output=$WorkDir/qt-recipe.tar", $lock.vcpkg.qtRecipeTree)
-    Invoke-Checked tar @('-xf', "$WorkDir/qt-recipe.tar", '-C', $overlay)
-    Copy-Item "$script:ProjectRoot/patches/dependencies/0001-qtbase-hsts-expired-policy.patch" "$overlay/hsts.patch"
-    $recipe = Get-Content "$overlay/portfile.cmake" -Raw
-    $needle = 'set(${PORT}_PATCHES'
-    if ([regex]::Matches($recipe, [regex]::Escape($needle)).Count -ne 1) { throw 'Qt recipe patch list changed.' }
-    $recipe.Replace($needle, "$needle`n        hsts.patch") | Set-Content "$overlay/portfile.cmake" -Encoding utf8
+    Invoke-Checked python @("$PSScriptRoot/prepare-qt-overlays.py",$WorkDir)
 
     $manifestDir = "$WorkDir/manifest"
     New-Item -ItemType Directory -Force $manifestDir | Out-Null

@@ -25,10 +25,11 @@ function Get-CompilationInputHash {
     param([ValidatePattern('^[a-f0-9]{40}$')][string]$SourceCommit)
     # Packaging/verifier/documentation fixes may reuse a reviewed checkpoint.
     # Changes to compiler setup, source, flags, patches or dependencies may not.
-    $files = @('config/versions.json','config/vcpkg.json','config/arm64-native.cmake',
+    $files = @('config/versions.json','config/qt-security.json','config/dependencies.lock.json','config/vcpkg.json','config/arm64-native.cmake',
         'patches/manifest.json','scripts/build-arm64.ps1','scripts/common.ps1',
         'scripts/fetch-upstream.ps1','scripts/apply-patches.ps1','scripts/dependencies.ps1',
-        'scripts/test-qt-configuration.ps1','scripts/test-icon-renderer.ps1')
+        'scripts/test-qt-configuration.ps1','scripts/test-icon-renderer.ps1',
+        'scripts/dependency-cache.py','scripts/stage-provenance.py','scripts/prepare-qt-overlays.py')
     foreach ($folder in @('patches/nextcloud','patches/dependencies','tools/icon-tools','tools/qt-preflight')) {
         $files += Get-ChildItem "$script:ProjectRoot/$folder" -File -Recurse |
             Where-Object { $_.FullName -notmatch '__pycache__|\.pyc$' } |
@@ -112,6 +113,9 @@ function Enter-NativeToolchain {
     $env:PATH = (($env:PATH -split ';') | Where-Object {
         $_ -and $_ -notmatch '(?i)Strawberry|OpenSSL|Inkscape|mingw|msys64|Git\\usr\\bin'
     }) -join ';'
+    foreach ($key in @('CL','_CL_','LINK','_LINK_','CFLAGS','CXXFLAGS','LDFLAGS','VCPKG_KEEP_ENV_VARS')) {
+        Remove-Item "Env:$key" -ErrorAction SilentlyContinue
+    }
     $env:VCPKG_DISABLE_METRICS = '1'
     $env:DOTNET_CLI_TELEMETRY_OPTOUT = '1'
     $env:VCPKG_BINARY_SOURCES = 'clear'
@@ -125,4 +129,23 @@ function Enter-NativeToolchain {
     $env:VCPKG_MAX_CONCURRENCY = [string]$jobs
     $env:CMAKE_BUILD_PARALLEL_LEVEL = [string]$jobs
     $env:QT_QPA_PLATFORM = 'offscreen'
+}
+
+function Get-ToolchainIdentity {
+    # Hash actual compiler implementation binaries, not only version strings.
+    $compiler = Split-Path (Get-Command cl.exe).Source -Parent
+    if ($compiler -notmatch '(?i)HostARM64[\\/]arm64$') { throw 'Compiler host and target must both be ARM64.' }
+    $files = @{}
+    foreach ($f in Get-ChildItem $compiler -File | Where-Object Extension -in '.exe','.dll') {
+        $files[$f.Name] = (Get-FileHash $f.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+    }
+    foreach ($name in @('cmake.exe','ninja.exe','rc.exe','midl.exe','cppwinrt.exe')) {
+        $command = Get-Command $name -ErrorAction SilentlyContinue
+        if ($command) { $files[$name] = (Get-FileHash $command.Source -Algorithm SHA256).Hash.ToLowerInvariant() }
+    }
+    return @{ compilerFiles = $files; vcToolsVersion = $env:VCToolsVersion
+        windowsSdkVersion = $env:WindowsSDKVersion; imageVersion = $env:ImageVersion
+        host = 'ARM64'; target = 'ARM64'; configuration = 'Release'
+        tripletSha256 = (Get-FileHash "$script:ProjectRoot/config/arm64-native.cmake" -Algorithm SHA256).Hash.ToLowerInvariant()
+        parallelism = $env:CMAKE_BUILD_PARALLEL_LEVEL }
 }

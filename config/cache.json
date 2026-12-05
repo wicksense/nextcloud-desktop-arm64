@@ -1,37 +1,11 @@
 {
-  "schema": 1,
-  "namespaceVersion": 1,
+  "schema": 2,
+  "namespaceVersion": 2,
   "provider": "github-actions-artifacts",
-  "retentionDays": 30,
+  "retentionDays": 90,
   "producerWorkflow": "build-dependencies.yml",
   "uploader": {
     "repository": "https://github.com/actions/upload-artifact.git",
     "commit": "b7c566a772e6b6bfb58ed0dc250532a479d7789f"
-  },
-  "compatibleNamespaces": [
-    "023b4b71a404cb5aadc7ff95",
-    "9b9feafc7daf5b060b7a254f",
-    "ae389fb7500ee0131ca799e5"
-  ],
-  "boundaryJob": "cache-producer-v2",
-  "legacySnapshots": [
-    {
-      "run": 47393269373,
-      "commit": "69ac9a4fbc7b4549f924ecd10804810ae4e2cf42",
-      "before": "2026-12-04T18:08:59Z",
-      "review": "Completed failure; every client job skipped."
-    },
-    {
-      "run": 47394950947,
-      "commit": "728fa92dff0955319bb8511e312270cbcd3d12be",
-      "before": "2026-12-04T18:48:22Z",
-      "review": "Completed QML-reader failure; every client job skipped."
-    },
-    {
-      "run": 47397920938,
-      "commit": "8abcd995ae419d39720c205108e7421b3607c9d5",
-      "before": "2026-12-04T19:42:30Z",
-      "review": "All dependency jobs completed; subsequent warm scope error skipped every client job. Frozen at full dependency job completion."
-    }
-  ]
+  }
 }

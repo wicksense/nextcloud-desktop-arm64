@@ -16,7 +16,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   warm-base:
-    if: github.ref_name == github.event.repository.default_branch
+    if: github.ref == 'refs/heads/main'
     runs-on: windows-11-arm
     timeout-minutes: 45
     env:

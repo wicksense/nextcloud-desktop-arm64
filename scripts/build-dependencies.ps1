@@ -14,6 +14,7 @@ New-Item -ItemType Directory -Force "$WorkDir/logs" | Out-Null
 Start-Transcript "$WorkDir/logs/build.log"
 try {
     Enter-NativeToolchain
+    Get-ToolchainIdentity | ConvertTo-Json -Depth 6 | Set-Content "$WorkDir/logs/toolchain-identity.json"
     Install-Dependencies -WorkDir $WorkDir -CacheDir $CacheDir -Phase $Phase -RequireCache:$RequireCache
     . "$PSScriptRoot/test-qt-configuration.ps1"
     Test-QtConfiguration -WorkDir $WorkDir

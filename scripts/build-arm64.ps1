@@ -17,6 +17,7 @@ Start-Transcript "$WorkDir/logs/build.log"
 try {
     Enter-NativeToolchain
     if ($WorkDir.Length -gt 30) { throw 'Qt requires a short physical work path. Use -WorkDir C:/nc (see build workflow).' }
+    Get-ToolchainIdentity | ConvertTo-Json -Depth 6 | Set-Content "$WorkDir/logs/toolchain-identity.json"
     $computer = Get-CimInstance Win32_ComputerSystem
     @{ logicalProcessors = $computer.NumberOfLogicalProcessors; memoryBytes = $computer.TotalPhysicalMemory
        workPath = $WorkDir; volumes = @(Get-CimInstance Win32_LogicalDisk | Select-Object DeviceID, FreeSpace, Size) } |
@@ -54,7 +55,7 @@ try {
     New-Item -ItemType Directory -Force "$WorkDir/libp11" | Out-Null
     Invoke-Checked tar @('-xzf', "$WorkDir/downloads/libp11.tar.gz", '--strip-components=1', '-C', "$WorkDir/libp11")
     Push-Location "$WorkDir/libp11/src"
-    try { Invoke-Checked nmake @('/nologo', '/f', 'Makefile.mak', "OPENSSL_DIR=$prefix", 'BUILD_FOR=WIN64', 'MACHINE=/MACHINE:ARM64', 'all') }
+    try { Invoke-Checked nmake @('/nologo', '/f', 'Makefile.mak', "OPENSSL_DIR=$prefix", 'BUILD_FOR=WIN64', 'MACHINE=/MACHINE:ARM64 /guard:cf', 'CL=cl /guard:cf', 'all') }
     finally { Pop-Location }
     foreach ($f in @('libp11.h','p11_err.h','p11_ver.h')) { Copy-Item "$WorkDir/libp11/src/$f" "$prefix/include/" }
     foreach ($f in @('libp11','pkcs11','pkcs11prov')) {
@@ -87,7 +88,8 @@ try {
     # Render upstream SVGs with our freshly source-built Qt, avoiding an unrelated
     # binary image-converter distribution. No application image assets are changed.
     $toolchain = "$vcpkg/scripts/buildsystems/vcpkg.cmake"
-    $baseArgs = @('-G','Ninja','-DCMAKE_BUILD_TYPE=Release', "-DCMAKE_TOOLCHAIN_FILE=$toolchain",
+    $baseArgs = @('-G','Ninja','-DCMAKE_BUILD_TYPE=Release','-DCMAKE_C_FLAGS=/guard:cf','-DCMAKE_CXX_FLAGS=/guard:cf',
+        '-DCMAKE_EXE_LINKER_FLAGS=/guard:cf','-DCMAKE_SHARED_LINKER_FLAGS=/guard:cf', "-DCMAKE_TOOLCHAIN_FILE=$toolchain",
         '-DVCPKG_MANIFEST_MODE=OFF', '-DVCPKG_TARGET_TRIPLET=arm64-native', "-DVCPKG_INSTALLED_DIR=$WorkDir/deps")
     Invoke-Checked cmake (@('-S',"$script:ProjectRoot/tools/icon-tools",'-B',"$WorkDir/icon-tools") + $baseArgs)
     Invoke-Checked cmake @('--build',"$WorkDir/icon-tools",'--parallel',$env:CMAKE_BUILD_PARALLEL_LEVEL)
@@ -126,7 +128,10 @@ try {
        compilationInputsHash = Get-CompilationInputHash -SourceCommit $sourceLock.commit
        patchesSha256 = (Get-FileHash "$script:ProjectRoot/patches/manifest.json").Hash
        vcToolsVersion = $env:VCToolsVersion; windowsSdkVersion = $env:WindowsSDKVersion
-       imageVersion = $env:ImageVersion } | ConvertTo-Json | Set-Content "$WorkDir/logs/compiled-checkpoint.json"
+       imageVersion = $env:ImageVersion
+       toolchainIdentitySha256 = (Get-FileHash "$WorkDir/logs/toolchain-identity.json" -Algorithm SHA256).Hash.ToLowerInvariant()
+       dependencyRestoreSha256 = if (Test-Path "$WorkDir/logs/cache-restore.json") { (Get-FileHash "$WorkDir/logs/cache-restore.json" -Algorithm SHA256).Hash.ToLowerInvariant() } else { $null }
+       workflowRef = $env:GITHUB_WORKFLOW_REF; runId = $env:GITHUB_RUN_ID; runAttempt = $env:GITHUB_RUN_ATTEMPT } | ConvertTo-Json | Set-Content "$WorkDir/logs/compiled-checkpoint.json"
     if ($Phase -eq 'Compile') { return }
     foreach ($stage in @('InstallToStage','UpstreamTests','Package','Verify','Evidence')) {
         & "$PSScriptRoot/run-build-stage.ps1" -WorkDir $WorkDir -Stage $stage

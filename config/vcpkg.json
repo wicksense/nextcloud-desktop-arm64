@@ -68,39 +68,40 @@
   "overrides": [
     {
       "name": "qtbase",
-      "version": "6.11.2"
+      "version": "6.11.3",
+      "port-version": 1
     },
     {
       "name": "qtdeclarative",
-      "version": "6.11.2"
+      "version": "6.11.3"
     },
     {
       "name": "qtshadertools",
-      "version": "6.11.2"
+      "version": "6.11.3"
     },
     {
       "name": "qtsvg",
-      "version": "6.11.2"
+      "version": "6.11.3"
     },
     {
       "name": "qtwebsockets",
-      "version": "6.11.2"
+      "version": "6.11.3"
     },
     {
       "name": "qt5compat",
-      "version": "6.11.2"
+      "version": "6.11.3"
     },
     {
       "name": "qttools",
-      "version": "6.11.2"
+      "version": "6.11.3"
     },
     {
       "name": "qthttpserver",
-      "version": "6.11.2"
+      "version": "6.11.3"
     },
     {
       "name": "qtlanguageserver",
-      "version": "6.11.2"
+      "version": "6.11.3"
     }
   ]
 }

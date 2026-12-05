@@ -9,15 +9,15 @@
   "vcpkg": {
     "repository": "https://github.com/microsoft/vcpkg.git",
     "commit": "a7ec8170916d8c01ce1efc151de2b36aec45702b",
-    "qtRecipeTree": "afa1f0a738df218e1e206f7de5dce8f2296a68a9",
+    "qtRecipeTree": "3ec12f28ebb2de67ae625b33e06ca97dbafb3327",
     "tool": {
       "url": "https://github.com/microsoft/vcpkg-tool/releases/download/2026-11-30/vcpkg-arm64.exe",
       "sha256": "24812d9349972037c5cb5c21d535a7a86904845463eb16041bfbe6165dbc3ecf"
     },
-    "qtRecipeCommit": "b08975f4fdf01ad9a5c08db8f1953a57d11e8b26"
+    "qtRecipeCommit": "4caebdfcae001b8edc7c09b52cd89a46ae3b617a"
   },
   "qt": {
-    "version": "6.11.2"
+    "version": "6.11.3"
   },
   "libp11": {
     "version": "0.4.21",

@@ -1,0 +1,29 @@
+{
+  "classification": "historical evidence; not retroactive source attestation",
+  "artifact": 15902542614,
+  "outerSha256": "c30bbcef86b5ad5e75f3995ec614ceabbaaf30138d99437a96aaa1f7770df6f7",
+  "checkpointSha256": "5d805f4b594e7e7ec13f9d16f928c2c0c4bb1d2f09d96d0d1a7c04952abb41e1",
+  "entries": 37738,
+  "preservedAt": "2026-12-05",
+  "location": "Local VM, ignored .work/research/preserved-15902542614.zip; independent offline copy still recommended",
+  "sourceRun": 47447450596,
+  "sourceCommit": "73111b9e51fc8757d4f39dec7ee9ab3dfd0070e1",
+  "msi": {
+    "run": 47455807293,
+    "artifact": 15904911800,
+    "sha256": "954d433310ae315072dfe5814f63d70c011c9c74cef7a69859b2bc8670b5e7ff",
+    "location": ".work/output/native-arm64-47455807293/output/Nextcloud-35.0.5-Unofficial-arm64.msi"
+  },
+  "inventory": {
+    "tarEntries": 37738,
+    "downloadFiles": 83,
+    "installedVcpkgPorts": 38,
+    "installedPortsByProducer": {
+      "47393269373": 9,
+      "47394950947": 15,
+      "47397920938": 2,
+      "47423275878": 12
+    }
+  },
+  "retention": "Local files have no Actions expiration. Original checkpoint expires 2026-12-07T23:59:17Z. This preservation is not a retroactive compilation attestation."
+}

@@ -186,7 +186,7 @@ jobs:
           retention-days: 14
   attest:
     needs: validate
-    if: github.event_name != 'pull_request' && github.ref_name == github.event.repository.default_branch && (github.event.repository.private == false || vars.ENABLE_ATTESTATIONS == 'true')
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && (github.event.repository.private == false || vars.ENABLE_ATTESTATIONS == 'true')
     runs-on: ubuntu-latest
     permissions:
       contents: read

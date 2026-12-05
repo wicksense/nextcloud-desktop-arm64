@@ -85,25 +85,30 @@ class CacheSecurityTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 cache.extract_package(artifact, root / 'packages', 'a' * 64)
 
-    def test_client_artifact_namespace_is_not_a_producer_boundary(self):
-        config = {'boundaryJob': 'cache-producer-v2', 'legacySnapshots': []}
-        run = {'id': 1, 'head_sha': 'a' * 40}
-        self.assertEqual(cache.producer_boundary(run, [{'name':'client / build','conclusion':'success'}], config), (False, None))
-        self.assertEqual(cache.producer_boundary(run, [{'name':'cache-producer-v2','conclusion':'success'}, {'name':'base','conclusion':'success'}], config), (True, None))
-        self.assertEqual(cache.producer_boundary(run, [{'name':'cache-producer-v2','conclusion':'success'}, {'name':'client / build','conclusion':'success'}], config), (False, None))
-        config['legacySnapshots'] = [{'run':1, 'commit':'a' * 40, 'before':'2026-12-04T18:00:00Z'}]
-        self.assertEqual(cache.producer_boundary(run, [], config), (True, '2026-12-04T18:00:00Z'))
-        self.assertTrue(cache.before_cutoff({'created_at':'2026-12-04T17:00:00Z','updated_at':'2026-12-04T17:00:01Z'}, '2026-12-04T18:00:00Z'))
-        self.assertFalse(cache.before_cutoff({'created_at':'2026-12-04T18:00:00Z','updated_at':'2026-12-04T18:00:00Z'}, '2026-12-04T18:00:00Z'))
-        self.assertFalse(cache.before_cutoff({'created_at':'2026-12-04T17:00:00Z','updated_at':'2026-12-04T19:00:00Z'}, '2026-12-04T18:00:00Z'))
+    def test_failed_later_stage_does_not_hide_successful_compilation(self):
+        stage = cache.stage_module()
+        jobs = [{'name':'base','run_attempt':1,'conclusion':'success',
+                 'steps':[{'name':stage.STEPS['base'],'conclusion':'success'}]},
+                {'name':'qml','run_attempt':1,'conclusion':'failure','steps':[]}]
+        self.assertTrue(stage.successful_stage(jobs, 'base', 1))
+        self.assertFalse(stage.successful_stage(jobs, 'qml', 1))
+        self.assertFalse(stage.successful_stage(jobs, 'base', 2))
+        jobs[0]['steps'][0]['conclusion'] = 'skipped'
+        self.assertFalse(stage.successful_stage(jobs, 'base', 1))
 
-    def test_producer_and_client_are_separate_workflow_runs(self):
-        producer = (ROOT / '.github/workflows/build-dependencies.yml').read_text()
-        self.assertNotIn('uses: ./.github/workflows/', producer)
-        self.assertIn('name: cache-producer-v2', producer)
-        client = (ROOT / '.github/workflows/build-after-dependencies.yml').read_text()
-        self.assertIn('workflow_run:', client)
-        self.assertIn('uses: ./.github/workflows/build-arm64.yml', client)
+    def test_stage_identity_rejects_tags_other_runs_commits_and_namespaces(self):
+        stage = cache.stage_module()
+        run = {'id':17,'head_sha':'a' * 40,'run_attempt':1}
+        statement = {'schema':1, 'identity':{'repository':'owner/repo',
+            'workflow':'.github/workflows/build-dependencies.yml','ref':'refs/heads/main',
+            'commit':'a' * 40,'run':17,'attempt':1,'stage':'base','namespace':'b' * 24},
+            'toolchain':{'compilerFiles':{'cl.exe':'c' * 64}},'inputsSha256':'d' * 64}
+        stage.validate_identity(statement, run, 'base', 'owner/repo', 'b' * 24)
+        for key, value in [('ref','refs/tags/main'),('commit','e' * 40),('run',18),
+                           ('attempt',2),('namespace','f' * 24),('repository','attacker/repo')]:
+            bad = copy.deepcopy(statement);bad['identity'][key] = value
+            with self.assertRaises(ValueError, msg=key):
+                stage.validate_identity(bad, run, 'base', 'owner/repo', 'b' * 24)
 
     def test_application_version_does_not_invalidate_dependency_namespace(self):
         import shutil
@@ -112,7 +117,8 @@ class CacheSecurityTests(unittest.TestCase):
             for folder in ['config', 'patches/dependencies', 'scripts']:
                 (root / folder).mkdir(parents=True, exist_ok=True)
             for name in ['config/versions.json', 'config/vcpkg.json', 'config/cache.json',
-                         'config/arm64-native.cmake', 'scripts/dependencies.ps1']:
+                         'config/arm64-native.cmake','config/qt-security.json','scripts/dependencies.ps1',
+                         'scripts/common.ps1','scripts/build-dependencies.ps1','scripts/prepare-qt-overlays.py']:
                 shutil.copyfile(ROOT / name, root / name)
             for p in (ROOT / 'patches/dependencies').glob('*.patch'):
                 shutil.copyfile(p, root / 'patches/dependencies' / p.name)
@@ -126,8 +132,6 @@ class CacheSecurityTests(unittest.TestCase):
             self.assertEqual(before, cache.namespace(root))
             policy = json.loads((root / 'config/cache.json').read_text())
             policy['retentionDays'] = 7
-            policy['legacySnapshots'] = []
-            policy['compatibleNamespaces'] = ['a' * 24]
             (root / 'config/cache.json').write_text(json.dumps(policy))
             self.assertEqual(before, cache.namespace(root))
             with (root / 'config/arm64-native.cmake').open('a') as f:

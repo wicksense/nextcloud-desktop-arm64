@@ -6,13 +6,13 @@ small build patches, compiles ARM64 dependencies and produces a native MSI with
 audit evidence. Neither unofficial reference port supplies source or binaries to
 the build.
 
-**Status: a native ARM64 MSI passed hosted CI installation and startup checks.**
-The application compiled natively, all **104 upstream tests passed**, and a
-separate checkpoint-based run passed architecture/import audits, cabinet integrity,
-installation, version/startup/IPC shutdown and uninstallation. Physical-device and
-live-server sync validation and the independent security review remain outstanding.
-No release has been published. See the [reassessment](docs/reassessment.md) and
-[testing evidence](docs/testing.md).
+**Status: evaluation only; no installer is approved for production or public release.**
+The native baseline compiled and its 104 upstream test executables passed (some
+internal QTest functions skipped). Hosted installation/startup/uninstallation
+checks passed. The [independent audit](docs/audit/independent-audit-9a5dad7.md)
+identified provenance, retention, upgrade and security-update gaps. See the
+[remediation record](docs/audit/remediation.md) for current evidence and open gates.
+Physical-device and live-server validation have not been performed.
 
 The selected official stable release is **35.0.5**, commit
 `ff17eae15133515d7bf9031f47cc6be271b140ca`, as checked on 2026-12-04. The official
@@ -22,8 +22,8 @@ Windows release index currently offers x64, with no ARM64 MSI observed. See
 ## Trust model
 
 The repository minimizes divergence from official Nextcloud application logic.
-Its three Nextcloud patches touch CMake/WiX build files only; a fourth patch retains
-Nextcloud's Qt HSTS fix. Source/patch identity, Qt recipe tree, vcpkg registry,
+Three Nextcloud patches touch build files; a fourth makes the date picker use
+consistent UTC boundaries. A separate dependency patch retains Nextcloud's Qt HSTS fix. Source/patch identity, Qt recipe tree, vcpkg registry,
 source hashes and Action commit SHAs are pinned. Runtime dependencies build from
 source, with ARM64 deployment checks. A separate trusted dependency workflow persists
 completed vcpkg packages; candidate/client jobs only consume its verified artifacts.
@@ -50,7 +50,7 @@ publication or new-version promotion.
 | --- | --- |
 | [.github/workflows](.github/workflows) | Native build, daily discovery, portable checks and approval-gated publication |
 | [config/versions.json](config/versions.json) | Approved official commit and tool/dependency pins |
-| [config/vcpkg.json](config/vcpkg.json) | Source dependency manifest, Qt 6.11.2 overrides |
+| [config/vcpkg.json](config/vcpkg.json) | Source dependency manifest, versioned Qt overrides |
 | [patches](patches/README.md) | Ordered patches, hashes, rationale and provenance |
 | [scripts](scripts) | Fetch, patch, compile, deploy, verify, collect evidence and maintenance |
 | [tools/icon-tools](tools/icon-tools) | Source-built Qt SVG renderer and ICO wrapper |
@@ -104,71 +104,18 @@ and may exceed hosted disk/time limits. Failures retain diagnostics and explicit
 produce a verified bundle. No successful compilation is claimed until
 the native job actually completes.
 
-## Retrieve and verify the installer
+## Installer approval and verification
 
-The current CI-tested baseline is in
-[successful installer-only run 47455807293](https://github.com/wicksense/nextcloud-desktop-arm64/actions/runs/47455807293).
-Download its **upstream-test-diagnostics** artifact; the installer is
-`output/Nextcloud-35.0.5-Unofficial-arm64.msi`, with verification JSON and logs beside
-it. The 104-test report is in
-[baseline run 47447450596](https://github.com/wicksense/nextcloud-desktop-arm64/actions/runs/47447450596).
-These runs use the same compiled checkpoint; subsequent fixes changed packaging
-and verification only. The installer is unsigned and has no release approval.
+No installer release is approved. Historical diagnostic artifacts are audit
+material and are not recommended for installation. Installation instructions will
+be published only after the candidate evidence and physical-device results are
+reviewed and the owner explicitly approves publication.
 
-```powershell
-gh run download 47455807293 --repo wicksense/nextcloud-desktop-arm64 `
-  --name upstream-test-diagnostics --dir arm64-baseline
-Get-FileHash ./arm64-baseline/output/Nextcloud-35.0.5-Unofficial-arm64.msi -Algorithm SHA256
-```
-
-Expected MSI SHA-256:
-`954d433310ae315072dfe5814f63d70c011c9c74cef7a69859b2bc8670b5e7ff`.
-
-The combined SBOM/source/provenance ZIP and attestation stage has not yet completed
-end-to-end; do not infer it from the successful installer-only diagnostic. For a
-future complete successful run, download **native-arm64-installer** from Actions.
-It contains `verified-build.zip`. Ordinary workflow artifacts expire after 14 days.
-Approved published releases retain prior versions and include that same ZIP.
-
-If artifact attestations were enabled for a trusted default-branch build, verify
-the ZIP before extraction (replace `OWNER/REPO` with the actual maintained repository):
-
-```powershell
-gh attestation verify ./verified-build.zip --repo OWNER/REPO
-Expand-Archive ./verified-build.zip ./verified-build
-Get-FileHash ./verified-build/Nextcloud-35.0.5-Unofficial-arm64.msi -Algorithm SHA256
-```
-
-Compare the MSI hash to its line in the extracted `SHA256SUMS.txt`. Verify the
-repository identity, source commit, patch manifest, toolchain/dependency inventory
-and verification results. The ZIP also contains a CycloneDX summary, dependency
-SPDX SBOMs, per-image architecture/import audits, unsigned local provenance and
-corresponding source inputs. A checksum fetched with a binary is not independent
-authentication; an unsigned local provenance statement is not a cryptographic
-attestation. GitHub attestation availability depends on repository/plan settings.
-
-## Install, uninstall and update
-
-Complete the disposable VM and physical-device checklist before using valuable
-data. Quit the existing client and preserve its configuration and an independent
-data backup. Install the reviewed MSI normally or with:
-
-```powershell
-msiexec /i ./Nextcloud-35.0.5-Unofficial-arm64.msi
-```
-
-Windows may warn about the unsigned publisher. This repository does not install
-a certificate or instruct you to trust a self-signed root. Enterprise policies
-may require a trusted Authenticode signing service before installation is possible.
-Uninstall through **Settings → Apps → Installed apps**, or use `msiexec /x` with
-the same MSI. Confirm shell cleanup and preservation of local data in testing.
-
-The application/configuration identity and upstream upgrade code are retained
-for compatibility. Migration from x64 and VFS journal preservation remain **untested**.
-An explicitly launched official x64 MSI may still replace this build; updater
-removal protects against automatic replacement, not a manually installed package.
-Update by reviewing and installing a newly approved ARM64 MSI. There is no
-automatic updater feed. Keep previous successful installers for recovery.
+Candidate verification and disposable-device procedures are maintained in
+[testing.md](docs/testing.md). Verify provenance, the exact source commit,
+dependency lock and all internal checksums; an attestation proves build identity,
+not production approval. There is no automatic updater or release promotion.
+The installer is unsigned; no certificate is installed or trusted automatically.
 
 ## Maintenance and release approval
 
@@ -211,11 +158,10 @@ source, installer and validation evidence.
 
 Orchestration helpers are GPL-2.0-or-later; see [LICENSE](LICENSE). Nextcloud
 Desktop and its dependencies retain their original notices, license choices
-and attribution. Qt dependency patches retain Qt licensing. The tested MSI includes dependency notices; its source inputs remain in the
-compiled checkpoint referenced by the reassessment. The combined distribution
-bundle is designed to include corresponding source and supplier inventories, but
-that assembly stage remains unvalidated. Review complete source correspondence
-and license obligations before publication.
+and attribution. Historical source and verification evidence have been preserved
+locally; see the [preservation record](docs/audit/baseline-preservation.json).
+A candidate must contain complete corresponding source, notices and inventories
+before approval. Expiring CI artifacts alone are insufficient for distribution.
 Nextcloud is a trademark of its respective owner; this project is not an official
 Nextcloud distribution. The two unofficial ports are acknowledged as technical
 references in [research.md](docs/research.md) and the [patch register](patches/README.md).

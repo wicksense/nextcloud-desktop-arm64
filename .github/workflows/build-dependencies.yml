@@ -7,6 +7,11 @@ on:
         description: 'Benchmark a cold graph (reuse only packages built in this run)'
         type: boolean
         default: false
+      through:
+        description: 'Stop after a targeted dependency stage'
+        type: choice
+        options: ['base', 'icons', 'qml', 'full']
+        default: 'full'
       jobs:
         description: 'Compiler processes, capped at the runner CPU count'
         type: choice
@@ -16,24 +21,17 @@ permissions:
   contents: read
   actions: read
 concurrency:
-  group: trusted-arm64-dependency-producer-v2
+  group: attested-arm64-dependency-producer
   cancel-in-progress: false
 jobs:
-  boundary:
-    name: cache-producer-v2
-    if: github.ref_name == github.event.repository.default_branch
-    runs-on: ubuntu-latest
-    steps:
-      - name: Producer-only workflow boundary
-        run: echo 'This workflow runs reviewed dependency code and synthetic icon tests only.'
   base:
-    needs: boundary
-    if: github.ref_name == github.event.repository.default_branch
+    if: github.ref == 'refs/heads/main'
     runs-on: windows-11-arm
     timeout-minutes: 350
     env:
       GH_TOKEN: ${{ github.token }}
       CACHE_DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+      CACHE_STAGE: base
       NC_BUILD_JOBS: ${{ inputs.jobs }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -59,13 +57,22 @@ jobs:
             ${{ runner.temp }}/nc/logs/**
             ${{ runner.temp }}/nc/vcpkg/buildtrees/**/*.log
           retention-days: 30
+      - name: Upload stage statement
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: dependency-base-statement
+          path: ${{ runner.temp }}/nc/logs/dependency-stage.json
+          if-no-files-found: error
+          retention-days: 90
   icons:
-    needs: base
+    needs: seal-base
+    if: inputs.through != 'base'
     runs-on: windows-11-arm
     timeout-minutes: 45
     env:
       GH_TOKEN: ${{ github.token }}
       CACHE_DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+      CACHE_STAGE: icons
       NC_BUILD_JOBS: ${{ inputs.jobs }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -85,13 +92,22 @@ jobs:
             ${{ runner.temp }}/nc/logs/**
             ${{ runner.temp }}/nc/vcpkg/buildtrees/**/*.log
           retention-days: 30
+      - name: Upload stage statement
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: dependency-icons-statement
+          path: ${{ runner.temp }}/nc/logs/dependency-stage.json
+          if-no-files-found: error
+          retention-days: 90
   qml:
-    needs: icons
+    needs: seal-icons
+    if: inputs.through == 'qml' || inputs.through == 'full'
     runs-on: windows-11-arm
     timeout-minutes: 350
     env:
       GH_TOKEN: ${{ github.token }}
       CACHE_DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+      CACHE_STAGE: qml
       NC_BUILD_JOBS: ${{ inputs.jobs }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -111,13 +127,22 @@ jobs:
             ${{ runner.temp }}/nc/logs/**
             ${{ runner.temp }}/nc/vcpkg/buildtrees/**/*.log
           retention-days: 30
+      - name: Upload stage statement
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: dependency-qml-statement
+          path: ${{ runner.temp }}/nc/logs/dependency-stage.json
+          if-no-files-found: error
+          retention-days: 90
   full:
-    needs: qml
+    needs: seal-qml
+    if: inputs.through == 'full'
     runs-on: windows-11-arm
     timeout-minutes: 350
     env:
       GH_TOKEN: ${{ github.token }}
       CACHE_DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+      CACHE_STAGE: full
       NC_BUILD_JOBS: ${{ inputs.jobs }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -137,13 +162,21 @@ jobs:
             ${{ runner.temp }}/nc/logs/**
             ${{ runner.temp }}/nc/vcpkg/buildtrees/**/*.log
           retention-days: 30
+      - name: Upload stage statement
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: dependency-full-statement
+          path: ${{ runner.temp }}/nc/logs/dependency-stage.json
+          if-no-files-found: error
+          retention-days: 90
   warm:
-    needs: full
+    needs: seal-full
     runs-on: windows-11-arm
     timeout-minutes: 45
     env:
       GH_TOKEN: ${{ github.token }}
       CACHE_DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+      CACHE_STAGE: warm
       NC_BUILD_JOBS: ${{ inputs.jobs }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -162,3 +195,126 @@ jobs:
           name: dependency-warm-benchmark
           path: ${{ runner.temp }}/nc/logs/**
           retention-days: 30
+      - name: Upload stage statement
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: dependency-warm-statement
+          path: ${{ runner.temp }}/nc/logs/dependency-stage.json
+          if-no-files-found: error
+          retention-days: 90
+  seal-base:
+    needs: base
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          name: dependency-base-statement
+          path: statement
+      - name: Independently verify successful stage and immutable output identities
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/stage-provenance.py statement/dependency-stage.json --phase base
+      - uses: actions/attest-build-provenance@977bb373ede98d70efdf65b84cb5f73e068dcc2a # v3
+        with:
+          subject-path: statement/dependency-stage.json
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: sealed-dependencies-base
+          path: statement/dependency-stage.json
+          if-no-files-found: error
+          retention-days: 90
+  seal-icons:
+    needs: icons
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          name: dependency-icons-statement
+          path: statement
+      - name: Independently verify successful stage and immutable output identities
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/stage-provenance.py statement/dependency-stage.json --phase icons
+      - uses: actions/attest-build-provenance@977bb373ede98d70efdf65b84cb5f73e068dcc2a # v3
+        with:
+          subject-path: statement/dependency-stage.json
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: sealed-dependencies-icons
+          path: statement/dependency-stage.json
+          if-no-files-found: error
+          retention-days: 90
+  seal-qml:
+    needs: qml
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          name: dependency-qml-statement
+          path: statement
+      - name: Independently verify successful stage and immutable output identities
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/stage-provenance.py statement/dependency-stage.json --phase qml
+      - uses: actions/attest-build-provenance@977bb373ede98d70efdf65b84cb5f73e068dcc2a # v3
+        with:
+          subject-path: statement/dependency-stage.json
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: sealed-dependencies-qml
+          path: statement/dependency-stage.json
+          if-no-files-found: error
+          retention-days: 90
+  seal-full:
+    needs: full
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          name: dependency-full-statement
+          path: statement
+      - name: Independently verify successful stage and immutable output identities
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/stage-provenance.py statement/dependency-stage.json --phase full
+      - uses: actions/attest-build-provenance@977bb373ede98d70efdf65b84cb5f73e068dcc2a # v3
+        with:
+          subject-path: statement/dependency-stage.json
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: sealed-dependencies-full
+          path: statement/dependency-stage.json
+          if-no-files-found: error
+          retention-days: 90
