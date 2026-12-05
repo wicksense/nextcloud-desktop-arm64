@@ -106,3 +106,64 @@ finally {
     Remove-Item -LiteralPath $patchFixture -Recurse -Force -ErrorAction SilentlyContinue
 }
 Write-Host 'PowerShell parsed; MSI inspection helper compiled. Windows execution is still required.'
+# Execute the real opt-in instrumentation block locally, without a Windows
+# compiler. Both successful and failed compilation must restore original bytes.
+$diagnosticTokens = $null
+$diagnosticErrors = $null
+$diagnosticAst = [Management.Automation.Language.Parser]::ParseFile(
+    "$PSScriptRoot/diagnose-test.ps1", [ref]$diagnosticTokens, [ref]$diagnosticErrors)
+$legacyProbe = $diagnosticAst.Find({ param($node)
+    $node -is [Management.Automation.Language.IfStatementAst] -and
+    $node.Extent.Text.StartsWith("if (`$TestName -eq 'ClientSideEncryptionTest' -and")
+}, $true)
+if (!$legacyProbe) { throw 'Cannot locate the production opt-in legacy diagnostic.' }
+$probeFixture = Join-Path ([IO.Path]::GetTempPath()) ('nc-legacy-probe-' + [Guid]::NewGuid().ToString('N'))
+$savedLegacyProbe = $env:NC_LEGACY_CIPHER_PROBE
+try {
+    & {
+        $WorkDir = $probeFixture
+        $logs = "$WorkDir/logs"
+        $TestName = 'ClientSideEncryptionTest'
+        New-Item -ItemType Directory -Force "$WorkDir/desktop/test", $logs | Out-Null
+        $testSource = "$WorkDir/desktop/test/testclientsideencryption.cpp"
+        $originalText = "class OriginalTest {`nprivate Q_SLOTS:`n    void existingTest() { }`n};`n"
+        [IO.File]::WriteAllText($testSource, $originalText)
+        $originalBytes = [Convert]::ToBase64String([IO.File]::ReadAllBytes($testSource))
+        $script:legacyCompileCalls = 0
+        $script:forceLegacyCompileFailure = $false
+        function Invoke-Checked {
+            param([string]$File, [string[]]$Arguments)
+            if ($File -cne 'cmake' -or $Arguments[3] -cne 'ClientSideEncryptionTest') {
+                throw 'Legacy diagnostic must rebuild only the existing test target.'
+            }
+            $modified = [IO.File]::ReadAllText($testSource)
+            if (!$modified.Contains('void existingTest()') -or
+                !$modified.Contains('void syntheticLegacyIvDelimiterCollision()') -or
+                !$modified.Contains('QCOMPARE(EncryptionHelper::decryptStringSymmetric(key, legacy), expected);')) {
+                throw 'Synthetic probe lost an original test or its failing assertion.'
+            }
+            $script:legacyCompileCalls++
+            if ($script:forceLegacyCompileFailure) { throw 'forced synthetic compile failure' }
+        }
+        $block = [scriptblock]::Create($legacyProbe.Extent.Text)
+        $env:NC_LEGACY_CIPHER_PROBE = 'false'
+        & $block
+        if ($script:legacyCompileCalls -ne 0) { throw 'Legacy diagnostic was not opt-in.' }
+        $env:NC_LEGACY_CIPHER_PROBE = 'true'
+        & $block
+        if ([Convert]::ToBase64String([IO.File]::ReadAllBytes($testSource)) -cne $originalBytes) {
+            throw 'Original test bytes were not restored after instrumentation.'
+        }
+        $script:forceLegacyCompileFailure = $true
+        $failure = $null
+        try { & $block } catch { $failure = $_.Exception.Message }
+        if ($failure -cne 'forced synthetic compile failure' -or $script:legacyCompileCalls -ne 2 -or
+            [Convert]::ToBase64String([IO.File]::ReadAllBytes($testSource)) -cne $originalBytes) {
+            throw 'Failed diagnostic compilation was suppressed or source bytes were not restored.'
+        }
+    }
+} finally {
+    $env:NC_LEGACY_CIPHER_PROBE = $savedLegacyProbe
+    Remove-Item -LiteralPath $probeFixture -Recurse -Force -ErrorAction SilentlyContinue
+}
+Write-Host 'Opt-in legacy diagnostic preserves original tests, restores source bytes and propagates compilation failure.'

@@ -20,6 +20,45 @@ Assert-StandaloneInstallerRuntime -AuditPath "$logs/installer-helper-audit.json"
 
 $bin = "$WorkDir/client-build/bin"
 $env:PATH = "$bin;$env:PATH"
+# This existing diagnostic target retains every original test. Add a fixed,
+# public-input case to reproduce the legacy-IV collision without relying on RNG.
+# Only the test translation unit changes; the application parser is unmodified.
+if ($TestName -eq 'ClientSideEncryptionTest' -and $env:NC_LEGACY_CIPHER_PROBE -eq 'true') {
+    $testSource = "$WorkDir/desktop/test/testclientsideencryption.cpp"
+    $original = [IO.File]::ReadAllBytes($testSource)
+    $text = [IO.File]::ReadAllText($testSource)
+    $marker = 'private Q_SLOTS:'
+    if (($text.Split($marker, [StringSplitOptions]::None).Count - 1) -ne 1) {
+        throw 'Expected exactly one original QtTest slot section for the synthetic legacy diagnostic.'
+    }
+    $fixture = @'
+private Q_SLOTS:
+    void syntheticLegacyIvDelimiterCollision()
+    {
+        // Public synthetic values, never production credentials. A correctly
+        // sized key also avoids the original fixture's three-byte AES key.
+        const auto key = QByteArray::fromHex("000102030405060708090a0b0c0d0e0f");
+        const auto modern = QByteArrayLiteral("sxd89tCx6vV1zkStTSwAx+kD2hk=|AAECAwQFBgcICQoLDA0OfA==");
+        const auto expected = QByteArrayLiteral("bar");
+        QCOMPARE(EncryptionHelper::decryptStringSymmetric(key, modern), expected);
+        const auto legacy = convertToOldStorageFormat(modern);
+        QCOMPARE(legacy, QByteArrayLiteral("sxd89tCx6vV1zkStTSwAx+kD2hk=fA==AAECAwQFBgcICQoLDA0OfA=="));
+        // This assertion must FAIL on the original parser. A successful random
+        // rerun must never be treated as a fix or override a failed test gate.
+        QCOMPARE(EncryptionHelper::decryptStringSymmetric(key, legacy), expected);
+    }
+'@
+    $instrumented = $text.Replace($marker, $fixture)
+    [IO.File]::WriteAllText("$logs/$TestName.synthetic-source.cpp", $instrumented)
+    Write-Host 'Diagnostic only: adding a synthetic legacy-IV case; all original tests remain. No application source is changed.'
+    try {
+        [IO.File]::WriteAllText($testSource, $instrumented)
+        Invoke-Checked cmake @('--build',"$WorkDir/client-build",'--target',$TestName,
+            '--parallel',$env:CMAKE_BUILD_PARALLEL_LEVEL)
+    } finally {
+        [IO.File]::WriteAllBytes($testSource, $original)
+    }
+}
 $report = "$logs/$TestName.qtest.txt"
 # Explicit file output retains assertions even if Qt's GUI console is detached.
 $process = Start-Process "$bin/$TestName.exe" -WorkingDirectory $bin -ArgumentList "-o `"$report,txt`" -v2" `

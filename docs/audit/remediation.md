@@ -5,6 +5,36 @@ against the implementation, original checkpoint contents, GitHub job metadata an
 Qt's current advisories on 2026-12-05. This is a working evidence register, not
 production approval. No installer publication is authorized.
 
+## Latest result — candidate 47580906765 failed upstream testing
+
+[Run 47580906765](https://github.com/wicksense/nextcloud-desktop-arm64/actions/runs/47580906765)
+restored all 39 sealed packages without fallback, compiled natively and staged the
+application. CTest ran all 104 registered executables: 103 passed and only
+`ClientSideEncryptionTest` failed. Its legacy symmetric-decryption slot returned
+empty instead of `bar`. The final 13/13 display was an automatic diagnostic rerun
+of that executable; the original failure remained fatal. Packaging/evidence/final
+attestation did not run. The full hash-verified diagnostics are preserved locally.
+
+[Failure analysis](test-failure-47580906765.md) compares all tests and runner,
+compiler, source, application patch and OpenSSL identities with the earlier 104/104
+Qt 6.11.2 baseline. A deterministic local model identifies an upstream legacy
+`fA==` delimiter collision with a random IV suffix: 255/256 legacy cases pass,
+while all 256 modern cases pass. Authentication correctly rejects the truncated IV.
+The failed CI invocation did not capture its random input, so exact causation still
+needs native confirmation; no Qt rollback or hardening reduction is justified.
+
+The existing diagnostic workflow now opts into a fixed public-input testcase only
+when explicitly dispatched for `ClientSideEncryptionTest`. It retains every original
+test and unmodified application code, restores original source bytes, and must
+report the expected native legacy-decryption failure rather than waive it. Local
+PowerShell validation exercises opt-in instrumentation and failure restoration.
+A targeted diagnostic launch will be recorded in the session/local handoff; no
+complete candidate retry will be dispatched in this diagnostic step. The proposed
+repair is a minimal reviewed legacy-boundary parser correction with deterministic
+and tamper-rejection regressions, followed by targeted native verification first.
+No parser fix has yet been applied. All dependency pins, checkpoint-free candidate
+wiring and release approval restrictions remain unchanged.
+
 ## Current candidate path — approved simplification, 2026-12-05
 
 This section supersedes historical checkpoint-based handoff instructions below.
