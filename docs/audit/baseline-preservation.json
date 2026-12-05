@@ -153,7 +153,7 @@
     "vcpkgCacheOnlySeconds": 31.1819521,
     "cacheDownloadAndSignatureVerificationSeconds": 217.729997,
     "nativeFullManifestVerificationWallSeconds": 72.0488027,
-    "sourceCoverage": "Production parser passed every supplier HTTPS/SHA-512 reference (17) against actual verified inputs; one exact Meson COPYING member retained from its source tarball. This is not a completed client source/SBOM bundle.",
+    "sourceCoverage": "Production parser passed every supplier HTTPS/SHA-512 reference (17) against actual verified inputs. Meson COPYING also independently matches its own tarball; the parser retained identical Apache-2.0 bytes from the verified KArchive archive and records that exact origin. This is not a completed client source/SBOM bundle.",
     "supplierSboms": 39,
     "nativeQtSpdx": [
       {
@@ -524,7 +524,7 @@
     ],
     "status": "Verified and preserved dependencies only. New native application compilation, upstream tests, MSI verification and combined evidence remain pending.",
     "localVerificationDigests": {
-      "local-package-verification.json": "00fbe6f8a8508fb5538725dc0549e3841b050bb3b8c9bf94516a1f6a5dda657e",
+      "local-package-verification.json": "3093762dc140b3cd5cdf0e775032728b250cfdf9b02167d65f5ced714ed93a02",
       "source-coverage-preflight.json": "ed027bae3e2453064e62feb6653af114ca598fbf5259fa4e0fbb20fc11102f5b",
       "warm-job.log": "19b014dd96c00f0bd90a35244aa05889a89eea7b4c467c241821f242e7ece7f3"
     },

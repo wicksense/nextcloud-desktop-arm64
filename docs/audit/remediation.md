@@ -48,7 +48,10 @@ production approval. No installer publication is authorized.
   copyright is reformatted/combined and does **not** match, so it cannot substitute.
   Evidence assembly now reads regular archive members without extracting their
   paths, retains only an exact SPDX SHA-512 match under downloads, and includes
-  that supplemental file in the existing source bundle. Missing/altered resources
+  that supplemental file in the existing source bundle. The actual first match
+  is the identical Apache-2.0 text in the verified KArchive archive; the exact
+  origin is recorded, and Meson's own COPYING was independently matched too.
+  Missing/altered resources
   still fail. The production parser passed all 39 actual supplier SBOMs and all
   17 HTTPS/SHA-512 resources against captured verified archives. The archive-level
   source provenance and all original archives remain retained.
