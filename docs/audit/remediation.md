@@ -89,6 +89,46 @@ and perform the [physical-device and migration checklist](../testing.md). None o
 these new application/installer/device checks is claimed passed here. No release
 publication is authorized; the historical working MSI remains evaluation-only.
 
+## Application attempt 47570852645 — failed before compilation
+
+[Run 47570852645](https://github.com/wicksense/nextcloud-desktop-arm64/actions/runs/47570852645)
+used signed main commit `cadfd48e84e9949816923cfe450d02a780ad9b27`.
+Its restore step passed and the actual job log records all 39 attested binary
+packages restored. The application step then rejected the first official CVE
+filename because its case-sensitive path expression accepted only four-digit
+numbered lowercase names. No application compilation/checkpoint, upstream tests,
+MSI or candidate evidence completed in this attempt. The dependency artifacts,
+attestations and local preservation remain intact.
+
+## Patch filename validation repair — 2026-12-05
+
+The path expression now accepts the existing numbered names plus dependency-only
+`CVE-YYYY-ID-qtmodule-MAJOR.MINOR[-NNNN].patch` names. Uppercase is limited to the
+literal CVE prefix, periods to the version separator, and absolute `\A`/`\z`
+anchors reject trailing newline input. Traversal, extra directories, backslashes,
+drive paths and alternate streams remain forbidden. Every patch still requires
+its original SHA-256 before application; strict Git checks/application are unchanged.
+
+The actual PowerShell script passed an isolated fixture containing every path and
+original hash from the real eight-entry manifest, including all three CVE files.
+It rejected 14 malformed/unsafe names and incorrect hashes for all eight entries.
+The same unmodified production script then ran against a clean checkout of pinned
+upstream `ff17eae15133515d7bf9031f47cc6be271b140ca`: all eight hashes passed,
+all four application patches applied with strict checks, and `git diff --check`
+passed. Logs are retained locally under `.work/research/patch-validation-*.log`.
+The 57 Python tests, PowerShell/native-helper and phase checks, and actionlint pass.
+
+Other consumers were inspected: Qt overlay preparation accepts the official names
+verbatim and checks their hashes; checkpoint/publisher/evidence consumers compare
+manifest digests or exact documents and impose no conflicting filename expression.
+They require no change. Dependency patch names/contents, manifest, producer lock,
+recipes and compiler settings are unchanged; the dependency cache namespace remains
+`102b94f44d3aa4dbbd1d06fd`. Retry with `source_only=false`: restore still verifies
+the existing signatures/digests and requires matching compiler identities and exact
+vcpkg ABIs, with dependency source fallback forbidden. No Qt rebuild is authorized
+by this repair. Publication flags remain false. Candidate tests, MSI/evidence,
+independent re-review and physical-device validation remain pending.
+
 ## Dependency relationships and parallel execution
 
 The selected official vcpkg recipe metadata was inspected at Qt recipe commit
