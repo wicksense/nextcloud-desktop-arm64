@@ -18,8 +18,22 @@ $config = Get-Content "$WorkDir/client-build/CMakeCache.txt" -Raw
 foreach ($pattern in @('BUILD_UPDATER:[^=]+=OFF','BUILD_SHELL_INTEGRATION:BOOL=ON','BUILD_TESTING:BOOL=ON','TOKEN_AUTH_ONLY:BOOL=OFF')) {
     if ($config -notmatch $pattern) { throw "Required build policy missing: $pattern" }
 }
-$qtConfig = Get-Content "$WorkDir/deps/arm64-native/share/Qt6Core/Qt6CoreConfigVersion.cmake" -Raw
-if ($qtConfig -notmatch [regex]::Escape((Read-Lock).qt.version)) { throw 'Wrong Qt runtime version.' }
+# Qt's public ConfigVersion file delegates to ConfigVersionImpl; it contains no
+# literal version. Check the exact generated version and the actual shipped DLL.
+$expectedQt = [version](Read-Lock).qt.version
+$qtConfig = Get-Content "$WorkDir/deps/arm64-native/share/Qt6Core/Qt6CoreConfigVersionImpl.cmake" -Raw
+$declaredQt = [regex]::Match($qtConfig, '(?m)^set\(PACKAGE_VERSION "([0-9]+\.[0-9]+\.[0-9]+)"\)\r?$')
+if (!$declaredQt.Success -or [version]$declaredQt.Groups[1].Value -ne $expectedQt) {
+    throw 'Wrong Qt package version.'
+}
+$qtDll = [Diagnostics.FileVersionInfo]::GetVersionInfo("$payload/Qt6Core.dll")
+if ($qtDll.FileMajorPart -ne $expectedQt.Major -or $qtDll.FileMinorPart -ne $expectedQt.Minor -or
+    $qtDll.FileBuildPart -ne $expectedQt.Build -or $qtDll.ProductMajorPart -ne $expectedQt.Major -or
+    $qtDll.ProductMinorPart -ne $expectedQt.Minor -or $qtDll.ProductBuildPart -ne $expectedQt.Build) {
+    throw "Wrong shipped Qt runtime version: $($qtDll.FileVersion) / $($qtDll.ProductVersion)"
+}
+@{ expected = $expectedQt.ToString(); fileVersion = $qtDll.FileVersion; productVersion = $qtDll.ProductVersion } |
+    ConvertTo-Json | Set-Content "$output/qt-version.json"
 
 # ARM64X is permitted only for the exact Microsoft-signed CRT files distributed
 # with the compiler; every other EXE/DLL must be pure AA64.

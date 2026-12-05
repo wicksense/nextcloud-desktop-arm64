@@ -152,3 +152,22 @@ it directly corrects the two inconsistent conversions. It does not predict that
 physical Explorer/VFS/authentication tests will all pass. Those remain explicit
 unknowns. Address each at its own stage using retained outputs. No release
 approval, new maintenance features or additional dependency work is needed now.
+
+## First checkpointed baseline result
+
+[47447450596](https://github.com/wicksense/nextcloud-desktop-arm64/actions/runs/47447450596)
+compiled the native client with all four patches, restored that checkpoint on a
+fresh native runner without compilation, passed **104/104 upstream tests**
+(487.86 seconds), and generated the MSI in 57 seconds. Cache restore took 4m02s;
+application preparation/configuration/build took 20m35s. The retained compiled
+checkpoint is 2.10 GB and its inner archive SHA-256 is
+`5d805f4b594e7e7ec13f9d16f928c2c0c4bb1d2f09d96d0d1a7c04952abb41e1`.
+
+Verification then failed before architecture/install probes because our checker
+searched Qt6CoreConfigVersion.cmake for a literal version. That public file wraps
+Qt6CoreConfigVersionImpl.cmake, which actually declares PACKAGE_VERSION. This is
+an orchestration defect, not evidence that the installed Qt is wrong. The fix
+checks the exact declaration in the implementation file **and** the file/product
+version of the shipped Qt6Core.dll. No version constraint is waived. Only the
+PackageAndVerify diagnostic will run next, using the retained checkpoint and
+reviewed SHA-256; application and dependency compilation are forbidden there.

@@ -6,13 +6,12 @@ small build patches, compiles ARM64 dependencies and produces a native MSI with
 audit evidence. Neither unofficial reference port supplies source or binaries to
 the build.
 
-**Status: native client compilation passed; test and installer validation remain.**
-No installer has been created or validated. The full native build and 76 upstream
-tests passed; a date-field unit failure was traced to an upstream UTC/local boundary bug.
-See the [build reassessment](docs/reassessment.md) before another full build. Portable regression
-tests, patch checks and syntax/workflow validation have passed. The complete
-evidence matrix and unperformed tests are in [testing.md](docs/testing.md).
-Do not treat these scripts as a tested production client.
+**Status: native application and MSI built; all 104 upstream tests passed.**
+Installer validation is still in progress. The first MSI run stopped at a verifier
+bug that searched Qt's wrapper CMake file for its literal version. The check now
+validates the actual version-definition file and shipped DLL; a targeted rerun
+uses retained binaries. No release has been published. See the
+[reassessment](docs/reassessment.md) and [testing evidence](docs/testing.md).
 
 The selected official stable release is **35.0.5**, commit
 `ff17eae15133515d7bf9031f47cc6be271b140ca`, as checked on 2026-12-04. The official

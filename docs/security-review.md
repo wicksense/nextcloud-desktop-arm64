@@ -129,10 +129,10 @@ self-signed root certificate from an unofficial README.
 ## Unresolved / release blockers
 
 1. Native client compilation, the dependency graph and native Qt API gate passed.
-   CTest passed 76 tests before failing at DateFieldBackendTest; 27 tests remain
-   unrun. Diagnostic 47443332321 identified the boundary conversion defect in Pacific
-   time; a narrow UTC correction and targeted regression are prepared. Installed-client
-   loader tests and MSI execution have not occurred.
+   The corrected baseline passed all 104 upstream tests and generated an MSI.
+   The first verifier stopped at a faulty Qt-version-file lookup, before PE/install
+   probes. A targeted check now inspects the exact package version and shipped DLL.
+   Installed-client loader tests and MSI execution have not occurred.
 2. Native CfApi, Explorer COM activation, DPAPI/credential storage, OAuth, upgrade
    migration and loss/recovery behavior need Windows ARM64 tests.
 3. Unsigned packages can trigger SmartScreen and enterprise policy restrictions.

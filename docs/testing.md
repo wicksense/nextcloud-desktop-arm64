@@ -23,16 +23,18 @@ On 2026-12-04, the development host was Linux x64. The following checks complete
 | Client compilation retry | Passed icon generation and over 550 build tasks; failed at missing Qt session-management API. Qt features corrected; no application logic patch. [Run](https://github.com/wicksense/nextcloud-desktop-arm64/actions/runs/47419226205) |
 | Corrected source graph and Qt feature gate | Base, icons, QML, remaining dependencies and cache-only warm gate all passed; required session-management/OpenGL API compiled and linked natively. [Run](https://github.com/wicksense/nextcloud-desktop-arm64/actions/runs/47423275878) |
 | Corrected cache-only installation | All 38 required packages installed with compilation forbidden; 145.45s transfer + 75.20s preparation/install/preflight = 3m41s. 50 cached ABIs include 12 superseded Qt variants; they are not 50 installed packages. |
-| Complete native client compilation | **Passed** in [client run](https://github.com/wicksense/nextcloud-desktop-arm64/actions/runs/47438468033); main executable linked at 22:46:21 UTC |
-| Upstream CTest | 76 passed, `DateFieldBackendTest` failed, 27 not run because the suite stops on failure; 104 discovered. Diagnostic 47443332321 confirmed a UTC/local boundary conversion failure under Pacific time; no failure waived. |
+| Complete native client compilation | **Passed** again with all four patches in [baseline 47447450596](https://github.com/wicksense/nextcloud-desktop-arm64/actions/runs/47447450596). Compile-stage preparation/configuration/build: 20m35s; native Ninja invocation about 18m. |
+| Upstream CTest | **104/104 passed**, no skipped/disabled cases in baseline 47447450596; 487.86 seconds. DateFieldBackendTest and SyncCfApiTest passed. The original failure remains recorded; no failure waived. |
 | Focused date-boundary causal regression | [47446476496](https://github.com/wicksense/nextcloud-desktop-arm64/actions/runs/47446476496) passed: official source fails in Pacific time; the two-line correction passes in Pacific/UTC/Tokyo. Cached Qt Base; no GUI/application compilation. This does not establish full upstream CTest success. |
 | Native installer helper diagnostic | AA64 compilation and system-only import audit passed in run 47443332321; not an MSI installation test |
-| MSI creation and verification | **Not performed**; blocked by the test failure |
+| MSI creation | **Passed** in baseline 47447450596, 57 seconds. The MSI is retained as unverified; no release published. |
+| MSI verification | Stopped before PE/install tests: the checker searched Qt6CoreConfigVersion.cmake, which delegates the version to Qt6CoreConfigVersionImpl.cmake. Corrected to validate the exact package version and actual shipped Qt6Core.dll file/product version. Targeted rerun pending. |
+| Compiled checkpoint restore | **Passed** on a fresh native runner, including digest, compilation-input, image, SDK and compiler checks; staging and all 104 tests ran with no recompilation. |
 | Installed application startup, runtime imports and MSI execution | **Not performed** |
 | Live isolated sync integration and physical device tests | **Not performed** |
 
-The verifier's existence does not mean its Windows checks have passed. No ARM64
-installer has been produced in this session. Update this record with run URLs,
+The verifier's existence does not mean its Windows checks have passed. An ARM64
+MSI has been produced, but installed-client verification remains incomplete. Update this record with run URLs,
 source/patch hashes, test reports, image/toolchain identity and device evidence
 when actual tests complete. Third-party fork test claims are not our test results.
 
