@@ -21,6 +21,21 @@ cache = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(cache)
 
 
+def compilation_receipt(transcript, core, features):
+    pattern = (r'(?m)^(?:[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\.[0-9]+)?Z )?'
+               r'Completed submission of ([a-z0-9-]+)(?:\[([a-z0-9,-]+)\])?'
+               r':arm64-native@([^\s]+) to [1-9][0-9]* binary cache\(s\) in ')
+    version = core['Version']
+    if core.get('Port-Version', '0') != '0':
+        version += '#' + core['Port-Version']
+    expected_features = set(features) | {'core'}
+    for name, selected, actual_version in re.findall(pattern, transcript):
+        if (name == core['Package'] and actual_version == version
+                and (set(selected.split(',')) if selected else {'core'}) == expected_features):
+            return True
+    return False
+
+
 def main(work, cache_dir, origin_run):
     work, cache_dir = pathlib.Path(work), pathlib.Path(cache_dir)
     logs = work / 'logs'
@@ -86,10 +101,9 @@ def main(work, cache_dir, origin_run):
                 name, version = core['Package'], core['Version']
                 if not re.fullmatch('[a-z0-9-]+', name) or name.startswith('qt'):
                     raise ValueError('Recovery is limited to completed non-Qt foundation ports')
-                completion = r'Completed submission of ' + re.escape(name) + r':arm64-native@' + re.escape(version) + r'(?:#[0-9]+)? to '
-                if not re.search(completion, transcript):
-                    raise ValueError('No successful individual vcpkg compilation/cache-submission record: ' + name)
                 features = sorted({p['Feature'] for p in fields if p.get('Feature') and p['Feature'] != 'core'})
+                if not compilation_receipt(transcript, core, features):
+                    raise ValueError('No successful individual vcpkg compilation/cache-submission record: ' + name)
                 roots.append({'name': name, 'default-features': False, **({'features': features} if features else {})})
         if cache.sha256(package) != item['packageSha256']:
             raise ValueError('Original package bytes changed')

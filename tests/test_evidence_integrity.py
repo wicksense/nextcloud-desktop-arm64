@@ -14,6 +14,33 @@ import build_inventory
 spec = importlib.util.spec_from_file_location('checkpoint', ROOT / 'scripts/checkpoint.py')
 checkpoint = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(checkpoint)
+spec = importlib.util.spec_from_file_location('completed_packages', ROOT / 'scripts/verify-dependency-packages.py')
+completed_packages = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(completed_packages)
+
+
+class CompilationEvidenceTests(unittest.TestCase):
+    def test_every_captured_package_matches_exact_name_version_and_features(self):
+        fixtures = json.loads((ROOT / 'tests/fixtures/vcpkg-completion-records.json').read_text())
+        self.assertEqual(len(fixtures['records']), 24)
+        for item in fixtures['records']:
+            self.assertTrue(completed_packages.compilation_receipt(item['line'], item['core'], item['features']))
+            self.assertFalse(completed_packages.compilation_receipt('Failed: ' + item['line'], item['core'], item['features']))
+            self.assertFalse(completed_packages.compilation_receipt(item['line'].replace(':arm64-native@', ':x64-windows@'), item['core'], item['features']))
+            altered = dict(item['core'], Version='0.0.0')
+            self.assertFalse(completed_packages.compilation_receipt(item['line'], altered, item['features']))
+
+    def test_actual_vcpkg_feature_and_port_version_records(self):
+        transcript = ('2026-12-05T15:16:11Z Completed submission of sqlite3[core,json1]:arm64-native@3.54.1 to 1 binary cache(s) in 644 ms\n'
+                      '2026-12-05T15:16:57Z Completed submission of pcre2[core,jit,platform-default-features]:arm64-native@10.49#3 to 1 binary cache(s) in 477 ms\n')
+        sqlite = {'Package':'sqlite3','Version':'3.54.1'}
+        self.assertTrue(completed_packages.compilation_receipt(transcript, sqlite, ['json1']))
+        self.assertFalse(completed_packages.compilation_receipt(transcript, sqlite, []))
+        self.assertFalse(completed_packages.compilation_receipt(transcript.replace('Completed submission', 'Failed submission'), sqlite, ['json1']))
+        pcre = {'Package':'pcre2','Version':'10.49','Port-Version':'3'}
+        self.assertTrue(completed_packages.compilation_receipt(transcript, pcre, ['jit','platform-default-features']))
+        pcre['Port-Version'] = '2'
+        self.assertFalse(completed_packages.compilation_receipt(transcript, pcre, ['jit','platform-default-features']))
 
 
 class ArchiveIntegrityTests(unittest.TestCase):
