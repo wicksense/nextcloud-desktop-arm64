@@ -86,8 +86,9 @@ function Invoke-Msi([string]$Arguments) {
 
 # Administrative extraction exercises the actual cabinet, then compares every
 # harvested file byte-for-byte. No application install custom actions run here.
-Invoke-Msi "/a `"$msi`" /qn TARGETDIR=`"$WorkDir/extracted`" /l*v `"$WorkDir/logs/msi-extract.log`""
-$exe = @(Get-ChildItem "$WorkDir/extracted" -Recurse -Filter nextcloud.exe)
+$extractTarget = [IO.Path]::GetFullPath("$WorkDir/extracted")
+Invoke-Msi "/a `"$msi`" /qn TARGETDIR=`"$extractTarget`" /l*v `"$WorkDir/logs/msi-extract.log`""
+$exe = @(Get-ChildItem $extractTarget -Recurse -Filter nextcloud.exe)
 if ($exe.Count -ne 1) { throw 'MSI cabinet extraction did not contain the client.' }
 $extracted = $exe[0].Directory.FullName
 foreach ($f in Get-ChildItem $payload -File -Recurse) {
@@ -99,7 +100,7 @@ foreach ($f in Get-ChildItem $payload -File -Recurse) {
 }
 
 # Run only on disposable CI runners or an explicitly disposable test VM.
-$installed = "$WorkDir/installed-client"
+$installed = [IO.Path]::GetFullPath("$WorkDir/installed-client")
 $installAttempted = $false
 $savedPath = $env:PATH
 try {

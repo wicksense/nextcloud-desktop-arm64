@@ -186,3 +186,12 @@ Microsoft [PE machine table](https://learn.microsoft.com/en-us/windows/win32/deb
 and [Arm64EC documentation](https://learn.microsoft.com/en-us/windows/arm/arm64ec)
 explain why an x64-view binary must not be accepted as classic ARM64 merely
 because it is in a directory named ARM64. Another package-only check follows.
+
+[47454957957](https://github.com/wicksense/nextcloud-desktop-arm64/actions/runs/47454957957)
+confirmed the unused-CRT correction, Qt version, all **181 payload PE images**,
+all **three embedded native custom-action binaries**, MSI architecture/version,
+identity/update policy and standalone helper imports. Administrative extraction
+then failed with Windows Installer error 1324 because the verifier supplied
+`TARGETDIR` with a forward slash in `nc/extracted`. Normalize both extraction and
+installation directory property values using .NET GetFullPath, as already used
+successfully for the build work root. No installer action or validation is skipped.
