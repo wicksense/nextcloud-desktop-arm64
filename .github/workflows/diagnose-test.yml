@@ -47,6 +47,7 @@ jobs:
         shell: pwsh
         env:
           DIAGNOSTIC_TEST: ${{ inputs.test_target }}
+          NC_LEGACY_CIPHER_PROBE: ${{ inputs.test_target == 'ClientSideEncryptionTest' }}
         run: ./scripts/build-arm64.ps1 -WorkDir "$env:RUNNER_TEMP/nc" -CacheDir "$env:RUNNER_TEMP/bc" -DiagnosticTest $env:DIAGNOSTIC_TEST
       - name: Isolate UTC boundary regression without compiling the application
         if: inputs.checkpoint_run == '' && inputs.date_boundary_probe == true && inputs.checkpoint_probe != true
