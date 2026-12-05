@@ -195,3 +195,32 @@ then failed with Windows Installer error 1324 because the verifier supplied
 `TARGETDIR` with a forward slash in `nc/extracted`. Normalize both extraction and
 installation directory property values using .NET GetFullPath, as already used
 successfully for the build work root. No installer action or validation is skipped.
+
+## Working baseline achieved
+
+[Installer-only run 47455807293](https://github.com/wicksense/nextcloud-desktop-arm64/actions/runs/47455807293)
+passed in **4m16s**, reusing the original compiled checkpoint with no dependency or
+application compilation. All 181 payload images and three embedded installer
+binaries are AA64. Normal/delay imports, Qt/application/MSI versions, MSI identity,
+update policy, standalone custom-action runtimes and cabinet byte comparisons
+passed. Administrative extraction, clean installation and uninstallation each
+returned 0. The installed console client printed its expected version; the GUI
+started offscreen, wrote its version/platform log and processed IPC quit normally
+with build plugin/QML paths cleared. The earlier 104/104 upstream tests apply to
+these same compiled application inputs. No test or architecture failure was waived.
+
+The MSI SHA-256 is
+`954d433310ae315072dfe5814f63d70c011c9c74cef7a69859b2bc8670b5e7ff`.
+The final packaging/verification commit is
+`3689b9b15554826f5ad2660dea4d6c6262c9de83`; application compilation was performed
+at `73111b9e51fc8757d4f39dec7ee9ab3dfd0070e1`, with identical compilation-input
+fingerprint `272687d28eb5c527c2abbc8cf1c7363fd434a75447bbb1ef2627ba2f1e43ee80`.
+The tested image was 20261127.230.1, native ARM64 MSVC 14.52.37025 and Windows SDK
+10.0.26100.0. The three later installer-only attempts took approximately 3–5 minutes
+each; none rebuilt the application or Qt. Keep this baseline and stop full retries.
+
+Remaining work is independent security/license/dependency review, physical-device
+and live isolated-server validation, upgrade testing, and exercising the existing
+combined SBOM/source/provenance/attestation path. Those are not claims established
+by the installed-client smoke test. The MSI remains an unsigned CI test candidate;
+no GitHub Release was published and releaseApproved remains false.

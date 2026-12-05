@@ -136,7 +136,9 @@ lists `windows-11-arm`, native ARM64, 4 CPUs, 16 GB RAM. Public repository
 availability differs from private-repository larger-runner billing/entitlements.
 The current label links to the
 [VS2026 ARM64 image inventory](https://github.com/actions/runner-images/blob/main/images/windows/Windows11-VS2026-Arm64-Readme.md),
-image 20261123.225.2, with ARM64 MSVC, CMake, Ninja, Python and Windows SDK.
+initially observed as image 20261123.225.2. The working baseline subsequently
+used 20261127.230.1 with native ARM64 MSVC 14.52.37025 and Windows SDK 10.0.26100.0.
+Both include ARM64 MSVC, CMake, Ninja and Python.
 The older partner-runner inventory (20260105.41.1, VS2022) is stale and should
 not be used to assume the current compiler. The workflow probes the live image,
 requires a native ARM64 process and compiler target, and records actual tool
@@ -148,7 +150,7 @@ Do not claim bit-for-bit reproducibility.
 The local host is Linux x64, with no Windows SDK/MSVC and initially no PowerShell.
 GitHub CLI authentication was subsequently verified through the VM's existing
 account. The repository is now hosted publicly after the [visibility audit](publication-audit.md),
-and actual native Windows ARM64 CI builds have begun. Compiler setup and several
-dependency compilations succeeded in the initial attempts; complete native client compilation has passed, but no MSI or installed-client
-feature validation has yet been established. Physical-device tests remain
+and actual native Windows ARM64 CI builds completed. Native application
+compilation, all 104 upstream tests, MSI creation and hosted install/startup/IPC
+shutdown/uninstall checks passed; see [reassessment.md](reassessment.md). Physical-device tests remain
 separate from hosted CI.

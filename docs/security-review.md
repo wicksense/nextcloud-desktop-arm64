@@ -133,8 +133,10 @@ self-signed root certificate from an unofficial README.
    The Qt-version lookup correction passed native verification. A subsequent
    architecture check rejected an unused x64 compatibility CRT; packaging now omits
    only that exact Microsoft-signed, source-matching file if no PE references it.
-   Architecture acceptance rules remain unchanged. Native rerun pending;
-   installed-client loader tests and MSI execution have not occurred.
+   Architecture acceptance rules remained unchanged. Run 47455807293 passed
+   all 181 payload and three installer-binary audits, cabinet comparisons, clean
+   installation, installed CLI/GUI startup/IPC shutdown and uninstallation.
+   This is CI evidence, not independent approval or physical-device validation.
 2. Native CfApi, Explorer COM activation, DPAPI/credential storage, OAuth, upgrade
    migration and loss/recovery behavior need Windows ARM64 tests.
 3. Unsigned packages can trigger SmartScreen and enterprise policy restrictions.
@@ -143,8 +145,9 @@ self-signed root certificate from an unofficial README.
    for each release; generated SBOMs are inventory, not vulnerability clearance.
 5. Source-built Qt may exceed GitHub hosted disk/time limits; fail explicitly,
    then use an isolated larger native runner. Do not switch to unknown binaries.
-6. A maintained repository, GitHub authorization and environment/branch protection
-   are required to exercise CI, candidate PR creation and publication controls.
+6. Combined SBOM/source/provenance bundle assembly and attestation have not yet
+   completed end-to-end. Keep releaseApproved false; finish independent review and
+   configure required human release reviewers before any publication.
 
 See [testing.md](testing.md) for release evidence requirements. No approval of
 these residual risks is implied by the existence of this repository.

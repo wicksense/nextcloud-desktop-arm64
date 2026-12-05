@@ -28,13 +28,14 @@ On 2026-12-04, the development host was Linux x64. The following checks complete
 | Focused date-boundary causal regression | [47446476496](https://github.com/wicksense/nextcloud-desktop-arm64/actions/runs/47446476496) passed: official source fails in Pacific time; the two-line correction passes in Pacific/UTC/Tokyo. Cached Qt Base; no GUI/application compilation. This does not establish full upstream CTest success. |
 | Native installer helper diagnostic | AA64 compilation and system-only import audit passed in run 47443332321; not an MSI installation test |
 | MSI creation | **Passed** in baseline 47447450596, 57 seconds. The MSI is retained as unverified; no release published. |
-| MSI verification | Stopped before PE/install tests: the checker searched Qt6CoreConfigVersion.cmake, which delegates the version to Qt6CoreConfigVersionImpl.cmake. Corrected to validate the exact package version and actual shipped Qt6Core.dll file/product version. Targeted 47453272432 passed Qt version checks, then rejected an unused x64 compatibility CRT. 47454957957 passed the corrected Qt check, all 181 payload images and three embedded custom actions. Administrative extraction stopped with error 1324 because our verifier supplied a forward-slash directory property. Native path normalization is corrected; extraction/install/startup rerun pending. |
+| MSI verification | Stopped before PE/install tests: the checker searched Qt6CoreConfigVersion.cmake, which delegates the version to Qt6CoreConfigVersionImpl.cmake. Corrected to validate the exact package version and actual shipped Qt6Core.dll file/product version. Targeted 47453272432 passed Qt version checks, then rejected an unused x64 compatibility CRT. 47454957957 passed the corrected Qt check, all 181 payload images and three embedded custom actions. Administrative extraction stopped with error 1324 because our verifier supplied a forward-slash directory property. 47455807293 then passed all extraction/install/startup/uninstall checks after normalizing path arguments. |
 | Compiled checkpoint restore | **Passed** on a fresh native runner, including digest, compilation-input, image, SDK and compiler checks; staging and all 104 tests ran with no recompilation. |
-| Installed application startup, runtime imports and MSI execution | **Not performed** |
+| Installed application startup, runtime imports and MSI execution | **Passed** in [47455807293](https://github.com/wicksense/nextcloud-desktop-arm64/actions/runs/47455807293): 181 payload and three embedded images all AA64; normal/delay imports present; clean install, console version, offscreen GUI startup and normal IPC quit, uninstall. MSI extraction/install/uninstall each returned 0. |
 | Live isolated sync integration and physical device tests | **Not performed** |
 
 The verifier's existence does not mean its Windows checks have passed. An ARM64
-MSI has been produced, but installed-client verification remains incomplete. Update this record with run URLs,
+MSI has been produced and passed the hosted installation/startup checks. Physical
+device and live-sync validation remain incomplete. Update this record with run URLs,
 source/patch hashes, test reports, image/toolchain identity and device evidence
 when actual tests complete. Third-party fork test claims are not our test results.
 
@@ -71,8 +72,9 @@ checkpoint has three-day retention; dependency artifacts retain thirty days.
 All registered upstream tests now run to expose later failures. Packaging and
 verification have independent steps even after a test failure, but the workflow
 remains failed and emits no verified bundle. A diagnostic MSI is **unverified**
-and is not a published release. Checkpoint/restore and MSI stages still need their
-first native execution; local syntax checks do not establish that they work.
+and is not a published release. Checkpoint restore, staging, packaging and MSI verification have now executed
+successfully on fresh native runners. Combined distribution bundle assembly and
+attestation still await an end-to-end run.
 
 The diagnostic workflow's `date_boundary_probe=true` option compiles only the
 actual date backend with cached Qt Core, on official and then patched source.

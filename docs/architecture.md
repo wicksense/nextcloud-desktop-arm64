@@ -1,7 +1,7 @@
 # Architecture
 
-This repository contains orchestration, four reviewable patches and verification
-tools. It does not mirror Nextcloud Desktop. A clean work directory owns all source,
+This repository contains orchestration, four Nextcloud patches, a Qt dependency
+patch and verification tools. It does not mirror Nextcloud Desktop. A clean work directory owns all source,
 dependency, installation and package output. Scripts reject reused source clones
 so old build products cannot accidentally enter a fresh candidate.
 
@@ -13,16 +13,20 @@ so old build products cannot accidentally enter a fresh candidate.
    resolves annotated tags to commits, verifies the approved pin or expected
    candidate commit, checks source version and writes a per-build source lock.
 3. [apply-patches.ps1](../scripts/apply-patches.ps1) hashes patches and applies
-   Nextcloud build patches with `git apply --check`; there is no three-way repair.
+   the reviewed Nextcloud patches with `git apply --check`; there is no three-way repair.
 4. [build-arm64.ps1](../scripts/build-arm64.ps1) selects a native ARM64 MSVC
-   environment, source-builds dependency recipes, builds icon rendering tools,
-   compiles the full GUI/client/shell/helper targets and runs upstream CTest.
-5. [package.ps1](../scripts/package.ps1) deploys runtime/QML/TLS resources and
+   environment, installs trusted cached dependencies (explicit source fallback is
+   available), builds icon tools, compiles GUI/client/shell/helper/test targets and
+   saves a compiled checkpoint before staging, tests or packaging.
+5. [run-build-stage.ps1](../scripts/run-build-stage.ps1) separates staging, upstream
+   tests, packaging and verification. The validation job restores the compiled
+   checkpoint; targeted diagnostics can use reviewed script fixes without rebuilding.
+6. [package.ps1](../scripts/package.ps1) deploys runtime/QML/TLS resources and
    ARM64 CRTs, converts scratch copies of upstream WiX authoring, and builds MSI.
-6. [verify-build.ps1](../scripts/verify-build.ps1) checks architecture/imports,
+7. [verify-build.ps1](../scripts/verify-build.ps1) checks architecture/imports,
    MSI properties and Binary streams, cabinet hashes, installation, loader/startup
    and uninstallation on a disposable Windows host.
-7. [make-evidence.py](../scripts/make-evidence.py) emits a dependency inventory,
+8. [make-evidence.py](../scripts/make-evidence.py) emits a dependency inventory,
    CycloneDX summary, supplier SPDX documents, per-file hashes, source bundle and
    unsigned provenance statement, then packages the verified output ZIP. An
    optional separate job attests that ZIP using GitHub's OIDC identity.
@@ -34,7 +38,9 @@ before a separate writer job proposes its metadata. It cannot approve a version.
 ## Deliberate departures from upstream
 
 - Source-based vcpkg recipes replace Craft because the reviewed Craft version
-  cannot bootstrap Windows ARM64 without broad compiler/dependency workarounds.
+  initially lacked the necessary native bootstrap. A newer forked Craft PoC now
+  works; switching would need additional fork review and replace the working cache.
+  See [reassessment.md](reassessment.md).
   Qt remains 6.11.2, with overrides for every Qt module in its dependency closure.
   The current source registry fixes other transitive versions, including KDE
   6.32.0 and QtKeychain 0.18.0. This is a different dependency closure from Craft.

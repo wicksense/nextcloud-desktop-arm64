@@ -6,12 +6,13 @@ small build patches, compiles ARM64 dependencies and produces a native MSI with
 audit evidence. Neither unofficial reference port supplies source or binaries to
 the build.
 
-**Status: native application and MSI built; all 104 upstream tests passed.**
-Installer validation is still in progress. The first MSI run stopped at a verifier
-bug that searched Qt's wrapper CMake file for its literal version. The check now
-validates the actual version-definition file and shipped DLL; a targeted rerun
-uses retained binaries. No release has been published. See the
-[reassessment](docs/reassessment.md) and [testing evidence](docs/testing.md).
+**Status: a native ARM64 MSI passed hosted CI installation and startup checks.**
+The application compiled natively, all **104 upstream tests passed**, and a
+separate checkpoint-based run passed architecture/import audits, cabinet integrity,
+installation, version/startup/IPC shutdown and uninstallation. Physical-device and
+live-server sync validation and the independent security review remain outstanding.
+No release has been published. See the [reassessment](docs/reassessment.md) and
+[testing evidence](docs/testing.md).
 
 The selected official stable release is **35.0.5**, commit
 `ff17eae15133515d7bf9031f47cc6be271b140ca`, as checked on 2026-12-04. The official
@@ -99,13 +100,33 @@ pwsh -NoProfile -File scripts/build-arm64.ps1 -WorkDir C:/nc-arm64-work
 ```
 
 Use a new work directory for each attempt. A cold Qt source build can take hours
-and may exceed hosted disk/time limits. Failures upload diagnostics; they never
-produce an artifact marked verified. No successful compilation is claimed until
+and may exceed hosted disk/time limits. Failures retain diagnostics and explicitly unverified candidates; they never
+produce a verified bundle. No successful compilation is claimed until
 the native job actually completes.
 
 ## Retrieve and verify the installer
 
-For a successful run, download **native-arm64-installer** from the Actions run.
+The current CI-tested baseline is in
+[successful installer-only run 47455807293](https://github.com/wicksense/nextcloud-desktop-arm64/actions/runs/47455807293).
+Download its **upstream-test-diagnostics** artifact; the installer is
+`output/Nextcloud-35.0.5-Unofficial-arm64.msi`, with verification JSON and logs beside
+it. The 104-test report is in
+[baseline run 47447450596](https://github.com/wicksense/nextcloud-desktop-arm64/actions/runs/47447450596).
+These runs use the same compiled checkpoint; subsequent fixes changed packaging
+and verification only. The installer is unsigned and has no release approval.
+
+```powershell
+gh run download 47455807293 --repo wicksense/nextcloud-desktop-arm64 `
+  --name upstream-test-diagnostics --dir arm64-baseline
+Get-FileHash ./arm64-baseline/output/Nextcloud-35.0.5-Unofficial-arm64.msi -Algorithm SHA256
+```
+
+Expected MSI SHA-256:
+`954d433310ae315072dfe5814f63d70c011c9c74cef7a69859b2bc8670b5e7ff`.
+
+The combined SBOM/source/provenance ZIP and attestation stage has not yet completed
+end-to-end; do not infer it from the successful installer-only diagnostic. For a
+future complete successful run, download **native-arm64-installer** from Actions.
 It contains `verified-build.zip`. Ordinary workflow artifacts expire after 14 days.
 Approved published releases retain prior versions and include that same ZIP.
 
@@ -174,17 +195,15 @@ source, installer and validation evidence.
 
 ## Known limitations
 
-- Complete native client compilation passed. The full CTest suite, installer
-  creation and installed runtime verification have not yet passed. Isolated-server sync and physical-device tests have not run.
-  All user-facing sync features
-  remain unvalidated by this project until corresponding tests complete.
+- Native compilation, 104 upstream tests, MSI creation and hosted install/startup/
+  uninstall checks passed. Isolated-server sync and physical-device tests have not
+  run. CI smoke tests do not establish end-to-end validation of user-facing features.
 - CfApi files-on-demand and Explorer integration are required build components;
   native COM activation, hydration and dehydration still require real-device tests.
 - Built-in updates and crash reporting are explicitly off. Crash reporting is
   unsupported for ARM in upstream. Installer UI is English; app translations remain.
-- WiX 5 conversion, current MSVC/vcpkg/Qt compatibility and hosted resource limits
-  may require fixes discovered by the first real build. There is no claim of
-  bit-for-bit reproducibility or a successful installer yet.
+- Combined SBOM/source/provenance bundle assembly and attestation have not yet
+  completed end-to-end. There is no claim of bit-for-bit reproducibility.
 - Unsigned packages and supplier-binary trust remain distribution concerns.
   An SBOM inventories components; it does not clear vulnerabilities or licensing.
 
@@ -192,9 +211,11 @@ source, installer and validation evidence.
 
 Orchestration helpers are GPL-2.0-or-later; see [LICENSE](LICENSE). Nextcloud
 Desktop and its dependencies retain their original notices, license choices
-and attribution. Qt dependency patches retain Qt licensing. Official source,
-dependency notices and source inputs accompany generated artifacts. Review the
-complete corresponding-source bundle and license obligations before publication.
+and attribution. Qt dependency patches retain Qt licensing. The tested MSI includes dependency notices; its source inputs remain in the
+compiled checkpoint referenced by the reassessment. The combined distribution
+bundle is designed to include corresponding source and supplier inventories, but
+that assembly stage remains unvalidated. Review complete source correspondence
+and license obligations before publication.
 Nextcloud is a trademark of its respective owner; this project is not an official
 Nextcloud distribution. The two unofficial ports are acknowledged as technical
 references in [research.md](docs/research.md) and the [patch register](patches/README.md).
