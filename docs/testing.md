@@ -67,8 +67,7 @@ accepts `checkpoint_run`, the reviewed `checkpoint_sha256` printed in the compil
 log, and `checkpoint_stage` (UpstreamTests, Package or PackageAndVerify). This uses
 current reviewed packaging code without rebuilding the application; changes to
 compilation inputs require a new compile. These diagnostic runs never produce a
-verified bundle. The
-checkpoint has three-day retention; dependency artifacts retain thirty days.
+verified bundle. The checkpoint has three-day retention; dependency artifacts retain thirty days.
 All registered upstream tests now run to expose later failures. Packaging and
 verification have independent steps even after a test failure, but the workflow
 remains failed and emits no verified bundle. A diagnostic MSI is **unverified**
@@ -179,7 +178,8 @@ an independent backup. Redact tokens and real filenames from shared logs.
 None of these manual boxes is checked by default. A candidate is not approved
 for publication merely because compilation or portable tests pass.
 
-CTest stops on the first failing test to avoid spending hours on repeated modal
-or environment failures. A failure still fails the build and prevents packaging;
-all discovered tests must run successfully in a passing build. Fix the cause and
-rerun the full suite. No failing test is silently skipped or treated as passed.
+CTest now runs all registered tests with a timeout for each. Any failure still
+fails the workflow and prevents the verified bundle; installer steps can continue
+for diagnosis. Application/test-input changes require the full suite to pass.
+Packaging-only fixes reuse the reviewed compilation and its test evidence. No
+failing test is silently skipped or treated as passed.

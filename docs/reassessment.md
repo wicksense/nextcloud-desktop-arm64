@@ -1,6 +1,16 @@
 # Baseline build reassessment — 2026-12-04
 
-## Current evidence and decision
+## Current decision and result
+
+Keep the existing pinned vcpkg/MSVC/WiX path. The working baseline now has native
+compilation, **104/104 upstream tests** and successful MSI installation/startup/
+uninstallation checks. See [installer-only run 47455807293](https://github.com/wicksense/nextcloud-desktop-arm64/actions/runs/47455807293)
+and the final evidence section below. The remaining gates are independent review,
+physical/live-server/upgrade validation and the combined distribution bundle.
+No release was published. The following sections preserve the reassessment and
+failure evidence that preceded this successful baseline.
+
+## Evidence reviewed before the baseline attempt
 
 The focused date-boundary regression is now passed; the evidence below supports
 one cached application compilation to create the first retained checkpoint.
