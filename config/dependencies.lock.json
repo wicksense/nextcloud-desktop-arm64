@@ -2,6 +2,12 @@
   "schema": 1,
   "producers": [
     {
+      "run": 47561503685,
+      "commit": "ffe2d33f834151e9afaea692d646ab881917f29f",
+      "namespace": "102b94f44d3aa4dbbd1d06fd",
+      "workflow": "build-dependencies.yml"
+    },
+    {
       "run": 47543426472,
       "commit": "91f47a6718d9bd3c7069e8d7bc0a7d3912571124",
       "namespace": "2535743f2c76ac5c33c162a8",

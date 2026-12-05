@@ -49,6 +49,13 @@
       "sourceCompilationForbidden": true,
       "runtimePeImagesAudited": 32,
       "vcpkgCacheOnlySeconds": 15.2648003
+    },
+    "sourceArtifacts": {
+      "count": 65,
+      "bytes": 677287945,
+      "location": ".work/research/preserved-foundation-47534529753/sources",
+      "inventorySha256": "0ead4b892da546397e15d1da56a8bd94cd15e77658628cfd80fcce768200a0d2",
+      "integrity": "Outer GitHub SHA-256 and inner signed source SHA-256 verified for every source artifact."
     }
   },
   "qtBase": {
@@ -80,5 +87,447 @@
     "meanCpuBusyPercent": 90.15233746284026,
     "minimumAvailableMemoryBytes": 12092137472,
     "status": "Native Qt Base compilation and API compile/link preflight passed; package/seal verified locally. New client/runtime tests remain pending."
+  },
+  "completeDependencies": {
+    "run": 47561503685,
+    "commit": "ffe2d33f834151e9afaea692d646ab881917f29f",
+    "namespace": "102b94f44d3aa4dbbd1d06fd",
+    "attempt": 1,
+    "signatureInvocation": "https://github.com/wicksense/nextcloud-desktop-arm64/actions/runs/47561503685/attempts/1",
+    "signature": "All four stage seals verified with official gh, exact workflow, main ref, source commit, run/attempt and hosted-runner requirement. Successful jobs independently checked through GitHub API.",
+    "stages": [
+      {
+        "stage": "base",
+        "compilationJob": 145803591988,
+        "sealJob": 145804606489,
+        "sealedArtifact": 15950196445,
+        "sealedArtifactSha256": "ec3cd8a89a066a466d7019fce5e23d58f6c555279759d04cbac33dd24a7c7a02",
+        "statementSha256": "244eeee87202c3dfcfd18d2fb5a6ac145e105ae7416d83bf0a9153445a800751",
+        "signatureBundleSha256": "ab54775cbe96059b31dfc0a8dff951c91dc5a5f6866af1e03a1fe69e673d88d9",
+        "binaryOutputs": 0,
+        "sourceOutputs": 0
+      },
+      {
+        "stage": "icons",
+        "compilationJob": 145804674586,
+        "sealJob": 145805994492,
+        "sealedArtifact": 15949519870,
+        "sealedArtifactSha256": "3a635220399e909a744214153cfd48cef8389e9082dc721502dc72958e158759",
+        "statementSha256": "74b0814ab78f8f75a2138b479753557129e6c4beff218d77ce257deed35a94c7",
+        "signatureBundleSha256": "946d72710bae607f131eee15570cae247261581cc5c6c78dbda733a2e691635d",
+        "binaryOutputs": 1,
+        "sourceOutputs": 1
+      },
+      {
+        "stage": "qml",
+        "compilationJob": 145806046073,
+        "sealJob": 145822167089,
+        "sealedArtifact": 15952322398,
+        "sealedArtifactSha256": "b4b66476da8dee84e0a2fe4176652d1ec5e8767bddb3b60e56aa876712452241",
+        "statementSha256": "c8b767b8a76375a042a519e30175e5a8cfa7849a3c42e38955f73472aa684aa4",
+        "signatureBundleSha256": "bbd2468c87d1f9b31699e1bb7114ae0e669dc289fce81d6452c5ada2990a3848",
+        "binaryOutputs": 4,
+        "sourceOutputs": 4
+      },
+      {
+        "stage": "full",
+        "compilationJob": 145806046062,
+        "sealJob": 145809614169,
+        "sealedArtifact": 15950513347,
+        "sealedArtifactSha256": "7d4da91886ee4986c1b88ce5e5a93f42ba1342a86621971ea9528178fd3c2f14",
+        "statementSha256": "3aaa9f17b9024fa708cd5f1e90f37622c29090a86a187f3c45c1722a11ac2a70",
+        "signatureBundleSha256": "faa76ac6585641bead71a3aef3c59c6a3c9f902a671205533ced9f3331dbe4ac",
+        "binaryOutputs": 9,
+        "sourceOutputs": 9
+      }
+    ],
+    "warmJob": 145822231809,
+    "warmAttestation": "No separate warm seal; successful API job, actual command log and retained diagnostics corroborate the combined cache-only verification.",
+    "packages": 39,
+    "inheritedBinaryPackages": 25,
+    "newBinaryPackages": 14,
+    "sourceArtifacts": 79,
+    "peImages": 355,
+    "mitigations": "All package PE images ARM64, ASLR/high-entropy-ASLR/DEP; CFG on all executable-code images",
+    "compilerIdentity": "All six restored sealed stages match the fresh native runner compiler binary fingerprints, SDK, architecture, release configuration and triplet hash.",
+    "vcpkgCacheOnlySeconds": 31.1819521,
+    "cacheDownloadAndSignatureVerificationSeconds": 217.729997,
+    "nativeFullManifestVerificationWallSeconds": 72.0488027,
+    "sourceCoverage": "Production parser passed every supplier HTTPS/SHA-512 reference (17) against actual verified inputs; one exact Meson COPYING member retained from its source tarball. This is not a completed client source/SBOM bundle.",
+    "supplierSboms": 39,
+    "nativeQtSpdx": [
+      {
+        "port": "qtsvg",
+        "path": "sbom/qtsvg-6.11.3.spdx",
+        "sha256": "a2def3a93c21d1270b3b765228d73e618a4bd8a0c6b1c09a1852fc198928ed55",
+        "packages": 11
+      },
+      {
+        "port": "qtshadertools",
+        "path": "sbom/qtshadertools-6.11.3.spdx",
+        "sha256": "d8fe4ee64006677fbb81356d3c0c4788cbd3c04698431b1ee3a1cba5360afc3f",
+        "packages": 11
+      },
+      {
+        "port": "qtlanguageserver",
+        "path": "sbom/qtlanguageserver-6.11.3.spdx",
+        "sha256": "5745816a0ad8cac78e1a0bc7928820fe71c0aa32215127ea8c04bc2bf6e2ce8e",
+        "packages": 7
+      },
+      {
+        "port": "qtdeclarative",
+        "path": "sbom/qtdeclarative-6.11.3.spdx",
+        "sha256": "e48c2fd7984fe1e85e77f40de8eff0c28e1785a8e6d95e2aa3ae290211c93d81",
+        "packages": 152
+      },
+      {
+        "port": "qt5compat",
+        "path": "sbom/qt5compat-6.11.3.spdx",
+        "sha256": "72c8d52482ab0023b08b4e5c69777cac3b06e330a173918ea4daa2a8ac9ed14f",
+        "packages": 16
+      },
+      {
+        "port": "qttools",
+        "path": "sbom/qttools-6.11.3.spdx",
+        "sha256": "4510a0af7e8f01fd6d2f6aee69049ce38a5cb1d7f7820c24339891aa150322e1",
+        "packages": 27
+      },
+      {
+        "port": "qthttpserver",
+        "path": "sbom/qthttpserver-6.11.3.spdx",
+        "sha256": "80407c9c2df6bf4f91171f619207278973eb8d6e8e6acf1e05d67216fcc97ddb",
+        "packages": 6
+      },
+      {
+        "port": "qttranslations",
+        "path": "sbom/qttranslations-6.11.3.spdx",
+        "sha256": "861ca538d9503c3eda6fe484a00fbea297220355d9307ea3e4fe5c5b38d0a6e9",
+        "packages": 6
+      },
+      {
+        "port": "qtwebsockets",
+        "path": "sbom/qtwebsockets-6.11.3.spdx",
+        "sha256": "262d760eb8587da831c4e9fa3e084b30de2fdc1522f189879e5a50b87e427186",
+        "packages": 6
+      },
+      {
+        "port": "qtbase",
+        "path": "sbom/qtbase-6.11.3.spdx",
+        "sha256": "2c8e9e81a635a5c53955c90599f05865e19966253ac3ae92e0d46efbfed7f268",
+        "packages": 110
+      }
+    ],
+    "preservation": {
+      "runArtifacts": 42,
+      "runArtifactBytes": 751344064,
+      "location": ".work/research/preserved-dependencies-47561503685/artifacts",
+      "inventorySha256": "6dfe7fa5dfb638f4d79e3851a0a69c446627896a520b5f57050571e6e59ae5f3",
+      "detailedVerification": ".work/research/dependencies-47561503685/local-package-verification.json",
+      "sourceCoveragePreflight": ".work/research/dependencies-47561503685/source-coverage-preflight.json",
+      "independentOfflineBackup": "Still required; local VM copies have no Actions expiry."
+    },
+    "artifacts": [
+      {
+        "id": 15953130407,
+        "name": "dependency-qml-statement",
+        "sha256": "2499e6dec8ec2a73a59bd3eca43634ff8c4c871839e2d9f4f9e288e06587fd10",
+        "bytes": 16785,
+        "expiresAt": "2027-03-05T19:46:23Z"
+      },
+      {
+        "id": 15953100480,
+        "name": "vcpkg-102b94f44d3aa4dbbd1d06fd-6d25d555a6c3ee64ae50ba1d172674966b479ed40210d9eb4647c1ee0c0178a0",
+        "sha256": "9c555cd64b18a9046685bd80380114c337e32fcf193c2dae90737a6d104b1a87",
+        "bytes": 7712224,
+        "expiresAt": "2027-03-05T19:46:23Z"
+      },
+      {
+        "id": 15953075476,
+        "name": "vcpkgsrc-102b94f44d3aa4dbbd1d06fd-2e998067417de46355b6750c3709aaa6032fb27e4b16edb5f73fba79fe436516",
+        "sha256": "49d0c7220e0390ccbc5f7286103b94a88a1ba7a7a2b239e8ab8238b34d83b008",
+        "bytes": 14635646,
+        "expiresAt": "2027-03-05T19:46:23Z"
+      },
+      {
+        "id": 15952851104,
+        "name": "vcpkg-102b94f44d3aa4dbbd1d06fd-1c0ad86b242e06894ff3ea1010f0938b84f5c88fa8ea0eb956ffe5c5e321b0ed",
+        "sha256": "316af01c880761fedb1532b74b2dcddbffe2989d20a8e6725cdfbe50249ebaea",
+        "bytes": 531502014,
+        "expiresAt": "2027-03-05T19:46:23Z"
+      },
+      {
+        "id": 15952776552,
+        "name": "dependency-qml-diagnostics",
+        "sha256": "08048e44d7b3f371961a22655c7b86fc2eb17b30cd608c70efc0df0fea9e8b7b",
+        "bytes": 7828355,
+        "expiresAt": "2027-01-04T20:46:38Z"
+      },
+      {
+        "id": 15952322398,
+        "name": "sealed-dependencies-qml",
+        "sha256": "b4b66476da8dee84e0a2fe4176652d1ec5e8767bddb3b60e56aa876712452241",
+        "bytes": 23964,
+        "expiresAt": "2027-03-05T19:46:23Z"
+      },
+      {
+        "id": 15952317936,
+        "name": "dependency-warm-statement",
+        "sha256": "d67ebf82c8e324d276a530d247db03e4890e59b029dafe0adf2c4ecf1a5d0c46",
+        "bytes": 19438,
+        "expiresAt": "2027-03-05T19:46:23Z"
+      },
+      {
+        "id": 15952293571,
+        "name": "dependency-warm-benchmark",
+        "sha256": "12f10bafb6704b70e0019a0f2e5cdddcf1070eda62a6c81193f550fe13090219",
+        "bytes": 231355,
+        "expiresAt": "2027-01-04T20:52:11Z"
+      },
+      {
+        "id": 15951316696,
+        "name": "vcpkg-102b94f44d3aa4dbbd1d06fd-025dd1245a4c017f742674aaf871393129d9bd66febe501858e3596541b0d25d",
+        "sha256": "ff2f07b46f758607a0b0db9d6985160d63223aeeabcbe6392d3dcf966749520a",
+        "bytes": 549776,
+        "expiresAt": "2027-03-05T19:46:23Z"
+      },
+      {
+        "id": 15951311160,
+        "name": "vcpkgsrc-102b94f44d3aa4dbbd1d06fd-64f4310b5403157eb7652bbd57bdd09b0ed080c9cd9e98b5bf84883ecaa8d60f",
+        "sha256": "f52c1b857f3a49b1a872cfa361591cc67e5f43e9b36a4c566edf2f680cc8794e",
+        "bytes": 138400,
+        "expiresAt": "2027-03-05T19:46:23Z"
+      },
+      {
+        "id": 15951256209,
+        "name": "vcpkg-102b94f44d3aa4dbbd1d06fd-53b1e2047871bd5daab7b110864b06891c389e602d7c4fd679a67937b161a9cc",
+        "sha256": "e13b97a005c575b1d5fbc585de58ec5843dc4d604a9803ebdef0734ce592cfb2",
+        "bytes": 1562121,
+        "expiresAt": "2027-03-05T19:46:23Z"
+      },
+      {
+        "id": 15951227038,
+        "name": "vcpkg-102b94f44d3aa4dbbd1d06fd-e31f53732a922d9c3418a24f5ba4ff76727345842a10f08fd40752401f431c1f",
+        "sha256": "52ff844edfbdd3f78259338a36f800783a7c245c89fbe8467187e1543dd448ec",
+        "bytes": 293748,
+        "expiresAt": "2027-03-05T19:46:23Z"
+      },
+      {
+        "id": 15951197052,
+        "name": "vcpkgsrc-102b94f44d3aa4dbbd1d06fd-39fbaf5bbbc38de4b00cf3e8676a38c359a51ab1a5db5b007f8c541875db0f44",
+        "sha256": "712666a896cdd20260b739e1e694e9f419ecf90c56914f8b3ad76ea7c37d98ae",
+        "bytes": 898382,
+        "expiresAt": "2027-03-05T19:46:23Z"
+      },
+      {
+        "id": 15951171287,
+        "name": "vcpkg-102b94f44d3aa4dbbd1d06fd-27f93e68bed2b67108b1915d24843984ed2fb2499bb0103912111ec20b888aaf",
+        "sha256": "263a31dcadfb3f96524c262f343ca1b5a39a922735308f947b837b0d4a81a757",
+        "bytes": 509896,
+        "expiresAt": "2027-03-05T19:46:23Z"
+      },
+      {
+        "id": 15951147281,
+        "name": "vcpkg-102b94f44d3aa4dbbd1d06fd-cb411a9378712f53198ae1e2a7671770738107ac603a02eef4402d525b89e86c",
+        "sha256": "eff9b58d281b3b2663f0e5ff053a2889f65751d18ca6fe2216a892e5fed7ef59",
+        "bytes": 67250418,
+        "expiresAt": "2027-03-05T19:46:23Z"
+      },
+      {
+        "id": 15951077750,
+        "name": "vcpkg-102b94f44d3aa4dbbd1d06fd-94cc8cb430b1366f1126d259a9affa506d7dc43217e3b826f50854ed99b2ca0f",
+        "sha256": "287c285fe7e23f7b6d421b786896be8637edc9d2101e6b70166b9853a1b60b93",
+        "bytes": 3314583,
+        "expiresAt": "2027-03-05T19:46:23Z"
+      },
+      {
+        "id": 15951037924,
+        "name": "dependency-full-diagnostics",
+        "sha256": "58e47179a32ad702b053c2b437fd1012353d61beec4aa212960dc9d2aaa3db72",
+        "bytes": 7168171,
+        "expiresAt": "2027-01-04T20:05:59Z"
+      },
+      {
+        "id": 15950970280,
+        "name": "vcpkg-102b94f44d3aa4dbbd1d06fd-8e209045b06a978174aef2fc761a327e9760b0ab98672d53f4bfc904ba45d535",
+        "sha256": "30ce81a8354b3bb4fa70ad9aec2e049e013a07c0aef22fd25773f506cf790092",
+        "bytes": 10465126,
+        "expiresAt": "2027-03-05T19:46:23Z"
+      },
+      {
+        "id": 15950956300,
+        "name": "vcpkgsrc-102b94f44d3aa4dbbd1d06fd-837af59f2b950760a73eff81ccae817f7d3051183b447438dc610bb984a41691",
+        "sha256": "76436c4c7f04fe0ad569247f5307a7a5052f4682fd2a6d64c526577a71def26c",
+        "bytes": 71362,
+        "expiresAt": "2027-03-05T19:46:23Z"
+      },
+      {
+        "id": 15950938062,
+        "name": "dependency-full-statement",
+        "sha256": "9402c85fefe011c431ea705d736a0b2c7b5ec15a2282557b56a0c65578e86af8",
+        "bytes": 17908,
+        "expiresAt": "2027-03-05T19:46:23Z"
+      },
+      {
+        "id": 15950905365,
+        "name": "dependency-icons-statement",
+        "sha256": "55c2a8a7445bcd163efe62d5b381f012f57960d2fe7051eec4962b6b68a29756",
+        "bytes": 15621,
+        "expiresAt": "2027-03-05T19:46:23Z"
+      },
+      {
+        "id": 15950876792,
+        "name": "vcpkg-102b94f44d3aa4dbbd1d06fd-dbb85e8886835b7c9890b92649c33e921a9b7f26ef2635d9f8b02b60533cc700",
+        "sha256": "bd618b0679ba5b046df48f9e8474e2db079efb636ff85cbc17d0c14709469037",
+        "bytes": 3512801,
+        "expiresAt": "2027-03-05T19:46:23Z"
+      },
+      {
+        "id": 15950861371,
+        "name": "vcpkg-102b94f44d3aa4dbbd1d06fd-9d490435ac6dc2c8d3e2c8a62432741d2492a937abc0f47809048beaf7b50e1e",
+        "sha256": "73c2e6eb6c93dde19b866e2468a605a25b2471d3e73a9b42496e3cf11fa8c475",
+        "bytes": 7421472,
+        "expiresAt": "2027-03-05T19:46:23Z"
+      },
+      {
+        "id": 15950855441,
+        "name": "vcpkgsrc-102b94f44d3aa4dbbd1d06fd-9bdf6fa4b5a2d91c3eaa2edd12263fdff0ae19d0ac25d3c99946cd4189a07123",
+        "sha256": "5acdf6458bdbe2269ec6daa09e6d3ba661eb161834ecb456a9276e14976accf7",
+        "bytes": 2341938,
+        "expiresAt": "2027-03-05T19:46:23Z"
+      },
+      {
+        "id": 15950771835,
+        "name": "vcpkg-102b94f44d3aa4dbbd1d06fd-98b9f8811b13f50dbf4006a50f41957c82ffc6c7b783acd93bc372a393de9ba2",
+        "sha256": "0b6b281ad7ab49805182d4decc89710be344ee02c349019df27e673390762801",
+        "bytes": 22368217,
+        "expiresAt": "2027-03-05T19:46:23Z"
+      },
+      {
+        "id": 15950752205,
+        "name": "vcpkg-102b94f44d3aa4dbbd1d06fd-c8027920e8139345e30b7aa05c10968c380ad73197f3e6934344ca9a4d8309c8",
+        "sha256": "a089dcba566402f6929d28ce8a580d6491e25313e4b23b0c93f5f634502429d4",
+        "bytes": 4530592,
+        "expiresAt": "2027-03-05T19:46:23Z"
+      },
+      {
+        "id": 15950742336,
+        "name": "vcpkgsrc-102b94f44d3aa4dbbd1d06fd-47abc4ab7274a5ca3449a07ea45e2b6f39614ed2b6303a4ec7f40aed65cf060b",
+        "sha256": "19166effa88261a992ea2842d92b59954dbc9cdff4c12b988f6d6125022385ed",
+        "bytes": 565349,
+        "expiresAt": "2027-03-05T19:46:23Z"
+      },
+      {
+        "id": 15950691915,
+        "name": "vcpkgsrc-102b94f44d3aa4dbbd1d06fd-d86079425ec71eecbb05f4d20623b0a403a7d21a5cfa7efb9734ea3d538d801b",
+        "sha256": "c252f3bd42c8c27207b16d8d15bf7dc16196895d300048732a5ca356e6ca5b7f",
+        "bytes": 1217118,
+        "expiresAt": "2027-03-05T19:46:23Z"
+      },
+      {
+        "id": 15950656660,
+        "name": "vcpkgsrc-102b94f44d3aa4dbbd1d06fd-e3254ce9dc5ecf6d61ef83264bc61d486a307f0e3c9ed1bb2176f068cdbcbe09",
+        "sha256": "e7e87592a296b60facc6a7809127ddec5e26b7c8c4a81ce2262e6db138cab9c2",
+        "bytes": 87921,
+        "expiresAt": "2027-03-05T19:46:23Z"
+      },
+      {
+        "id": 15950586803,
+        "name": "vcpkg-102b94f44d3aa4dbbd1d06fd-09fef5d04b846e0d0b814a79f53eddc8c68c73c6e031437799d151ab2a68995e",
+        "sha256": "d0b74ad31b64988b0423206f2f3ba7262e6b12e566b6850a93c3ecdf4529939e",
+        "bytes": 449779,
+        "expiresAt": "2027-03-05T19:46:23Z"
+      },
+      {
+        "id": 15950513347,
+        "name": "sealed-dependencies-full",
+        "sha256": "7d4da91886ee4986c1b88ce5e5a93f42ba1342a86621971ea9528178fd3c2f14",
+        "bytes": 25096,
+        "expiresAt": "2027-03-05T19:46:23Z"
+      },
+      {
+        "id": 15950360996,
+        "name": "dependency-icons-diagnostics",
+        "sha256": "c10a9f673b30960270c5a5e43cd1d384ac5dc3c27fb827c8f236cdbe4a083d64",
+        "bytes": 1350397,
+        "expiresAt": "2027-01-04T19:54:11Z"
+      },
+      {
+        "id": 15950358677,
+        "name": "vcpkgsrc-102b94f44d3aa4dbbd1d06fd-b6b34c52e672e810d339db14e0c10b5b6f5f67a30d8d05cdac5d8cb4d82f78d5",
+        "sha256": "91a796ef707f7f485cb12aec70ca4499bb7e2e33022e3c15b75da25127df9238",
+        "bytes": 1670739,
+        "expiresAt": "2027-03-05T19:46:23Z"
+      },
+      {
+        "id": 15950322318,
+        "name": "vcpkgsrc-102b94f44d3aa4dbbd1d06fd-eee13d0aaac1e78faad5eff34a3b3c7610bf9f0322bd1eb0d717f61788323d7e",
+        "sha256": "7eeeda777bb7a8576a56539f6781390f641126a4bd918806a3ed9d491ae017a0",
+        "bytes": 189112,
+        "expiresAt": "2027-03-05T19:46:23Z"
+      },
+      {
+        "id": 15950242551,
+        "name": "vcpkgsrc-102b94f44d3aa4dbbd1d06fd-19b39acc37ec67a344fe0f080201c2c64d04d2a3d0c7dfa84955033f1016983b",
+        "sha256": "a18ff595b027b078b8541db3fea963f50cf382486eb52630c55270592ee4d490",
+        "bytes": 457120,
+        "expiresAt": "2027-03-05T19:46:23Z"
+      },
+      {
+        "id": 15950220762,
+        "name": "dependency-base-statement",
+        "sha256": "25fb7b9275e3ef1fac132fff31421eb54098274ffe41f10fa7cc578fac9b2a7e",
+        "bytes": 15152,
+        "expiresAt": "2027-03-05T19:46:23Z"
+      },
+      {
+        "id": 15950196445,
+        "name": "sealed-dependencies-base",
+        "sha256": "ec3cd8a89a066a466d7019fce5e23d58f6c555279759d04cbac33dd24a7c7a02",
+        "bytes": 22382,
+        "expiresAt": "2027-03-05T19:46:23Z"
+      },
+      {
+        "id": 15950162691,
+        "name": "vcpkgsrc-102b94f44d3aa4dbbd1d06fd-499e3067b91e53675eead7a54a3cd771c30939d04d03b4e67f12167484e290f2",
+        "sha256": "0e5e964f0107a24bb1dc45aed99fa3a9ce83ca6142b363759b93e1d53ef5db16",
+        "bytes": 1744596,
+        "expiresAt": "2027-03-05T19:46:23Z"
+      },
+      {
+        "id": 15950157422,
+        "name": "vcpkgsrc-102b94f44d3aa4dbbd1d06fd-6d6db328a02ae3bb0b1e6944aeef8dfe44cd6b55ab59b1708bbf0400f5759cb5",
+        "sha256": "1c0c8f935b871ec50588850dba17bb45b080100a3ce9fc40ea27e08d5aed3048",
+        "bytes": 38795982,
+        "expiresAt": "2027-03-05T19:46:23Z"
+      },
+      {
+        "id": 15950134944,
+        "name": "vcpkgsrc-102b94f44d3aa4dbbd1d06fd-524ca79ee653fa36d4644ce66a5c0825930ee2550ff1d0987e703a66fd6c61ec",
+        "sha256": "9615ff6fc11935f00d7d4979d792e814b1eb6609e927a458c2c5d7bc4b8b7fdf",
+        "bytes": 10228042,
+        "expiresAt": "2027-03-05T19:46:23Z"
+      },
+      {
+        "id": 15949519870,
+        "name": "sealed-dependencies-icons",
+        "sha256": "3a635220399e909a744214153cfd48cef8389e9082dc721502dc72958e158759",
+        "bytes": 22823,
+        "expiresAt": "2027-03-05T19:46:23Z"
+      },
+      {
+        "id": 15949279839,
+        "name": "dependency-base-diagnostics",
+        "sha256": "23d54493678416bcd85bb9ca98c30f4427e3c887cb6ba2f85526262f7c590919",
+        "bytes": 102143,
+        "expiresAt": "2027-01-04T19:49:37Z"
+      }
+    ],
+    "status": "Verified and preserved dependencies only. New native application compilation, upstream tests, MSI verification and combined evidence remain pending.",
+    "localVerificationDigests": {
+      "local-package-verification.json": "00fbe6f8a8508fb5538725dc0549e3841b050bb3b8c9bf94516a1f6a5dda657e",
+      "source-coverage-preflight.json": "ed027bae3e2453064e62feb6653af114ca598fbf5259fa4e0fbb20fc11102f5b",
+      "warm-job.log": "19b014dd96c00f0bd90a35244aa05889a89eea7b4c467c241821f242e7ece7f3"
+    },
+    "sourceResourcesVerified": 17
   }
 }

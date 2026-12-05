@@ -7,44 +7,84 @@ production approval. No installer publication is authorized.
 
 ## Resume status — 2026-12-05
 
-- Historical MSI/checkpoint/evidence and all 24 foundation packages remain
-  preserved locally. Foundation verification 47542542734 passed native ABI-only
-  installation, compiler/architecture/mitigation checks and crypto/SQL/zlib probes;
-  its separate attestation was verified locally.
-- Qt Base run [47543426472](https://github.com/wicksense/nextcloud-desktop-arm64/actions/runs/47543426472)
-  **passed base and seal-base**. Its one newly compiled package is Qt 6.11.3#1;
-  all 24 foundation packages were restored. Native build/preflight time was
-  1,311.15 seconds (21m51s), mean CPU use 90.15%, minimum available memory 11.26 GiB.
-- The Qt package, diagnostics, manifest, signature bundle and job logs are
-  preserved locally. Artifact and inner-package SHA-256 match the attested
-  manifest. Full ref, exact commit, signer workflow, GitHub-hosted identity and
-  run/attempt invocation were independently verified. All 71 Qt PE images are
-  ARM64 with ASLR/high-entropy-ASLR/DEP/CFG. Qt's own SPDX 2.x document is present
-  with 110 package entries; that is not a completed application SBOM or license audit.
-- [dependencies.lock.json](../../config/dependencies.lock.json) selects both
-  verified producers by exact run/commit/namespace/workflow. Keep both: the Base
-  seal records restored foundation materials but emits only its newly compiled
-  Qt package. No failed-run exception or wildcard namespace is used. Immutable
-  artifact IDs/digests and local locations are in
+- [Dependency run 47561503685](https://github.com/wicksense/nextcloud-desktop-arm64/actions/runs/47561503685)
+  passed Base, SVG/icons, parallel QML/Qt5Compat and remainder compilation, all
+  four independent sealing jobs and the fresh-runner complete-graph cache-only
+  verification. Base restored the existing 25 foundation/Qt Base packages;
+  only the remaining 14 binary packages compiled. No features were disabled.
+- The exact main commit `ffe2d33f834151e9afaea692d646ab881917f29f`, signer
+  workflow, hosted runner and run/attempt invocation were independently verified
+  for all four signatures with official GitHub CLI. Individual successful jobs
+  were checked through the API. Warm verification is corroborated by its actual
+  successful job and command log, not a separately signed warm attestation.
+- All 42 run artifacts (751,344,064 bytes), including packages, sources, seals,
+  signature bundles and diagnostics, are now preserved locally with matching
+  outer SHA-256. All 65 inherited source artifacts (677,287,945 bytes) are also
+  local. Every signed inner package/source digest was checked across the complete
+  graph: 39 binary packages and 79 source artifacts. Existing installer/checkpoint,
+  foundation and Qt Base copies remain intact. An independent offline backup
+  remains necessary; these VM copies have no Actions expiry.
+- Non-executing inspection of every package found 355 native ARM64 PE images.
+  ASLR/high-entropy-ASLR/DEP pass, with CFG on every executable-code image;
+  the two ICU data-only images use the existing structural applicability check.
+  All six restored stage compiler/configuration identities match the actual
+  fresh native runner. Supplier metadata includes 39 vcpkg SBOMs and 10 native
+  Qt SPDX documents. These are dependency checks, not a completed payload SBOM.
+- Warm verification forbade source fallback and restored all 39 packages.
+  Download/signature/package restoration took 217.73 seconds; vcpkg installation
+  took 31.18 seconds, including 17 seconds restoring its package archives. The
+  complete-manifest native verification portion took 72.05 seconds. These are
+  measured warm stages, not a predicted client-build duration or a reproducibility
+  claim. CPU/memory and individual stage diagnostics are retained.
+- [dependencies.lock.json](../../config/dependencies.lock.json) now selects the
+  complete successful graph ahead of both verified foundation/Base parents.
+  Keep all three producers: seals emit only newly produced outputs and do not
+  recursively restore their materials. No wildcard or failed-run exception is used.
+  Immutable IDs, signature/statement digests and local evidence locations are in
   [baseline-preservation.json](baseline-preservation.json).
-- The existing dependency workflow now resumes with a cache-only Base gate,
-  then SVG/icon verification. After its seal, QML/shader tools/Qt5Compat and the
-  remaining independent libraries run in parallel. Both seals are prerequisites
-  for the complete-graph cache-only warm gate. Completed packages remain persisted
-  individually. No new jobs, service, cache provider or application changes were added.
-- Local validation passes 51 Python tests, PowerShell syntax/native-helper
-  compilation, real phase-selector checks and actionlint. The phase tests prove
-  every original root/default/feature is preserved, Qt Base inputs are identical,
-  and the parallel roots overlap only in already-cached inputs. Native execution
-  of this revised graph remains pending.
-- At the owner's explicit request, Prevent self-review is disabled. Mandatory
-  owner approval, disabled administrator bypass and main-only deployments remain.
-  Publication policy now approves exact earlier candidate bytes from main ancestry;
-  mocked positive/negative tests pass. Both release flags remain false and no
-  publication workflow or installer release has been triggered.
-- Next: dispatch the remaining dependency stages, record the run ID locally and
-  hand off. The new application/tests/MSI, complete source/SBOM/provenance/notices,
-  physical-device/migration testing and explicit approval are still outstanding.
+- Local source-resource validation found an evidence-only blocker: Meson's SPDX
+  lists a standalone COPYING resource, while caching retained its source tarball.
+  The exact SHA-512 matches the tarball's original COPYING member. Installed
+  copyright is reformatted/combined and does **not** match, so it cannot substitute.
+  Evidence assembly now reads regular archive members without extracting their
+  paths, retains only an exact SPDX SHA-512 match under downloads, and includes
+  that supplemental file in the existing source bundle. Missing/altered resources
+  still fail. The production parser passed all 39 actual supplier SBOMs and all
+  17 HTTPS/SHA-512 resources against captured verified archives. The archive-level
+  source provenance and all original archives remain retained.
+- Local validation passes 57 Python tests, including captured Meson SPDX metadata,
+  exact-hash TAR/ZIP resource retention, changed/missing resource rejection and
+  path isolation. PowerShell syntax/native-helper compilation, phase-selector
+  checks and actionlint also pass. No dependency recipes/compiler configuration,
+  application logic, upstream tests or workflow architecture changed.
+- Prevent self-review remains disabled for the sole maintainer; mandatory owner
+  approval, disabled administrator bypass and main-only deployment remain.
+  Exact-candidate promotion policy remains enforced. Both release approval flags
+  remain false, and no publication workflow or installer release was triggered.
+
+## Next application candidate — handoff
+
+After the reviewed cache lock is merged, dispatch the existing Native ARM64 build
+workflow on protected main with the pinned official Nextcloud 35.0.5 source and
+`source_only=false`. It requires the complete sealed cache and matching native
+compiler fingerprints; a missing ABI fails instead of recompiling dependencies.
+The official libp11 integration and application/test/shell/MSI targets still compile.
+No additional build service, cache provider or workflow is introduced.
+
+Expected stages are native client compilation; a separately sealed compiled
+checkpoint; the full upstream CTest suite on a fresh ARM64 runner; independent MSI
+packaging; complete payload/import/mitigation/version and actual install/offscreen
+startup/uninstall checks; combined CycloneDX/schema/runtime ownership validation;
+corresponding-source/notices and checksums; and GitHub provenance attestation for
+the verified evidence ZIP. Failures remain visible and prevent a verified candidate;
+completed dependencies and a successful compiled checkpoint remain reusable.
+
+The launch ID is recorded locally after dispatch. Do not poll a long compilation
+in this session. Subsequent work is to verify and preserve the candidate evidence,
+triage actual failures with targeted stages, obtain independent security re-review,
+and perform the [physical-device and migration checklist](../testing.md). None of
+these new application/installer/device checks is claimed passed here. No release
+publication is authorized; the historical working MSI remains evaluation-only.
 
 ## Dependency relationships and parallel execution
 
@@ -98,14 +138,14 @@ missing cryptographic provenance.
 | --- | --- | --- |
 | F-01 GitHub enforcement | Valid for distribution; repo settings were independently confirmed empty. Add main PR/check/force-push/deletion protections, tag protections, SHA pin policy and a fail-closed release environment. | Public-repository rulesets/reviewers require admin access, which is available, and no paid upgrade. Independent human review and account 2FA cannot be supplied by build code. Settings changes and limitations recorded below. |
 | F-02 real-device behaviour | Valid; upstream tests are meaningful but do not replace device/live-server tests. Retain full CTest output and enumerate QTest skips. | Historical 104 test executables passed; internal skips exist. Physical login, credential persistence, live sync, Explorer/VFS, interruption, uninstall and migration remain unperformed and block personal production approval. |
-| F-03 failed-run exceptions | Valid provenance gap; cache-versus-installed count corrected above. Remove legacy snapshots, namespace exceptions and empty boundary marker. Verify actual successful individual compilation jobs plus signed output manifests. | No historical binary is silently promoted. Qt update and CFG flags require new ABIs; new stages must pass, be sealed and be selected by immutable run/commit lock. A later unrelated failure does not invalidate a successful sealed stage. |
+| F-03 failed-run exceptions | Valid provenance gap; cache-versus-installed count corrected above. Remove legacy snapshots, namespace exceptions and empty boundary marker. Verify actual successful individual compilation jobs plus signed output manifests. | No historical binary is silently promoted. New Qt/CFG ABIs passed compilation, separate sealing and fresh-runner cache-only verification; all three accepted producers are locked by immutable run/commit. A later unrelated failure does not invalidate a successful sealed stage. |
 | F-04 persistent poisoning | Valid threat; hashes alone cannot prove correspondence to source. Replace newest-wins selection with explicit producer locks and verify full-ref/source-commit/workflow/run attestations plus archive/package digests and compiler fingerprints. | Compilers receive no artifact/API/OIDC credentials. Separate Ubuntu sealing jobs have OIDC permission and execute no built code. Same-user processes on a compromised runner remain an inherent trust boundary; attestations do not prove a supplier/runner benign. Completed packages persist individually, with unsealed failed-stage output quarantined. |
 | F-05 missing evidence/retention | Valid. Original evidence preserved locally. Public install/download recommendations removed. Candidate must carry complete source, SBOMs, notices and signed build identities. | Original MSI remains evaluation-only. New evidence assembly and offline verification must actually pass before claiming completion. Local preservation alone is not a durable public source offer. |
-| F-06 Qt | Valid and incomplete: newer advisories exist. Move to 6.11.3 plus official post-release backports, retaining the HSTS fix; preserve non-Qt registry pins. | The exact Windows recipe sequence passes strict checks against checksum-verified source; redundant fixes are proven included by official Qt tag ancestry. Qt Base compilation/preflight and package inspection passed; remaining modules, full tests and installed runtime version still required. See security update analysis below. |
+| F-06 Qt | Valid and incomplete: newer advisories exist. Move to 6.11.3 plus official post-release backports, retaining the HSTS fix; preserve non-Qt registry pins. | The exact Windows recipe sequence passes strict checks against checksum-verified source; redundant fixes are proven included by official Qt tag ancestry. All Qt module compilation, package inspection and fresh-runner complete-graph cache-only verification passed; full client tests and installed runtime version remain required. See security update analysis below. |
 | F-07 tag called main | Valid latent bypass. Compare full refs; signed seals require refs/heads/main and exact source commit, and producer commits must be ancestors of main. | Regression covers refs/tags/main. Active rulesets prohibit a main tag and protect the main branch. |
 | F-08 attestations vs approval | Valid documentation/consumer ambiguity. Attestation is build identity, never owner approval. Candidate status and source lock must be checked separately; publication stays disabled. | Strict signer workflow/full-ref/exact-source verification required. A successful candidate is not an approved release. |
 | F-09 payload | Valid overbroad copying; static imports alone do not establish absence of dynamic use. Replace blanket DLL copying with deployment/import closure and explicit dynamic runtime components. | Keep upstream functionality, including TLS/PKCS#11, QML, translations and shader support. Record deliberate inclusions; validate installed startup and imports after trimming. |
-| F-10 CFG | Valid hardening gap. Add /guard:cf to dependency triplet, libp11 and application/shell compiler/link flags. | Local inspection confirms CFG on all code images in the 24 foundation packages and all 71 Qt Base PE images. Data-only applicability is proven structurally, never by filename. Native verification and the new full payload remain required; supplier custom actions are audited too. |
+| F-10 CFG | Valid hardening gap. Add /guard:cf to dependency triplet, libp11 and application/shell compiler/link flags. | Local inspection of all 39 dependency packages confirms ARM64 and CFG on every code image among 355 PEs. Data-only applicability is proven structurally, never by filename. Native verification and the new full payload remain required; supplier custom actions are audited too. |
 | F-11 installer identity/upgrade | Valid automatic replacement; ProductName already says Unofficial, but Manufacturer and shared UpgradeCode need correction. Use distinct MSI upgrade identity and prevent concurrent official installations. | Configuration identity may remain compatible, but migration requires explicit uninstall and device validation. No claim of x64/VFS migration safety; reverse installation behaviour must also be checked. |
 | F-12 WiX replacements | Valid fail-open risk. Register transformations or assert exact match counts and inspect resulting MSI properties. | Architecture, scope, update policy, independent identity, upgrade rules and installer version must be checked. Remove or justify suppressed WiX warning. |
 | F-13 candidate automation | Valid prediction, not observed failure. Deduplicate candidates using a durable branch before compiling; explicitly configure PR permissions. | No daily full retry loop. Daily discovery remains separate from promotion; candidate test failure stays visible. |
@@ -161,14 +201,15 @@ made. Other runtime dependency advisories must be checked against the actual SBO
 
 ## Next native checks and why they are targeted
 
-Foundation and Qt Base are verified and retained. The next workflow verifies
-those cached inputs without compiling them, builds SVG, then compiles independent
-QML and remaining-library branches in parallel before a fresh complete-graph
-cache-only verification. Current upstream features/defaults are preserved. Only
-new package ABIs compile; patch failures, tests and signature/hash failures still
-stop their respective stages. Application compilation and MSI validation follow
-only after the graph passes. Packaging/evidence fixes can reuse sealed compiled
-checkpoints when their compilation inputs still match.
+The full dependency graph now passes cache-only verification and is pinned with its
+foundation/Base parents. The next workflow compiles only the application and its
+source-built integration targets, preserving all upstream tests. It independently
+seals the compiled checkpoint before testing or packaging. Test, MSI or evidence
+failures can therefore be diagnosed from retained compilation outputs instead of
+repeating source dependency builds. The Meson source-resource correction was
+validated locally against actual sealed outputs before another native application
+attempt. Packaging/evidence fixes can reuse sealed compiled checkpoints when
+their compilation inputs still match.
 
 ## Repository settings and usable sole-maintainer release approval
 

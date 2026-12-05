@@ -1,11 +1,14 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 import importlib.util
+import hashlib
+import io
 import json
 import pathlib
 import sys
 import tarfile
 import tempfile
 import unittest
+import zipfile
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'scripts'))
@@ -17,6 +20,91 @@ spec.loader.exec_module(checkpoint)
 spec = importlib.util.spec_from_file_location('completed_packages', ROOT / 'scripts/verify-dependency-packages.py')
 completed_packages = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(completed_packages)
+spec = importlib.util.spec_from_file_location('make_evidence', ROOT / 'scripts/make-evidence.py')
+make_evidence = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(make_evidence)
+
+
+class SourceResourceTests(unittest.TestCase):
+    def test_captured_meson_sbom_requires_the_separately_listed_notice(self):
+        captured = json.loads((ROOT / 'tests/fixtures/meson-source-resources.json').read_text())
+        self.assertEqual([p['name'] for p in captured['packages']],
+                         ['meson-1.12.1-COPYING', 'meson-1.12.1.tar.gz'])
+        with tempfile.TemporaryDirectory() as directory:
+            root = pathlib.Path(directory)
+            supplier = root / 'deps/arm64-native/share/vcpkg-tool-meson/vcpkg.spdx.json'
+            supplier.parent.mkdir(parents=True)
+            supplier.write_text(json.dumps(captured))
+            with self.assertRaisesRegex(ValueError, 'meson-1.12.1-COPYING'):
+                make_evidence.source_materials(root, [supplier])
+
+    def fixture(self, root, contents=b'license notice\n'):
+        supplier = root / 'deps/arm64-native/share/meson/vcpkg.spdx.json'
+        supplier.parent.mkdir(parents=True)
+        checksum = hashlib.sha512(contents).hexdigest()
+        supplier.write_text(json.dumps({'packages': [{'name': 'meson-COPYING',
+            'downloadLocation': 'https://example.invalid/pinned/COPYING',
+            'checksums': [{'algorithm': 'SHA512', 'checksumValue': checksum}]}]}))
+        return supplier, checksum
+
+    def test_exact_archived_notice_is_retained_inside_source_bundle_downloads(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = pathlib.Path(directory)
+            supplier, checksum = self.fixture(root)
+            (root / 'downloads').mkdir()
+            with tarfile.open(root / 'downloads/meson.tar.gz', 'w:gz') as archive:
+                entry = tarfile.TarInfo('meson/COPYING')
+                entry.size = len(b'license notice\n')
+                archive.addfile(entry, io.BytesIO(b'license notice\n'))
+            materials = make_evidence.source_materials(root, [supplier])
+            self.assertEqual(len(materials), 1)
+            record = materials[0]
+            self.assertEqual(record['sha512'], checksum)
+            self.assertEqual(record['retainedFrom'], 'downloads/meson.tar.gz!meson/COPYING')
+            self.assertEqual(record['path'], 'downloads/supplier-resources/' + checksum)
+            self.assertEqual((root / record['path']).read_bytes(), b'license notice\n')
+
+    def test_same_name_wrong_bytes_and_missing_resources_are_rejected(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = pathlib.Path(directory)
+            supplier, _ = self.fixture(root)
+            (supplier.parent / 'copyright').write_bytes(b'altered license notice\n')
+            (root / 'downloads').mkdir()
+            with zipfile.ZipFile(root / 'downloads/source.zip', 'w') as archive:
+                archive.writestr('meson/COPYING', b'altered license notice\n')
+            with self.assertRaisesRegex(ValueError, 'Missing corresponding source'):
+                make_evidence.source_materials(root, [supplier])
+
+    def test_zip_notice_is_matched_by_digest_without_extracting_member_path(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = pathlib.Path(directory)
+            supplier, _ = self.fixture(root)
+            (root / 'downloads').mkdir()
+            with zipfile.ZipFile(root / 'downloads/source.zip', 'w') as archive:
+                archive.writestr('../outside/COPYING', b'license notice\n')
+            record = make_evidence.source_materials(root, [supplier])[0]
+            self.assertEqual((root / record['path']).read_bytes(), b'license notice\n')
+            self.assertFalse((root / 'outside').exists())
+
+    def test_existing_verified_archive_needs_no_supplement(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = pathlib.Path(directory)
+            supplier, _ = self.fixture(root)
+            (root / 'downloads').mkdir()
+            (root / 'downloads/source.tar.gz').write_bytes(b'license notice\n')
+            record = make_evidence.source_materials(root, [supplier])[0]
+            self.assertEqual(record['path'], 'downloads/source.tar.gz')
+            self.assertNotIn('retainedFrom', record)
+
+    def test_invalid_resource_digest_is_rejected(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = pathlib.Path(directory)
+            supplier, _ = self.fixture(root)
+            document = json.loads(supplier.read_text())
+            document['packages'][0]['checksums'][0]['checksumValue'] = '../../outside'
+            supplier.write_text(json.dumps(document))
+            with self.assertRaisesRegex(ValueError, 'Invalid source-resource SHA-512'):
+                make_evidence.source_materials(root, [supplier])
 
 
 class CompilationEvidenceTests(unittest.TestCase):
