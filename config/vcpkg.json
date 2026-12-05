@@ -36,6 +36,7 @@
     "qtsvg",
     "qtwebsockets",
     "qt5compat",
+    "qttranslations",
     {
       "name": "qttools",
       "default-features": false,
@@ -101,6 +102,10 @@
     },
     {
       "name": "qtlanguageserver",
+      "version": "6.11.3"
+    },
+    {
+      "name": "qttranslations",
       "version": "6.11.3"
     }
   ]

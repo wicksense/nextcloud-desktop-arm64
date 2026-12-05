@@ -96,6 +96,22 @@ class CacheSecurityTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 cache.extract_package(artifact, root / 'packages', 'a' * 64)
 
+    def test_inner_package_traversal_and_case_collisions_are_rejected(self):
+        abi = 'a' * 64
+        with tempfile.TemporaryDirectory() as directory:
+            root = pathlib.Path(directory)
+            for names in [['../outside.dll'], ['bin/a.dll', 'bin/A.dll'], ['C:/outside.dll']]:
+                inner = io.BytesIO()
+                with zipfile.ZipFile(inner, 'w') as z:
+                    z.writestr('CONTROL', f'Architecture: arm64-native\nAbi: {abi}\n')
+                    for name in names:
+                        z.writestr(name, b'synthetic')
+                artifact = root / 'artifact.zip'
+                with zipfile.ZipFile(artifact, 'w') as z:
+                    z.writestr(abi + '.zip', inner.getvalue())
+                with self.assertRaisesRegex(ValueError, 'Unsafe package'):
+                    cache.extract_package(artifact, root / 'cache', abi)
+
     def test_failed_later_stage_does_not_hide_successful_compilation(self):
         stage = cache.stage_module()
         jobs = [{'name':'base','run_attempt':1,'conclusion':'success',
@@ -113,7 +129,9 @@ class CacheSecurityTests(unittest.TestCase):
         statement = {'schema':1, 'identity':{'repository':'owner/repo',
             'workflow':'.github/workflows/build-dependencies.yml','ref':'refs/heads/main',
             'commit':'a' * 40,'run':17,'attempt':1,'stage':'base','namespace':'b' * 24},
-            'toolchain':{'compilerFiles':{'cl.exe':'c' * 64}},'inputsSha256':'d' * 64}
+            'toolchain':{'compilerFiles':{'cl.exe':'c' * 64}},'inputs':{'namespace':'b' * 24}}
+        import hashlib
+        statement['inputsSha256'] = hashlib.sha256(json.dumps(statement['inputs'], sort_keys=True).encode()).hexdigest()
         stage.validate_identity(statement, run, 'base', 'owner/repo', 'b' * 24)
         for key, value in [('ref','refs/tags/main'),('commit','e' * 40),('run',18),
                            ('attempt',2),('namespace','f' * 24),('repository','attacker/repo')]:

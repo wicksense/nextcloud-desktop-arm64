@@ -24,6 +24,15 @@ def main():
     lock = json.loads(pathlib.Path('config/versions.json').read_text())
     if not lock['policy']['releaseApproved']:
         raise ValueError('Release approval flag is false. Finish validation and review the lock first.')
+    approval = json.loads(pathlib.Path('config/release-approval.json').read_text())
+    if not approval['approved'] or str(approval['candidateRun']) != run_id or not approval['ownerApproval']:
+        raise ValueError('Explicit approval of this exact candidate has not been recorded.')
+    device = approval['deviceValidationRecord']
+    if not device or not re.fullmatch(r'docs/audit/[A-Za-z0-9_.-]+\.json', device):
+        raise ValueError('A reviewed physical-device validation record is required.')
+    validation = json.loads(pathlib.Path(device).read_text())
+    if validation.get('result') != 'passed' or validation.get('installerSha256') != approval['installerSha256']:
+        raise ValueError('Device validation does not cover the approved installer.')
     environment = api(f'repos/{repository}/environments/release')
     reviewers = [r for r in environment['protection_rules'] if r['type'] == 'required_reviewers']
     if not reviewers or not reviewers[0].get('reviewers') or not reviewers[0].get('prevent_self_review'):
@@ -41,7 +50,8 @@ def main():
     run('gh', 'run', 'download', run_id, '--repo', repository, '--name', 'native-arm64-installer', '--dir', str(destination))
     bundle = destination / 'verified-build.zip'
     run('gh', 'attestation', 'verify', str(bundle), '--repo', repository,
-        '--signer-workflow', repository + '/.github/workflows/build-arm64.yml')
+        '--signer-workflow', repository + '/.github/workflows/build-arm64.yml',
+        '--source-ref', 'refs/heads/main', '--source-digest', info['head_sha'], '--deny-self-hosted-runners')
     with zipfile.ZipFile(bundle) as archive:
         names = archive.namelist()
         if len(set(names)) != len(names) or any(pathlib.PurePosixPath(n).is_absolute() or '..' in pathlib.PurePosixPath(n).parts or '\\' in n for n in names):
@@ -58,6 +68,14 @@ def main():
         if checked | {'SHA256SUMS.txt'} != set(names):
             raise ValueError('Unhashed artifact content')
         source = json.loads(archive.read('source-lock.json').decode('utf-8-sig'))
+        if source.get('candidate') is not False:
+            raise ValueError('An unapproved upstream candidate cannot be published')
+        status = json.loads(archive.read('build-status.json'))
+        if status['sourceCandidate'] or not status['releaseApproved']:
+            raise ValueError('The bundle is not an approved-source publication build')
+        installer = f'Nextcloud-{lock["upstream"]["version"]}-Unofficial-arm64.msi'
+        if approval['upstreamCommit'] != source['commit'] or hashlib.sha256(archive.read(installer)).hexdigest() != approval['installerSha256']:
+            raise ValueError('Approval does not identify these exact installer bytes')
         if any(source[k] != lock['upstream'][k] for k in ('repository', 'tag', 'commit', 'version')):
             raise ValueError('Build does not match the approved upstream lock')
         verification = json.loads(archive.read('verification.json').decode('utf-8-sig'))

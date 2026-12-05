@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "manufacturer": "wicksense (unofficial ARM64)",
+  "upgradeCode": "{F8329966-FE03-578F-8D96-740A78CDAEBC}",
+  "officialUpgradeCode": "{FD2FCCA9-BB8F-4485-8F70-A0621B84A7F4}",
+  "installDirectory": "Nextcloud Unofficial ARM64",
+  "coinstallation": false,
+  "automaticOfficialReplacement": false,
+  "installationRegistryKey": "Software\\wicksense\\NextcloudARM64"
+}

@@ -35,6 +35,16 @@ public sealed class MsiInspection : IDisposable
             return text.ToString();
         } finally { MsiCloseHandle(summary); }
     }
+    public int MinimumInstallerVersion() {
+        uint summary;
+        Check(MsiGetSummaryInformation(database, null, 0, out summary));
+        try {
+            uint size = 1024, type; int value;
+            var text = new StringBuilder((int)size + 1);
+            Check(MsiSummaryInfoGetProperty(summary, 14, out type, out value, IntPtr.Zero, text, ref size));
+            return value;
+        } finally { MsiCloseHandle(summary); }
+    }
     public List<string[]> Rows(string sql, uint columns) {
         uint view; Check(MsiDatabaseOpenView(database, sql, out view));
         var rows = new List<string[]>();

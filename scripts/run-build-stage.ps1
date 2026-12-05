@@ -16,6 +16,13 @@ try {
         $checkpoint.imageVersion -cne $env:ImageVersion) {
         throw 'Compiled checkpoint compilation inputs, paths or toolchain differ; do not reuse it on this runner.'
     }
+    if ((Get-FileHash "$WorkDir/logs/toolchain-identity.json" -Algorithm SHA256).Hash.ToLowerInvariant() -cne $checkpoint.toolchainIdentitySha256 -or
+        ($checkpoint.dependencyRestoreSha256 -and
+         (Get-FileHash "$WorkDir/logs/cache-restore.json" -Algorithm SHA256).Hash.ToLowerInvariant() -cne $checkpoint.dependencyRestoreSha256)) {
+        throw 'Checkpoint dependency or toolchain evidence changed.'
+    }
+    Get-ToolchainIdentity | ConvertTo-Json -Depth 6 | Set-Content "$WorkDir/logs/current-toolchain-identity.json"
+    Invoke-Checked python @("$PSScriptRoot/stage-provenance.py",'--compare-toolchains',"$WorkDir/logs/toolchain-identity.json","$WorkDir/logs/current-toolchain-identity.json")
     $prefix = "$WorkDir/deps/arm64-native"
     $env:PATH = "$prefix/bin;$prefix/tools/Qt6/bin;$env:PATH"
     $env:QT_PLUGIN_PATH = "$prefix/Qt6/plugins"
@@ -28,7 +35,8 @@ try {
             $env:PATH = "$WorkDir/client-build/bin;$env:PATH"
             try {
                 Invoke-Checked ctest @('--test-dir',"$WorkDir/client-build",'--output-on-failure','--timeout','300',
-                    '--no-tests=error','--output-junit',"$WorkDir/logs/ctest.xml")
+                    '--no-tests=error','--test-output-size-passed','10485760','--test-output-size-failed','10485760',
+                    '--output-log',"$WorkDir/logs/ctest-complete.log",'--output-junit',"$WorkDir/logs/ctest.xml")
             } catch {
                 $ctestFailure = $_
                 $failedTests = "$WorkDir/client-build/Testing/Temporary/LastTestsFailed.log"

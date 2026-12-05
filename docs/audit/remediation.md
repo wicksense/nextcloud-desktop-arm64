@@ -35,7 +35,7 @@ missing cryptographic provenance.
 | F-03 failed-run exceptions | Valid provenance gap; cache-versus-installed count corrected above. Remove legacy snapshots, namespace exceptions and empty boundary marker. Verify actual successful individual compilation jobs plus signed output manifests. | No historical binary is silently promoted. Qt update and CFG flags require new ABIs; new stages must pass, be sealed and be selected by immutable run/commit lock. A later unrelated failure does not invalidate a successful sealed stage. |
 | F-04 persistent poisoning | Valid threat; hashes alone cannot prove correspondence to source. Replace newest-wins selection with explicit producer locks and verify full-ref/source-commit/workflow/run attestations plus archive/package digests and compiler fingerprints. | Compilers receive no artifact/API/OIDC credentials. Separate Ubuntu sealing jobs have OIDC permission and execute no built code. Same-user processes on a compromised runner remain an inherent trust boundary; attestations do not prove a supplier/runner benign. Completed packages persist individually, with unsealed failed-stage output quarantined. |
 | F-05 missing evidence/retention | Valid. Original evidence preserved locally. Public install/download recommendations removed. Candidate must carry complete source, SBOMs, notices and signed build identities. | Original MSI remains evaluation-only. New evidence assembly and offline verification must actually pass before claiming completion. Local preservation alone is not a durable public source offer. |
-| F-06 Qt | Valid and incomplete: newer advisories exist. Move to 6.11.3 plus official post-release backports, retaining the HSTS fix; preserve non-Qt registry pins. | All selected patches applied to checksum-verified official 6.11.3 module source locally. Native compilation, full tests and installed runtime version still required. See security update analysis below. |
+| F-06 Qt | Valid and incomplete: newer advisories exist. Move to 6.11.3 plus official post-release backports, retaining the HSTS fix; preserve non-Qt registry pins. | The exact Windows recipe sequence passes strict checks against checksum-verified source; redundant fixes are proven included by official Qt tag ancestry. Native compilation, full tests and installed runtime version still required. See security update analysis below. |
 | F-07 tag called main | Valid latent bypass. Compare full refs; signed seals require refs/heads/main and exact source commit, and producer commits must be ancestors of main. | Regression covers refs/tags/main. Tag creation restriction and protected branch still required. |
 | F-08 attestations vs approval | Valid documentation/consumer ambiguity. Attestation is build identity, never owner approval. Candidate status and source lock must be checked separately; publication stays disabled. | Strict signer workflow/full-ref/exact-source verification required. A successful candidate is not an approved release. |
 | F-09 payload | Valid overbroad copying; static imports alone do not establish absence of dynamic use. Replace blanket DLL copying with deployment/import closure and explicit dynamic runtime components. | Keep upstream functionality, including TLS/PKCS#11, QML, translations and shader support. Record deliberate inclusions; validate installed startup and imports after trimming. |
@@ -52,10 +52,20 @@ missing cryptographic provenance.
 
 Qt 6.11.3 is the final 6.11 patch release. Staying in that series minimizes changes
 to the working upstream 35.0.5 build and existing vcpkg recipe/features. Merely
-changing 6.11.2 to 6.11.3 is insufficient. Qt publishes official 6.11 backports
-for later issues; these are retained verbatim, with source URL, archive/member
-provenance and SHA-256 in the patch register. The HSTS erase/use correction still
-applies to the official 6.11.3 source.
+changing 6.11.2 to 6.11.3 is insufficient. Qt publishes official 6.11 backports; only fixes absent from the selected release
+are applied. Four dependency patches remain: HSTS, two HTTP response limit fixes,
+and the VectorImage fix. Twenty downloaded backports are already present. Fifteen
+Qt5Compat and four WebSockets patch commits were individually proven ancestors of
+their official v6.11.3 tags. The SSPI fix matches the corrected release source and
+passes a reverse patch check. Their provenance is retained in the security config.
+
+The first local patch preflight was invalid: Git discovered the enclosing
+orchestration repository and skipped paths. Native vcpkg correctly rejected the
+redundant SSPI patch in run 47534529753, before compiling Qt. This was corrected
+using `--git-dir=.git --work-tree=.` and by requiring actual checked paths, with no
+skipped patches. The full Windows Qt Base recipe (26 patches) and Qt Declarative
+recipe (one patch) then applied strictly. See [qt-patch-preflight.json](qt-patch-preflight.json).
+The pipeline never suppresses a patch failure or applies fuzzy automatic repairs.
 
 Sources checked:
 
@@ -70,10 +80,9 @@ Sources checked:
 - [HTTP response limits, CVE-2026-116337](https://www.qt.io/blog/security-issue-cve-2026-116337),
   [WebSocket handshakes, CVE-2026-114369](https://www.qt.io/blog/security-advisory-cve-2026-114369),
   [VectorImage, CVE-2026-123706](https://www.qt.io/blog/security-advisory-cve-2026-123706-qt)
-  and official Qt5Compat XML/codec backports after the release are included.
+  are applied where absent. The Qt5Compat XML/codec fixes are already in the selected official tag.
 - [CVE-2026-105939 advisory](https://www.qt.io/blog/security-advisory-cve-2026-105939-qt)
-  says 6.11.3 is fixed, but its published backport still applies to the official
-  6.11.3 tarball. Retain that exact fix rather than relying on version wording.
+  is already fixed in 6.11.3; the exact published fix commit is an ancestor of the release tag.
 - [Brotli CVE-2026-111497](https://www.qt.io/blog/security-advisory-cve-2026-111497-qt)
   requires Brotli >=1.2.1; the locked system Brotli is already 1.2.1. This is a
   security-relevant reason to keep the coherent source dependency set.
@@ -81,8 +90,7 @@ Sources checked:
 Qt 6.12.1 is newer, but changing series and recipes would broaden compatibility
 work without eliminating the need to triage current advisories. CVE-2026-15037
 (XML comment/CDATA/PI serialization) is reported fixed only in 6.12.0 in the wiki;
-its applicability and any official 6.11 backport require explicit review before
-production approval. No claim that all dependencies have no vulnerabilities is
+does not apply to this client's DOM usage: the source parses PROPFIND responses and reads their fields; it does not create/serialize comment, CDATA or processing-instruction nodes from untrusted input. This is an applicability assessment, not a claim that Qt contains the fix. No claim that all dependencies have no vulnerabilities is
 made. Other runtime dependency advisories must be checked against the actual SBOM.
 
 ## Next native checks and why they are targeted
@@ -95,3 +103,73 @@ stages reuse those exact sealed packages. Only after cached dependency verificat
 passes will the application be compiled, tested and packaged. New Qt/CFG ABIs
 require compilation once; packaging or evidence fixes will reuse signed compiled
 checkpoints. There is no procedural requirement for another five-hour cold build.
+
+## Repository settings implemented
+
+GitHub confirmed these active controls on 2026-12-05:
+
+- Main ruleset 28819201 requires PRs, the GitHub Actions `portable` check, signed
+  commits, resolved review threads and an up-to-date base; force-push/deletion
+  are blocked with no bypass actors. PR #1 was merged through this path and its
+  squash commit bdf201c has a verified GitHub signature.
+- Tag rulesets 28819204/28819205 prevent a `main` tag and prevent release-tag
+  update/deletion.
+- Actions are restricted to GitHub-owned actions, SHA pinning is required, and
+  default tokens remain read-only. Candidate PR creation was deliberately enabled.
+- The `release` environment has a required owner reviewer, self-review prevention,
+  a main-branch-only deployment policy and administrator deployment bypass disabled.
+
+No paid feature, signing key, new token or authentication change was introduced.
+A one-maintainer PR can have zero independent approvals; it still needs checks
+and a signed GitHub merge. The owner cannot approve their own release dispatch.
+A second reviewer/actor is needed for a usable independent publication path.
+Administrators can still edit repository settings; these controls cannot secure
+an account against its own administrator. The API did not expose the account's
+2FA status; the owner must verify that separately.
+
+## Individual package verification instead of failed-run exceptions
+
+The generic completed-package verifier takes an explicit source producer as input,
+requires a signed commit on main, a cold source run with zero inherited binaries,
+immutable upload digests and a successful vcpkg compilation/cache-submission record
+for each selected port. It rejects Qt and any package without that positive evidence.
+It then installs those exact packages using the current pinned recipes/compiler
+with source fallback forbidden, checks native architecture/CFG, and compiles/runs
+small SHA-256, SQLite and zlib probes. Only a successful verification job can be
+sealed, on a separate runner. The original source run and later failed Qt stage
+remain explicitly recorded; the new attestation describes output verification.
+
+This is a reusable policy, with no run ID or cutoff exception in its implementation.
+It is intended to preserve the 24 finished foundation packages from 47534529753 without another source
+compile. Its first native execution is still required. Authoritative job logs contain 24 positive completion records; PowerShell transcripts omit native stdout and are not sufficient for this check. Older pre-audit cache inputs
+lack the required compiler/output records and signed producer and cannot enter this
+path. Normal cache consumers require an explicitly locked successful attestor, its
+Sigstore bundle, exact source ref/commit/run and every artifact/package digest;
+vcpkg independently selects only the exact current package ABI. A lock may select
+an earlier graph containing compatible foundation packages; this is not a wildcard
+namespace or failed-run allowlist.
+
+## Candidate evidence implementation awaiting native execution
+
+Compiled checkpoints are retained for 90 days and have a separate signed manifest
+binding the successful compilation job, upstream pin, compilation inputs,
+compiler binaries, dependency evidence and archive/artifact digests. Packaging
+changes can reuse them after full-ref/signature/digest checks, without a manually
+supplied checksum. The source bundle includes the tracked orchestration, patched
+Nextcloud tree, original recipe/overlay inputs, source archives and exact WiX source.
+The inventory maps every deployed PE by hash to an input and inventories every
+payload file, supplier SBOMs and Qt's own embedded-component SBOMs. The official
+pinned CycloneDX schema is checked offline using PowerShell; an independent local
+JSON Schema implementation also validated the bundled schema. Missing source
+archives or runtime owners fail evidence generation.
+
+Installer policy now uses an unofficial manufacturer, distinct upgrade identity,
+separate install directory/product registry key and a detect-only guard against
+official/legacy clients. The official NSIS uninstall action is removed. App account
+configuration, URL scheme and shell COM identities remain upstream's, so concurrent
+installation is unsupported. An official MSI cannot be made aware of this fork:
+explicitly uninstall either client before switching in either direction. No device
+migration has been validated. Whole-payload copying is replaced by Qt deployment,
+import closure and documented dynamic crypto libraries. Qt debugging/designer
+plugins and unreferenced test/host libraries are excluded; the offscreen test
+backend and Microsoft shader support are deliberate inclusions.

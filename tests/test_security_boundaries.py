@@ -50,6 +50,23 @@ def image(machine=ARM64, name=None, delay=False):
 
 
 class ArchitectureTests(unittest.TestCase):
+    def test_mitigation_policy_requires_every_flag(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = pathlib.Path(directory, 'client.dll')
+            data = bytearray(image())
+            struct.pack_into('<H', data, 152 + 70, 0x4160)
+            path.write_bytes(data)
+            self.assertTrue(audit(directory, require_mitigations=True)[0]['mitigations']['cfg'])
+            struct.pack_into('<H', data, 152 + 70, 0x0160)
+            path.write_bytes(data)
+            with self.assertRaisesRegex(ValueError, 'Control Flow Guard'):
+                audit(directory, require_mitigations=True)
+            for flags in (0x4140, 0x4120, 0x4060):
+                struct.pack_into('<H', data, 152 + 70, flags)
+                path.write_bytes(data)
+                with self.assertRaisesRegex(ValueError, 'ASLR/DEP'):
+                    audit(directory, require_mitigations=True)
+
     def test_machine_from_header(self):
         self.assertEqual(PE(image()).machine, ARM64)
 

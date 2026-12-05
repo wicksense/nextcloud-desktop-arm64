@@ -55,7 +55,7 @@ try {
     New-Item -ItemType Directory -Force "$WorkDir/libp11" | Out-Null
     Invoke-Checked tar @('-xzf', "$WorkDir/downloads/libp11.tar.gz", '--strip-components=1', '-C', "$WorkDir/libp11")
     Push-Location "$WorkDir/libp11/src"
-    try { Invoke-Checked nmake @('/nologo', '/f', 'Makefile.mak', "OPENSSL_DIR=$prefix", 'BUILD_FOR=WIN64', 'MACHINE=/MACHINE:ARM64 /guard:cf', 'CL=cl /guard:cf', 'all') }
+    try { Invoke-Checked nmake @('/nologo', '/f', 'Makefile.mak', "OPENSSL_DIR=$prefix", 'BUILD_FOR=WIN64', 'MACHINE=/MACHINE:ARM64 /guard:cf /HIGHENTROPYVA', 'CC=cl /guard:cf', 'all') }
     finally { Pop-Location }
     foreach ($f in @('libp11.h','p11_err.h','p11_ver.h')) { Copy-Item "$WorkDir/libp11/src/$f" "$prefix/include/" }
     foreach ($f in @('libp11','pkcs11','pkcs11prov')) {
@@ -65,6 +65,9 @@ try {
     $pc = Get-Content "$WorkDir/libp11/src/libp11.pc.in" -Raw
     $pc = $pc.Replace('@prefix@', $prefix.Replace('\','/')).Replace('@exec_prefix@','${prefix}').Replace('@libdir@','${prefix}/lib').Replace('@includedir@','${prefix}/include').Replace('@VERSION@',$lock.libp11.version).Replace('-lp11','-llibp11')
     $pc | Set-Content "$prefix/lib/pkgconfig/libp11.pc" -Encoding ascii
+
+    # Retain corresponding source and licence for supplier native WiX actions.
+    Get-PinnedRepository 'https://github.com/wixtoolset/wix.git' $lock.wix.sourceCommit "$WorkDir/wix-source"
 
     # The only NuGet inputs are the five reviewed, hash-pinned WiX packages.
     $feed = "$WorkDir/downloads/nuget"

@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+cmake_minimum_required(VERSION 3.25)
+project(foundation_probe LANGUAGES CXX)
+find_package(OpenSSL REQUIRED)
+find_package(SQLite3 REQUIRED)
+find_package(ZLIB REQUIRED)
+add_executable(foundation-probe main.cpp)
+target_compile_features(foundation-probe PRIVATE cxx_std_17)
+target_compile_options(foundation-probe PRIVATE /guard:cf)
+target_link_options(foundation-probe PRIVATE /guard:cf)
+target_link_libraries(foundation-probe PRIVATE OpenSSL::Crypto SQLite::SQLite3 ZLIB::ZLIB)
