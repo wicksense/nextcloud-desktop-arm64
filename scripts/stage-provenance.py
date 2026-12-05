@@ -52,10 +52,10 @@ def successful_stage(jobs, phase, attempt):
             and any(s['name'] == STEPS[phase] and s['conclusion'] == 'success' for s in jobs[0]['steps']))
 
 
-def verify_attestation(path, repository, commit, run_id):
+def verify_attestation(path, repository, commit, run_id, bundle):
     # Full ref and exact source digest close the branch/tag short-name ambiguity.
     result = subprocess.check_output(['gh', 'attestation', 'verify', str(path), '--repo', repository,
-        '--signer-workflow', repository + '/.github/workflows/build-dependencies.yml',
+        '--bundle', str(bundle), '--signer-workflow', repository + '/.github/workflows/build-dependencies.yml',
         '--source-ref', 'refs/heads/main', '--source-digest', commit,
         '--deny-self-hosted-runners', '--format', 'json'], text=True)
     verified = json.loads(result)

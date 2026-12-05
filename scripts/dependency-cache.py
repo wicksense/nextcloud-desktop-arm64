@@ -210,12 +210,14 @@ def restore(cache, logs, current_run_only=False):
             download(api, seals[0], temporary)
             statement_path = logs / f"dependency-{run['id']}-{phase}.json"
             with zipfile.ZipFile(temporary) as z:
-                if z.namelist() != ['dependency-stage.json'] or z.infolist()[0].file_size > 8 * 1024**2:
+                if set(z.namelist()) != {'dependency-stage.json', 'provenance.sigstore.json'} or len(z.infolist()) != 2 or any(x.file_size > 8 * 1024**2 for x in z.infolist()):
                     raise ValueError('Invalid dependency seal members')
                 statement_path.write_bytes(z.read('dependency-stage.json'))
+                bundle = statement_path.with_suffix('.sigstore.json')
+                bundle.write_bytes(z.read('provenance.sigstore.json'))
             statement = verifier.read(statement_path)
             verifier.validate_identity(statement, run, phase, api.repo, namespace())
-            proof = verifier.verify_attestation(statement_path, api.repo, run['head_sha'], run['id'])
+            proof = verifier.verify_attestation(statement_path, api.repo, run['head_sha'], run['id'], bundle)
             verifier.write(statement_path.with_suffix('.verification.json'), proof)
             stages.append({'run': run['id'], 'commit': run['head_sha'], 'stage': phase,
                            'statementSha256': sha256(statement_path), 'artifact': seals[0]['id'],
@@ -283,12 +285,40 @@ def publish_package(package, node, uploader, logs, source=False):
     if result.returncode:
         raise RuntimeError(f'Package persistence failed for {package.stem}; see official uploader diagnostics')
     # The official action writes artifact-id and artifact-digest to GITHUB_OUTPUT.
-    fields = dict(line.split('=', 1) for line in output_file.read_text().splitlines() if '=' in line)
+    fields = action_outputs(output_file.read_text())
     record = {'kind': 'source' if source else 'binary', 'abi': identity, 'name': artifact_name,
               'artifact': int(fields['artifact-id']), 'artifactSha256': fields['artifact-digest'],
               'packageSha256': sha256(package)}
     with (logs / 'package-outputs.jsonl').open('a') as f:
         f.write(json.dumps(record) + '\n')
+
+
+def action_outputs(text):
+    """Parse the runner file-command format used by @actions/core.setOutput."""
+    result, lines, index = {}, text.splitlines(), 0
+    while index < len(lines):
+        line = lines[index]
+        index += 1
+        if not line:
+            continue
+        if '<<' in line and ('=' not in line or line.index('<<') < line.index('=')):
+            name, delimiter = line.split('<<', 1)
+            if not name or not delimiter:
+                raise ValueError('Invalid action output delimiter')
+            values = []
+            while index < len(lines) and lines[index] != delimiter:
+                values.append(lines[index])
+                index += 1
+            if index == len(lines):
+                raise ValueError('Unterminated action output')
+            index += 1
+            value = '\n'.join(values)
+        else:
+            name, value = line.split('=', 1)
+        if name in result:
+            raise ValueError('Duplicate action output')
+        result[name] = value
+    return result
 
 
 def produce(args):

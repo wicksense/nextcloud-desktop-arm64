@@ -22,13 +22,6 @@ on:
         type: string
         required: false
         default: ''
-  pull_request:
-    paths:
-      - 'config/**'
-      - 'patches/**'
-      - 'scripts/**'
-      - 'tools/**'
-      - '.github/workflows/build-arm64.yml'
 permissions:
   contents: read
 concurrency:

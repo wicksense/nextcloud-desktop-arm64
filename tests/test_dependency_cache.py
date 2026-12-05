@@ -16,6 +16,17 @@ spec.loader.exec_module(cache)
 
 
 class CacheSecurityTests(unittest.TestCase):
+    def test_official_uploader_multiline_file_command_outputs(self):
+        content = ('artifact-id<<ghadelimiter_123\r\n15939080000\r\nghadelimiter_123\r\n'
+                   'artifact-digest<<ghadelimiter_456\n' + 'a' * 64 + '\nghadelimiter_456\n')
+        fields = cache.action_outputs(content)
+        self.assertEqual(fields['artifact-id'], '15939080000')
+        self.assertEqual(fields['artifact-digest'], 'a' * 64)
+        self.assertEqual(cache.action_outputs('artifact-id=17\n')['artifact-id'], '17')
+        for bad in ['artifact-id<<end\n17\n', 'artifact-id=1\nartifact-id=2\n']:
+            with self.assertRaises(ValueError):
+                cache.action_outputs(bad)
+
     def test_only_dependency_workflow_default_branch_runs_are_trusted(self):
         good = {'workflow_id': 7, 'head_branch': 'main', 'event': 'workflow_dispatch',
                 'head_repository': {'id': 42}, 'head_sha': 'a' * 40, 'pull_requests': []}
