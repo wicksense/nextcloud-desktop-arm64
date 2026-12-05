@@ -51,10 +51,31 @@ logs are retained, so a future failure need not require a blind full rebuild.
 
 ## Reusing compiled outputs
 
-See [reassessment.md](reassessment.md) for the failed-run audit. The compile job
-now checkpoints its working tree before staging, tests or MSI execution. Rerun the
-validation job to reuse compiled binaries without rebuilding dependencies or the
-application. Each stage can also be invoked on the matching extracted checkpoint:
+The candidate workflow now runs the existing `All` phase on one native runner:
+compilation, staging, every upstream test, MSI packaging, installed-runtime
+verification and complete evidence generation. A stage failure stops this path;
+no verified bundle is uploaded or attested. Logs are always retained, and an MSI
+already generated before a failure may be uploaded only as **unverified** diagnosis.
+The separate final attestation job requires the build job to succeed.
+
+Compiled workspace archiving and restoration are not candidate prerequisites.
+The compilation-identity JSON is still generated and checked by each stage; it
+is metadata, not a workspace archive. Installer verification hides the dependency
+tree and clears build-related runtime paths before exercising the installed client.
+These hosted tests do not replace the physical-device checklist below.
+
+For explicit debugging only, the diagnostic workflow retains `checkpoint_probe`
+(default false) and `checkpoint_run`/`checkpoint_stage` for previously sealed
+checkpoints. The local `checkpoint.py archive` command also remains available;
+its output alone is not a trusted restorable checkpoint. Restore still requires
+an independently attested manifest, exact source/compiler/configuration identities,
+artifact digests and safe extraction. Current Windows archive probing is **not
+validated**: run 47578418857 rejected Windows-style symbolic-link targets after
+archive creation. No archive repair or new mechanism is required for the candidate.
+Historical successful restore tests apply to their original artifacts, not to this
+new archive backend. See [remediation.md](audit/remediation.md) for that distinction.
+
+Individual stages can still be invoked in a matching live compilation workspace:
 
 ```powershell
 ./scripts/run-build-stage.ps1 -WorkDir D:/a/_temp/nc -Stage InstallToStage
@@ -63,23 +84,10 @@ application. Each stage can also be invoked on the matching extracted checkpoint
 ./scripts/run-build-stage.ps1 -WorkDir D:/a/_temp/nc -Stage Verify
 ```
 
-Compilation inputs/patches, image, compiler, SDK and physical path must match.
-For script fixes after a completed manual build, the existing diagnostic workflow
-accepts `checkpoint_run` and `checkpoint_stage` (UpstreamTests, Package,
-PackageAndVerify or FullValidation). It requires the independently attested
-checkpoint manifest and verifies the selected source/compilation inputs and
-artifact digests; a manually supplied checksum is no longer accepted. This uses
-current reviewed packaging code without rebuilding the application; changes to
-compilation inputs require a new compile. These diagnostic runs never produce a
-verified bundle unless the complete validation/evidence path succeeds. New sealed
-checkpoints and dependency packages retain 90 days; older artifacts retain their
-original expiry. Retention is not a permanent backup or public source offer.
-All registered upstream tests now run to expose later failures. Packaging and
-verification have independent steps even after a test failure, but the workflow
-remains failed and emits no verified bundle. A diagnostic MSI is **unverified**
-and is not a published release. Checkpoint restore, staging, packaging and MSI verification have now executed
-successfully on fresh native runners. Combined distribution bundle assembly and
-attestation still await an end-to-end run.
+Complete SBOM/source/provenance validation and final attestation remain mandatory
+and await a successful end-to-end run for the new candidate. New dependency and
+candidate artifacts retain 90 days; retention is not a permanent backup or source
+offer.
 
 The diagnostic workflow's `date_boundary_probe=true` option compiles only the
 actual date backend with cached Qt Core, on official and then patched source.

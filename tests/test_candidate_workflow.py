@@ -1,0 +1,94 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+"""Guard the candidate's mandatory gates and signing permission boundary."""
+import pathlib
+import re
+import unittest
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+
+
+class CandidateWorkflowTests(unittest.TestCase):
+    def setUp(self):
+        self.workflow = (ROOT / '.github/workflows/build-arm64.yml').read_text()
+        # Extract top-level jobs only; actionlint separately validates YAML and
+        # expressions. No YAML package is needed on the portable test runner.
+        blocks = re.split(r'^  ([A-Za-z][A-Za-z0-9_-]*):\n',
+                          self.workflow.split('\njobs:\n', 1)[1], flags=re.M)
+        self.jobs = dict(zip(blocks[1::2], blocks[2::2]))
+
+    def test_native_candidate_cannot_skip_cache_or_required_stages(self):
+        build = self.jobs['build']
+        self.assertIn('runs-on: windows-11-arm', build)
+        self.assertNotIn('source_only', self.workflow)
+        self.assertNotIn('-SourceOnly', build)
+        self.assertNotIn('continue-on-error', self.workflow)
+        self.assertNotIn('-Phase Compile', build)
+        self.assertIn('-CacheDir "$env:RUNNER_TEMP/bc" -Phase All', build)
+        restore = build.index('run: python scripts/dependency-cache.py restore')
+        candidate = build.index('      - name: Compile, test, package and verify')
+        self.assertLess(restore, candidate)
+        # Cache restore must be unconditional and fail on errors, with the token
+        # scoped to that step rather than exposed to application compilation.
+        restore_step = build[build.rfind('      - name:', 0, restore):candidate]
+        self.assertNotIn('if:', restore_step)
+        self.assertIn('GH_TOKEN: ${{ github.token }}', restore_step)
+        candidate_step = build[candidate:build.index('      - name:', candidate + 1)]
+        self.assertNotIn('GH_TOKEN', candidate_step)
+
+    def test_no_workspace_transfer_is_required_for_candidate(self):
+        self.assertEqual(set(self.jobs), {'build', 'attest'})
+        for removed in ('checkpoint.py', 'compiled-arm64.tar.gz', 'sealed-compiled-checkpoint'):
+            self.assertNotIn(removed, self.workflow)
+        self.assertNotIn('actions/download-artifact', self.jobs['build'])
+
+    def test_final_upload_and_attestation_require_success(self):
+        build = self.jobs['build']
+        upload = build.index('      - name: Upload verified installer')
+        diagnostic = build.index('      - name: Retain MSI', upload)
+        verified_step = build[upload:diagnostic]
+        # No always()/failure() condition may bypass the All-phase success gate.
+        self.assertNotIn('if:', verified_step)
+        self.assertIn('path: ${{ runner.temp }}/nc/verified-build.zip', verified_step)
+        self.assertIn('if-no-files-found: error', verified_step)
+        attest = self.jobs['attest']
+        self.assertIn('needs: build', attest)
+        self.assertNotIn('always()', attest)
+        self.assertIn("github.ref == 'refs/heads/main'", attest)
+        self.assertIn('subject-path: verified/verified-build.zip', attest)
+        self.assertIn('name: native-arm64-installer', attest)
+
+    def test_oidc_and_write_permissions_stay_outside_compiler(self):
+        build = self.jobs['build']
+        self.assertIn('contents: read', build)
+        self.assertIn('actions: read', build)
+        self.assertNotIn(': write', build)
+        self.assertNotIn('id-token:', build)
+        self.assertIn('id-token: write', self.jobs['attest'])
+        self.assertIn('attestations: write', self.jobs['attest'])
+        for line in self.workflow.splitlines():
+            if 'uses: actions/' in line:
+                self.assertRegex(line, r'uses: actions/[A-Za-z0-9_-]+@[a-f0-9]{40}(?:\s|$)')
+
+    def test_all_phase_keeps_every_stage_and_fails_closed(self):
+        script = (ROOT / 'scripts/build-arm64.ps1').read_text()
+        self.assertIn("@('InstallToStage','UpstreamTests','Package','Verify','Evidence')", script)
+        self.assertIn('& "$PSScriptRoot/run-build-stage.ps1" -WorkDir $WorkDir -Stage $stage', script)
+        self.assertIn('-RequireCache:([bool]$CacheDir -and !$SourceOnly)', script)
+        dependencies = (ROOT / 'scripts/dependencies.ps1').read_text()
+        self.assertIn("$args += '--only-binarycaching'", dependencies)
+        stages = (ROOT / 'scripts/run-build-stage.ps1').read_text()
+        self.assertIn('throw $ctestFailure', stages)
+        self.assertIn("throw 'Upstream test gate has not passed.'", stages)
+        self.assertIn('make-evidence.py', stages)
+
+    def test_installer_isolation_remains_enabled_in_same_job(self):
+        script = (ROOT / 'scripts/verify-build.ps1').read_text()
+        self.assertIn('Move-Item "$WorkDir/deps" "$WorkDir/deps-unavailable-during-smoke"', script)
+        self.assertIn('$env:PATH = "$env:SystemRoot/System32;$env:SystemRoot"', script)
+        self.assertIn("@('QT_PLUGIN_PATH','QML_IMPORT_PATH','QML2_IMPORT_PATH')", script)
+        self.assertIn('Remove-Item "Env:$key"', script)
+        self.assertIn('if ($installAttempted) { Invoke-Msi', script)
+
+
+if __name__ == '__main__':
+    unittest.main()

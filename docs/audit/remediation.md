@@ -5,6 +5,64 @@ against the implementation, original checkpoint contents, GitHub job metadata an
 Qt's current advisories on 2026-12-05. This is a working evidence register, not
 production approval. No installer publication is authorized.
 
+## Current candidate path — approved simplification, 2026-12-05
+
+This section supersedes historical checkpoint-based handoff instructions below.
+The owner approved removing the compiled-workspace archive from the mandatory
+candidate path. It is an incremental-debugging optimization, not necessary to
+establish final artifact integrity when all stages share one runner.
+
+- [Run 47572450967](https://github.com/wicksense/nextcloud-desktop-arm64/actions/runs/47572450967)
+  compiled every native application/test/shell/helper target, then stopped at
+  archiving before tests or packaging. No new installer candidate passed.
+- [Probe 47578418857](https://github.com/wicksense/nextcloud-desktop-arm64/actions/runs/47578418857)
+  reproduced a native Windows tar access violation on a Unicode/read-only fixture;
+  plain ASCII archives succeeded. Python created a full diagnostic archive but
+  its validator rejected Windows backslash symlink targets. No unsafe extraction
+  occurred. This archive backend is not claimed validated; further repair is
+  deferred because it is outside the required candidate path.
+- [build-arm64.yml](../../.github/workflows/build-arm64.yml) now restores the same
+  39 verified packages and invokes the unchanged `build-arm64.ps1 -Phase All` in
+  one native `windows-11-arm` job. The candidate exposes no source-only override.
+  Exact producer signatures, source/workflow/run identities, package digests,
+  compiler fingerprints and vcpkg ABI/cache-only checks remain unchanged.
+  Official libp11 and application integration targets still compile normally.
+- All upstream tests, staging, MSI generation, architecture/import/mitigation and
+  version checks, isolated install/startup/uninstall, SBOM/schema/runtime ownership,
+  corresponding source/notices, checksums and provenance remain required. Every
+  stage failure fails the job. A failed build may retain an explicitly unverified
+  MSI for diagnosis, but cannot upload or attest a verified candidate bundle.
+- The separate final Ubuntu attestation job depends directly on successful build
+  completion. OIDC/write permissions remain absent from the compiler. No workspace
+  archive is created, transferred, sealed or restored in this candidate workflow.
+  Compilation identity metadata remains checked and included in final provenance.
+- Archive probes are explicitly dispatched debugging options, default false, in
+  the existing diagnostic workflow. Historical checkpoint restore still requires
+  its original attestation/digests and safe extraction. An unsigned local debug
+  archive is not an accepted restore input. No new archive mechanism is added.
+- All 39 packages, source artifacts, signatures and preserved historical installer
+  remain intact. Dependency patches, recipes, manifest, lock and toolchain inputs
+  are unchanged; namespace remains `102b94f44d3aa4dbbd1d06fd`.
+
+Local validation passed 69 portable Python tests, including six candidate-path
+regressions covering cache-only execution, mandatory stages, verified-upload gates,
+separate signing permissions and installed-runtime isolation. PowerShell syntax,
+native MSI inspection helper compilation, dependency phase/feature partition,
+all eight actual patch paths/hashes and 14 malformed-path cases passed. YAML
+parsing, actionlint and `git diff --check` passed. The actual compilation-input
+fingerprint remains `78b265135e1671ff3484c7a7c1325dbadd4fd5108395cc58ea06fb37daca0e4c`.
+These are local policy/parser checks, not Windows application or MSI validation.
+
+After protected-main merge, dispatch the complete candidate once. The launch ID
+will be recorded in the session handoff and local `.work/research/` evidence;
+no long-running CI polling is required. Expected retained output is the verified
+installer ZIP with MSI, SHA-256 manifest, SBOMs/runtime ownership, corresponding
+source/notices and provenance, plus final GitHub attestation and diagnostics.
+Remaining requirements are a successful native end-to-end candidate,
+preservation/verification of its evidence and final attestation, independent
+security re-review and physical ARM64-device testing. Release approval flags
+remain false. No installer release is authorized or published by this change.
+
 ## Resume status — 2026-12-05
 
 - [Dependency run 47561503685](https://github.com/wicksense/nextcloud-desktop-arm64/actions/runs/47561503685)
