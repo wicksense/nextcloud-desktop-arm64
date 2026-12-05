@@ -3,7 +3,7 @@
 param(
     [Parameter(Mandatory)][string]$WorkDir,
     [Parameter(Mandatory)][string]$CacheDir,
-    [ValidateSet('foundation','base','icons','qml','full')][string]$Phase = 'full',
+    [ValidateSet('foundation','base','icons','qml','remainder','full')][string]$Phase = 'full',
     [switch]$RequireCache
 )
 . "$PSScriptRoot/common.ps1"

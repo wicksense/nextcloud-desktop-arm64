@@ -460,7 +460,7 @@ def main():
     parser.add_argument('mode', choices=['restore', 'produce'])
     parser.add_argument('--work', required=True)
     parser.add_argument('--cache', required=True)
-    parser.add_argument('--phase', choices=['base', 'icons', 'qml', 'full'], default='full')
+    parser.add_argument('--phase', choices=['base', 'icons', 'qml', 'remainder', 'full'], default='full')
     parser.add_argument('--node', default='node')
     parser.add_argument('--current-run-only', action='store_true')
     parser.add_argument('--verify-only', action='store_true')

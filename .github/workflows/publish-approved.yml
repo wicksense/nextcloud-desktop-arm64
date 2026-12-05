@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       build_run_id:
-        description: 'Successful manual Native ARM64 build run ID from current default branch'
+        description: 'Exact successful manual candidate run recorded in the reviewed approval file'
         required: true
         type: string
 permissions:

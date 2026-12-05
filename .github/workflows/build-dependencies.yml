@@ -48,6 +48,10 @@ jobs:
         with:
           phase: base
           cold: ${{ inputs.cold }}
+          # Resuming later stages must reuse the sealed Base graph, never
+          # accidentally spend another build compiling it. Targeted base/cold
+          # dispatches remain the explicit source-build fallback.
+          verify-only: ${{ inputs.cold != true && inputs.through != 'base' }}
       - name: Diagnostics
         if: always()
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
@@ -135,7 +139,8 @@ jobs:
           if-no-files-found: error
           retention-days: 90
   full:
-    needs: seal-qml
+    # These roots do not depend on QML; compile alongside the qml job after SVG.
+    needs: seal-icons
     if: inputs.through == 'full'
     runs-on: windows-11-arm
     timeout-minutes: 350
@@ -151,7 +156,7 @@ jobs:
       - name: Remaining Qt, KDE, credential and test dependencies
         uses: ./tools/dependency-build
         with:
-          phase: full
+          phase: remainder
           cold: ${{ inputs.cold }}
       - name: Diagnostics
         if: always()
@@ -170,7 +175,8 @@ jobs:
           if-no-files-found: error
           retention-days: 90
   warm:
-    needs: seal-full
+    # Only the combined sealed branches constitute the complete graph.
+    needs: [seal-full, seal-qml]
     runs-on: windows-11-arm
     timeout-minutes: 45
     env:

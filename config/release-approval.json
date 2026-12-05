@@ -1,7 +1,10 @@
 {
-  "schema": 1,
+  "schema": 2,
   "approved": false,
   "candidateRun": null,
+  "candidateCommit": null,
+  "candidateAttempt": null,
+  "bundleSha256": null,
   "installerSha256": null,
   "upstreamCommit": null,
   "independentAuditSha256": "416675330bccb70b0eac6a75ca71d577f5759219fa2151d927bbaf82b63e0423",
