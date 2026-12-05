@@ -68,12 +68,8 @@ jobs:
         run: |
           # This archive is run-local debugging state, never a dependency cache
           # input. Keep compiled objects for targeted incremental compilation.
-          $archive = "$env:RUNNER_TEMP/compiled-arm64.tar.gz"
-          tar -czf $archive --exclude=./vcpkg/buildtrees --exclude=./vcpkg/packages -C "$env:RUNNER_TEMP/nc" .
-          if ($LASTEXITCODE -ne 0) { throw 'Compiled checkpoint archive failed.' }
-          $hash = (Get-FileHash $archive -Algorithm SHA256).Hash
-          Write-Host "Compiled checkpoint SHA-256: $hash"
-          "sha256=$hash" >> $env:GITHUB_OUTPUT
+          python scripts/checkpoint.py archive --work "$env:RUNNER_TEMP/nc" --archive "$env:RUNNER_TEMP/compiled-arm64.tar.gz"
+          if ($LASTEXITCODE -ne 0) { throw 'Compiled checkpoint archive failed; inspect logs/checkpoint-archive.json and Python stderr.' }
       - name: Upload compiled checkpoint before any upstream tests or MSI steps
         id: checkpoint-upload
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
