@@ -1,0 +1,76 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+name: Verify completed dependency packages
+on:
+  workflow_dispatch:
+    inputs:
+      producer_run:
+        description: 'Cold source dependency producer containing completed foundation packages'
+        required: true
+        type: string
+permissions:
+  contents: read
+  actions: read
+jobs:
+  foundation:
+    if: github.ref == 'refs/heads/main'
+    runs-on: windows-11-arm
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Verify individual completed foundation packages
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ORIGIN_RUN: ${{ inputs.producer_run }}
+        run: |
+          if ($env:ORIGIN_RUN -cnotmatch '^[1-9][0-9]+$') { throw 'Invalid producer run ID.' }
+          python scripts/verify-dependency-packages.py "$env:RUNNER_TEMP/nc" "$env:RUNNER_TEMP/bc" $env:ORIGIN_RUN
+          if ($LASTEXITCODE -ne 0) { throw 'Individual dependency verification failed.' }
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: dependency-foundation-statement
+          path: ${{ runner.temp }}/nc/logs/dependency-stage.json
+          if-no-files-found: error
+          retention-days: 90
+      - name: Preserve all verification diagnostics
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: foundation-verification-diagnostics
+          path: ${{ runner.temp }}/nc/logs/**
+          retention-days: 90
+  seal:
+    needs: foundation
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          name: dependency-foundation-statement
+          path: statement
+      - name: Check successful native verification and original artifact digests
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/stage-provenance.py statement/dependency-stage.json --phase foundation
+      - id: attest
+        uses: actions/attest-build-provenance@977bb373ede98d70efdf65b84cb5f73e068dcc2a # v3
+        with:
+          subject-path: statement/dependency-stage.json
+      - env:
+          ATTESTATION_PATH: ${{ steps.attest.outputs.bundle-path }}
+        run: cp "$ATTESTATION_PATH" statement/provenance.sigstore.json
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: sealed-dependencies-foundation
+          path: statement/*
+          if-no-files-found: error
+          retention-days: 90

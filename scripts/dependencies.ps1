@@ -2,7 +2,7 @@
 # Source-only dependency preparation. Never fetches or executes Nextcloud source.
 function Install-Dependencies {
     param([string]$WorkDir, [string]$CacheDir, [switch]$SourceOnly,
-          [ValidateSet('base','icons','qml','full')][string]$Phase = 'full', [switch]$RequireCache)
+          [ValidateSet('foundation','base','icons','qml','full')][string]$Phase = 'full', [switch]$RequireCache)
     $lock = Read-Lock
     if ($RequireCache) { Invoke-Checked python @("$PSScriptRoot/stage-provenance.py",'--check-toolchain',$WorkDir) }
     $vcpkg = "$WorkDir/vcpkg"
@@ -20,7 +20,9 @@ function Install-Dependencies {
     New-Item -ItemType Directory -Force $manifestDir | Out-Null
     # Keep identical QtBase features in every phase, so their package ABIs match.
     $manifest = Get-Content "$script:ProjectRoot/config/vcpkg.json" -Raw | ConvertFrom-Json
-    if ($Phase -ne 'full') {
+    if ($Phase -eq 'foundation') {
+        $manifest.dependencies = @(Get-Content "$WorkDir/recovery-roots.json" -Raw | ConvertFrom-Json)
+    } elseif ($Phase -ne 'full') {
         $names = @('qtbase','openssl','zlib','sqlite3','pkgconf','cmocka')
         if ($Phase -eq 'icons') { $names += 'qtsvg' }
         if ($Phase -eq 'qml') { $names += @('qtdeclarative','qtshadertools','qtsvg') }

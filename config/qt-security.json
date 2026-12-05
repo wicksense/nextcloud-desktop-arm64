@@ -3,110 +3,9 @@
   "qt": "6.11.3",
   "patches": [
     {
-      "path": "patches/dependencies/CVE-2026-100140-qt5compat-6.11-0001.patch",
-      "sha256": "d43f26ef11e2c6d200d3ffb5a8244205970533f6c1f55320d6354d42c4388272",
-      "target": "qt5compat",
-      "url": "https://download.qt.io/official_releases/qt/6.11/CVE-2026-100140-qt5compat-6.11.zip",
-      "archiveSha256": "3fc8909d1dedb8c912b0dd9b39e81a1e052d7b5f116580ca768198dde92c1441",
-      "archiveMember": "CVE-2026-100140-qt5compat-6.11-0001.diff"
-    },
-    {
-      "path": "patches/dependencies/CVE-2026-100140-qt5compat-6.11-0002.patch",
-      "sha256": "718278147bc7d88e390943f221243ac17610a6f48064d1ff125ee46b873b3273",
-      "target": "qt5compat",
-      "url": "https://download.qt.io/official_releases/qt/6.11/CVE-2026-100140-qt5compat-6.11.zip",
-      "archiveSha256": "3fc8909d1dedb8c912b0dd9b39e81a1e052d7b5f116580ca768198dde92c1441",
-      "archiveMember": "CVE-2026-100140-qt5compat-6.11-0002.diff"
-    },
-    {
-      "path": "patches/dependencies/CVE-2026-100140-qt5compat-6.11-0003.patch",
-      "sha256": "919ab203a10e3c648e581f4785c6d37fa6eb0521926bb62c49f350420cb7c753",
-      "target": "qt5compat",
-      "url": "https://download.qt.io/official_releases/qt/6.11/CVE-2026-100140-qt5compat-6.11.zip",
-      "archiveSha256": "3fc8909d1dedb8c912b0dd9b39e81a1e052d7b5f116580ca768198dde92c1441",
-      "archiveMember": "CVE-2026-100140-qt5compat-6.11-0003.diff"
-    },
-    {
-      "path": "patches/dependencies/CVE-2026-100140-qt5compat-6.11-0004.patch",
-      "sha256": "f7d484814d22fc742b40ffba5e11787718a8db4f10c655eeff9c3f0e0404d29d",
-      "target": "qt5compat",
-      "url": "https://download.qt.io/official_releases/qt/6.11/CVE-2026-100140-qt5compat-6.11.zip",
-      "archiveSha256": "3fc8909d1dedb8c912b0dd9b39e81a1e052d7b5f116580ca768198dde92c1441",
-      "archiveMember": "CVE-2026-100140-qt5compat-6.11-0004.diff"
-    },
-    {
-      "path": "patches/dependencies/CVE-2026-103645-qt5compat-6.11.patch",
-      "sha256": "67f9c957ba2426032a67617c4315b9dcc28d8519a423e2fc022bf431ce733cda",
-      "target": "qt5compat",
-      "url": "https://download.qt.io/official_releases/qt/6.11/CVE-2026-103645-qt5compat-6.11.diff"
-    },
-    {
-      "path": "patches/dependencies/CVE-2026-105925-qt5compat-6.11-0001.patch",
-      "sha256": "38f1181b480b23c577da5a955df68f65a5ea935a6e41faab4ff87cfad42826b6",
-      "target": "qt5compat",
-      "url": "https://download.qt.io/official_releases/qt/6.11/CVE-2026-105925-qt5compat-6.11.zip",
-      "archiveSha256": "fdd74145f34e43460f9f5911ebc373ac5f2c1cb7f75fd24c319a1abce2ec1726",
-      "archiveMember": "CVE-2026-105925-qt5compat-6.11-0001.diff"
-    },
-    {
-      "path": "patches/dependencies/CVE-2026-105925-qt5compat-6.11-0002.patch",
-      "sha256": "c4b739d1446cb1c1084d0f3d888aef9dd644a4d23693af730fcb7fac54703987",
-      "target": "qt5compat",
-      "url": "https://download.qt.io/official_releases/qt/6.11/CVE-2026-105925-qt5compat-6.11.zip",
-      "archiveSha256": "fdd74145f34e43460f9f5911ebc373ac5f2c1cb7f75fd24c319a1abce2ec1726",
-      "archiveMember": "CVE-2026-105925-qt5compat-6.11-0002.diff"
-    },
-    {
-      "path": "patches/dependencies/CVE-2026-105925-qt5compat-6.11-0003.patch",
-      "sha256": "1445dfc98bebf42bdd97221c9dfcb8de1dcd7e4cb848611b8c728a2a0df14d19",
-      "target": "qt5compat",
-      "url": "https://download.qt.io/official_releases/qt/6.11/CVE-2026-105925-qt5compat-6.11.zip",
-      "archiveSha256": "fdd74145f34e43460f9f5911ebc373ac5f2c1cb7f75fd24c319a1abce2ec1726",
-      "archiveMember": "CVE-2026-105925-qt5compat-6.11-0003.diff"
-    },
-    {
-      "path": "patches/dependencies/CVE-2026-105925-qt5compat-6.11-0004.patch",
-      "sha256": "e7076c5c64521216215e609a5708b85a34648332c7dff5d867c3a9193de44263",
-      "target": "qt5compat",
-      "url": "https://download.qt.io/official_releases/qt/6.11/CVE-2026-105925-qt5compat-6.11.zip",
-      "archiveSha256": "fdd74145f34e43460f9f5911ebc373ac5f2c1cb7f75fd24c319a1abce2ec1726",
-      "archiveMember": "CVE-2026-105925-qt5compat-6.11-0004.diff"
-    },
-    {
-      "path": "patches/dependencies/CVE-2026-105939-qtwebsockets-6.11.patch",
-      "sha256": "5b62706ee6e621beadbc58aefcd1e914999299d62e63bc81a37358d7463c2dda",
-      "target": "qtwebsockets",
-      "url": "https://download.qt.io/official_releases/qt/6.11/CVE-2026-105939-qtwebsockets-6.11.diff"
-    },
-    {
-      "path": "patches/dependencies/CVE-2026-105943-qtbase-6.11.patch",
-      "sha256": "2906a569578fadf8122543b4ea4b4bd76a3313855cdad946cc69978568a17308",
-      "target": "qtbase",
-      "url": "https://download.qt.io/official_releases/qt/6.11/CVE-2026-105943-qtbase-6.11.diff"
-    },
-    {
-      "path": "patches/dependencies/CVE-2026-114369-qtwebsockets-6.11-0001.patch",
-      "sha256": "6d909a6d1f303c017b67021112228a34598cd06d34f9a9b1af6a40e78ee099b0",
-      "target": "qtwebsockets",
-      "url": "https://download.qt.io/official_releases/qt/6.11/CVE-2026-114369-qtwebsockets-6.11.zip",
-      "archiveSha256": "cb1eb7ad6ad2d0d095d728de3f69763afcbcdcf8763f5a8fde1a691dfe7b9f6f",
-      "archiveMember": "CVE-2026-114369-qtwebsockets-6.11-0001.diff"
-    },
-    {
-      "path": "patches/dependencies/CVE-2026-114369-qtwebsockets-6.11-0002.patch",
-      "sha256": "71632d06af10458d44fc1d12c6f61ee3cc8c9b964b5ecfc8cc401bff5e816a67",
-      "target": "qtwebsockets",
-      "url": "https://download.qt.io/official_releases/qt/6.11/CVE-2026-114369-qtwebsockets-6.11.zip",
-      "archiveSha256": "cb1eb7ad6ad2d0d095d728de3f69763afcbcdcf8763f5a8fde1a691dfe7b9f6f",
-      "archiveMember": "CVE-2026-114369-qtwebsockets-6.11-0002.diff"
-    },
-    {
-      "path": "patches/dependencies/CVE-2026-114369-qtwebsockets-6.11-0003.patch",
-      "sha256": "2e31bb37d67029a2c1a78508d54c328e8347fe2158ecc40b37ef6eec1c058408",
-      "target": "qtwebsockets",
-      "url": "https://download.qt.io/official_releases/qt/6.11/CVE-2026-114369-qtwebsockets-6.11.zip",
-      "archiveSha256": "cb1eb7ad6ad2d0d095d728de3f69763afcbcdcf8763f5a8fde1a691dfe7b9f6f",
-      "archiveMember": "CVE-2026-114369-qtwebsockets-6.11-0003.diff"
+      "path": "patches/dependencies/0001-qtbase-hsts-expired-policy.patch",
+      "sha256": "08099aa2f8bf4a10581ea82db42656628c472b058acabb1765f69b1b733b1154",
+      "target": "qtbase"
     },
     {
       "path": "patches/dependencies/CVE-2026-116337-qtbase-6.11-0001.patch",
@@ -125,6 +24,158 @@
       "sha256": "349aac40ffe117770c18a6a3c13996a7ecd666422e4dd6e275df88f4f1d711f1",
       "target": "qtdeclarative",
       "url": "https://download.qt.io/official_releases/qt/6.11/CVE-2026-123706-qtdeclarative-6.11.diff"
+    }
+  ],
+  "recipes": {
+    "qtbase": "3ec12f28ebb2de67ae625b33e06ca97dbafb3327",
+    "qtdeclarative": "2c0dc7da03886231351da7232bcf70b72a02b64d"
+  },
+  "includedInRelease": [
+    {
+      "path": "patches/dependencies/CVE-2026-100140-qt5compat-6.11-0001.patch",
+      "sha256": "d43f26ef11e2c6d200d3ffb5a8244205970533f6c1f55320d6354d42c4388272",
+      "target": "qt5compat",
+      "url": "https://download.qt.io/official_releases/qt/6.11/CVE-2026-100140-qt5compat-6.11.zip",
+      "archiveSha256": "3fc8909d1dedb8c912b0dd9b39e81a1e052d7b5f116580ca768198dde92c1441",
+      "archiveMember": "CVE-2026-100140-qt5compat-6.11-0001.diff",
+      "includedCommit": "3bd799cff4f86a8bbb21e1c43568367721e190c9",
+      "releaseCommit": "25f6ed30b083e58c44be4d58d543bed51ae90df6",
+      "evidence": "official Qt tag ancestry"
+    },
+    {
+      "path": "patches/dependencies/CVE-2026-100140-qt5compat-6.11-0002.patch",
+      "sha256": "718278147bc7d88e390943f221243ac17610a6f48064d1ff125ee46b873b3273",
+      "target": "qt5compat",
+      "url": "https://download.qt.io/official_releases/qt/6.11/CVE-2026-100140-qt5compat-6.11.zip",
+      "archiveSha256": "3fc8909d1dedb8c912b0dd9b39e81a1e052d7b5f116580ca768198dde92c1441",
+      "archiveMember": "CVE-2026-100140-qt5compat-6.11-0002.diff",
+      "includedCommit": "c01f57f53da191bd410a47a6ad169e8a50197b51",
+      "releaseCommit": "25f6ed30b083e58c44be4d58d543bed51ae90df6",
+      "evidence": "official Qt tag ancestry"
+    },
+    {
+      "path": "patches/dependencies/CVE-2026-100140-qt5compat-6.11-0003.patch",
+      "sha256": "919ab203a10e3c648e581f4785c6d37fa6eb0521926bb62c49f350420cb7c753",
+      "target": "qt5compat",
+      "url": "https://download.qt.io/official_releases/qt/6.11/CVE-2026-100140-qt5compat-6.11.zip",
+      "archiveSha256": "3fc8909d1dedb8c912b0dd9b39e81a1e052d7b5f116580ca768198dde92c1441",
+      "archiveMember": "CVE-2026-100140-qt5compat-6.11-0003.diff",
+      "includedCommit": "1574e50367d1df4da4e3faaf2cf92634b1eb251b",
+      "releaseCommit": "25f6ed30b083e58c44be4d58d543bed51ae90df6",
+      "evidence": "official Qt tag ancestry"
+    },
+    {
+      "path": "patches/dependencies/CVE-2026-100140-qt5compat-6.11-0004.patch",
+      "sha256": "f7d484814d22fc742b40ffba5e11787718a8db4f10c655eeff9c3f0e0404d29d",
+      "target": "qt5compat",
+      "url": "https://download.qt.io/official_releases/qt/6.11/CVE-2026-100140-qt5compat-6.11.zip",
+      "archiveSha256": "3fc8909d1dedb8c912b0dd9b39e81a1e052d7b5f116580ca768198dde92c1441",
+      "archiveMember": "CVE-2026-100140-qt5compat-6.11-0004.diff",
+      "includedCommit": "f2fb2c138d374e8ff8aad2055e59415697e79293",
+      "releaseCommit": "25f6ed30b083e58c44be4d58d543bed51ae90df6",
+      "evidence": "official Qt tag ancestry"
+    },
+    {
+      "path": "patches/dependencies/CVE-2026-103645-qt5compat-6.11.patch",
+      "sha256": "67f9c957ba2426032a67617c4315b9dcc28d8519a423e2fc022bf431ce733cda",
+      "target": "qt5compat",
+      "url": "https://download.qt.io/official_releases/qt/6.11/CVE-2026-103645-qt5compat-6.11.diff",
+      "includedCommit": "2e3b94b61d84aa93a6837a1fdfbc39c26756850b",
+      "releaseCommit": "25f6ed30b083e58c44be4d58d543bed51ae90df6",
+      "evidence": "official Qt tag ancestry"
+    },
+    {
+      "path": "patches/dependencies/CVE-2026-105925-qt5compat-6.11-0001.patch",
+      "sha256": "38f1181b480b23c577da5a955df68f65a5ea935a6e41faab4ff87cfad42826b6",
+      "target": "qt5compat",
+      "url": "https://download.qt.io/official_releases/qt/6.11/CVE-2026-105925-qt5compat-6.11.zip",
+      "archiveSha256": "fdd74145f34e43460f9f5911ebc373ac5f2c1cb7f75fd24c319a1abce2ec1726",
+      "archiveMember": "CVE-2026-105925-qt5compat-6.11-0001.diff",
+      "includedCommit": "9bd9c1bb11c6630ddd3f6380e7f3be6a85ec6867",
+      "releaseCommit": "25f6ed30b083e58c44be4d58d543bed51ae90df6",
+      "evidence": "official Qt tag ancestry"
+    },
+    {
+      "path": "patches/dependencies/CVE-2026-105925-qt5compat-6.11-0002.patch",
+      "sha256": "c4b739d1446cb1c1084d0f3d888aef9dd644a4d23693af730fcb7fac54703987",
+      "target": "qt5compat",
+      "url": "https://download.qt.io/official_releases/qt/6.11/CVE-2026-105925-qt5compat-6.11.zip",
+      "archiveSha256": "fdd74145f34e43460f9f5911ebc373ac5f2c1cb7f75fd24c319a1abce2ec1726",
+      "archiveMember": "CVE-2026-105925-qt5compat-6.11-0002.diff",
+      "includedCommit": "da917a12798b8f1fe059e35b9d6c31d9d802bb66",
+      "releaseCommit": "25f6ed30b083e58c44be4d58d543bed51ae90df6",
+      "evidence": "official Qt tag ancestry"
+    },
+    {
+      "path": "patches/dependencies/CVE-2026-105925-qt5compat-6.11-0003.patch",
+      "sha256": "1445dfc98bebf42bdd97221c9dfcb8de1dcd7e4cb848611b8c728a2a0df14d19",
+      "target": "qt5compat",
+      "url": "https://download.qt.io/official_releases/qt/6.11/CVE-2026-105925-qt5compat-6.11.zip",
+      "archiveSha256": "fdd74145f34e43460f9f5911ebc373ac5f2c1cb7f75fd24c319a1abce2ec1726",
+      "archiveMember": "CVE-2026-105925-qt5compat-6.11-0003.diff",
+      "includedCommit": "6faf4c22bdf0c9f85364fe07565f87739dae2606",
+      "releaseCommit": "25f6ed30b083e58c44be4d58d543bed51ae90df6",
+      "evidence": "official Qt tag ancestry"
+    },
+    {
+      "path": "patches/dependencies/CVE-2026-105925-qt5compat-6.11-0004.patch",
+      "sha256": "e7076c5c64521216215e609a5708b85a34648332c7dff5d867c3a9193de44263",
+      "target": "qt5compat",
+      "url": "https://download.qt.io/official_releases/qt/6.11/CVE-2026-105925-qt5compat-6.11.zip",
+      "archiveSha256": "fdd74145f34e43460f9f5911ebc373ac5f2c1cb7f75fd24c319a1abce2ec1726",
+      "archiveMember": "CVE-2026-105925-qt5compat-6.11-0004.diff",
+      "includedCommit": "086cb79b1337f7111f5cb3b49c75302dc7796bd2",
+      "releaseCommit": "25f6ed30b083e58c44be4d58d543bed51ae90df6",
+      "evidence": "official Qt tag ancestry"
+    },
+    {
+      "path": "patches/dependencies/CVE-2026-105939-qtwebsockets-6.11.patch",
+      "sha256": "5b62706ee6e621beadbc58aefcd1e914999299d62e63bc81a37358d7463c2dda",
+      "target": "qtwebsockets",
+      "url": "https://download.qt.io/official_releases/qt/6.11/CVE-2026-105939-qtwebsockets-6.11.diff",
+      "includedCommit": "1a1c8594203ee1667282762490c8ec7739dd7103",
+      "releaseCommit": "e78335eae2209180832d4c63f750bfd2c835e0c3",
+      "evidence": "official Qt tag ancestry"
+    },
+    {
+      "path": "patches/dependencies/CVE-2026-105943-qtbase-6.11.patch",
+      "sha256": "2906a569578fadf8122543b4ea4b4bd76a3313855cdad946cc69978568a17308",
+      "target": "qtbase",
+      "url": "https://download.qt.io/official_releases/qt/6.11/CVE-2026-105943-qtbase-6.11.diff",
+      "evidence": "reverse patch check and exact corrected qSspiContinue implementation in SHA512-verified source"
+    },
+    {
+      "path": "patches/dependencies/CVE-2026-114369-qtwebsockets-6.11-0001.patch",
+      "sha256": "6d909a6d1f303c017b67021112228a34598cd06d34f9a9b1af6a40e78ee099b0",
+      "target": "qtwebsockets",
+      "url": "https://download.qt.io/official_releases/qt/6.11/CVE-2026-114369-qtwebsockets-6.11.zip",
+      "archiveSha256": "cb1eb7ad6ad2d0d095d728de3f69763afcbcdcf8763f5a8fde1a691dfe7b9f6f",
+      "archiveMember": "CVE-2026-114369-qtwebsockets-6.11-0001.diff",
+      "includedCommit": "b895151ce3efaec8f1474be3af447ac5ff9064e8",
+      "releaseCommit": "e78335eae2209180832d4c63f750bfd2c835e0c3",
+      "evidence": "official Qt tag ancestry"
+    },
+    {
+      "path": "patches/dependencies/CVE-2026-114369-qtwebsockets-6.11-0002.patch",
+      "sha256": "71632d06af10458d44fc1d12c6f61ee3cc8c9b964b5ecfc8cc401bff5e816a67",
+      "target": "qtwebsockets",
+      "url": "https://download.qt.io/official_releases/qt/6.11/CVE-2026-114369-qtwebsockets-6.11.zip",
+      "archiveSha256": "cb1eb7ad6ad2d0d095d728de3f69763afcbcdcf8763f5a8fde1a691dfe7b9f6f",
+      "archiveMember": "CVE-2026-114369-qtwebsockets-6.11-0002.diff",
+      "includedCommit": "4a9a7be9619b1a9e064836f1a58dafe3915bf06e",
+      "releaseCommit": "e78335eae2209180832d4c63f750bfd2c835e0c3",
+      "evidence": "official Qt tag ancestry"
+    },
+    {
+      "path": "patches/dependencies/CVE-2026-114369-qtwebsockets-6.11-0003.patch",
+      "sha256": "2e31bb37d67029a2c1a78508d54c328e8347fe2158ecc40b37ef6eec1c058408",
+      "target": "qtwebsockets",
+      "url": "https://download.qt.io/official_releases/qt/6.11/CVE-2026-114369-qtwebsockets-6.11.zip",
+      "archiveSha256": "cb1eb7ad6ad2d0d095d728de3f69763afcbcdcf8763f5a8fde1a691dfe7b9f6f",
+      "archiveMember": "CVE-2026-114369-qtwebsockets-6.11-0003.diff",
+      "includedCommit": "e7c5a1ad05dd8bcc1d3f9e01d5eb36a21bb746c3",
+      "releaseCommit": "e78335eae2209180832d4c63f750bfd2c835e0c3",
+      "evidence": "official Qt tag ancestry"
     },
     {
       "path": "patches/dependencies/CVE-2026-97845-qt5compat-6.11-0001.patch",
@@ -132,7 +183,10 @@
       "target": "qt5compat",
       "url": "https://download.qt.io/official_releases/qt/6.11/CVE-2026-97845-qt5compat-6.11.zip",
       "archiveSha256": "33f3a5cf8627853fdf8a38e1cedee735f3b7229e363999c4443e01afc52b6faf",
-      "archiveMember": "CVE-2026-97845-qt5compat-6.11-0001.diff"
+      "archiveMember": "CVE-2026-97845-qt5compat-6.11-0001.diff",
+      "includedCommit": "5669ccd993bfedc9a638069bfa451d924732ca73",
+      "releaseCommit": "25f6ed30b083e58c44be4d58d543bed51ae90df6",
+      "evidence": "official Qt tag ancestry"
     },
     {
       "path": "patches/dependencies/CVE-2026-97845-qt5compat-6.11-0002.patch",
@@ -140,7 +194,10 @@
       "target": "qt5compat",
       "url": "https://download.qt.io/official_releases/qt/6.11/CVE-2026-97845-qt5compat-6.11.zip",
       "archiveSha256": "33f3a5cf8627853fdf8a38e1cedee735f3b7229e363999c4443e01afc52b6faf",
-      "archiveMember": "CVE-2026-97845-qt5compat-6.11-0002.diff"
+      "archiveMember": "CVE-2026-97845-qt5compat-6.11-0002.diff",
+      "includedCommit": "c0749c4f09e32faebc9a4c4e21f4bf17a54c3fd3",
+      "releaseCommit": "25f6ed30b083e58c44be4d58d543bed51ae90df6",
+      "evidence": "official Qt tag ancestry"
     },
     {
       "path": "patches/dependencies/CVE-2026-97845-qt5compat-6.11-0003.patch",
@@ -148,7 +205,10 @@
       "target": "qt5compat",
       "url": "https://download.qt.io/official_releases/qt/6.11/CVE-2026-97845-qt5compat-6.11.zip",
       "archiveSha256": "33f3a5cf8627853fdf8a38e1cedee735f3b7229e363999c4443e01afc52b6faf",
-      "archiveMember": "CVE-2026-97845-qt5compat-6.11-0003.diff"
+      "archiveMember": "CVE-2026-97845-qt5compat-6.11-0003.diff",
+      "includedCommit": "1190f3b369cddde22edf0d5637fcf38cde9874e0",
+      "releaseCommit": "25f6ed30b083e58c44be4d58d543bed51ae90df6",
+      "evidence": "official Qt tag ancestry"
     },
     {
       "path": "patches/dependencies/CVE-2026-97845-qt5compat-6.11-0004.patch",
@@ -156,7 +216,10 @@
       "target": "qt5compat",
       "url": "https://download.qt.io/official_releases/qt/6.11/CVE-2026-97845-qt5compat-6.11.zip",
       "archiveSha256": "33f3a5cf8627853fdf8a38e1cedee735f3b7229e363999c4443e01afc52b6faf",
-      "archiveMember": "CVE-2026-97845-qt5compat-6.11-0004.diff"
+      "archiveMember": "CVE-2026-97845-qt5compat-6.11-0004.diff",
+      "includedCommit": "3293622f7ed9bdaa3fff5b16bf4d59bb50fbb53a",
+      "releaseCommit": "25f6ed30b083e58c44be4d58d543bed51ae90df6",
+      "evidence": "official Qt tag ancestry"
     },
     {
       "path": "patches/dependencies/CVE-2026-97845-qt5compat-6.11-0005.patch",
@@ -164,7 +227,10 @@
       "target": "qt5compat",
       "url": "https://download.qt.io/official_releases/qt/6.11/CVE-2026-97845-qt5compat-6.11.zip",
       "archiveSha256": "33f3a5cf8627853fdf8a38e1cedee735f3b7229e363999c4443e01afc52b6faf",
-      "archiveMember": "CVE-2026-97845-qt5compat-6.11-0005.diff"
+      "archiveMember": "CVE-2026-97845-qt5compat-6.11-0005.diff",
+      "includedCommit": "f6d0b357a0392617b7f8f471322cab283671b60a",
+      "releaseCommit": "25f6ed30b083e58c44be4d58d543bed51ae90df6",
+      "evidence": "official Qt tag ancestry"
     },
     {
       "path": "patches/dependencies/CVE-2026-97845-qt5compat-6.11-0006.patch",
@@ -172,13 +238,10 @@
       "target": "qt5compat",
       "url": "https://download.qt.io/official_releases/qt/6.11/CVE-2026-97845-qt5compat-6.11.zip",
       "archiveSha256": "33f3a5cf8627853fdf8a38e1cedee735f3b7229e363999c4443e01afc52b6faf",
-      "archiveMember": "CVE-2026-97845-qt5compat-6.11-0006.diff"
+      "archiveMember": "CVE-2026-97845-qt5compat-6.11-0006.diff",
+      "includedCommit": "61d5c4b4046a7a923f3f464feae2c22f4eeddcbd",
+      "releaseCommit": "25f6ed30b083e58c44be4d58d543bed51ae90df6",
+      "evidence": "official Qt tag ancestry"
     }
-  ],
-  "recipes": {
-    "qtbase": "3ec12f28ebb2de67ae625b33e06ca97dbafb3327",
-    "qtdeclarative": "2c0dc7da03886231351da7232bcf70b72a02b64d",
-    "qt5compat": "4231efda3fee4ea92cd5cfb98866540dd3821d62",
-    "qtwebsockets": "9082463426f2b84927c2df4e2ab57ab129daf5e9"
-  }
+  ]
 }

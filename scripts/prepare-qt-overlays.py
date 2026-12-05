@@ -41,6 +41,20 @@ def prepare(work):
         addition = '\nlist(APPEND ${PORT}_PATCHES\n' + ''.join('    ' + pathlib.Path(p['path']).name + '\n' for p in patches) + ')'
         text = text[:matches[0].end()] + addition + text[matches[0].end():]
         recipe.write_text(text, encoding='utf-8', newline='\n')
+        if port == 'qtbase':
+            # The installed helper configures every Qt module. SPDX tag:value
+            # generation uses Qt's own CMake code and needs no extra pip tools.
+            helper = overlay / 'cmake/qt_install_submodule.cmake'
+            text = helper.read_text()
+            needle = '    list(APPEND _qarg_OPTIONS "-DQT_NO_FORCE_SET_CMAKE_BUILD_TYPE:BOOL=ON")'
+            if text.count(needle) != 1:
+                raise ValueError('Qt configure helper shape changed')
+            text = text.replace(needle, needle + '\n    list(APPEND _qarg_OPTIONS\n'
+                '        "-DQT_GENERATE_SBOM:BOOL=ON"\n'
+                '        "-DQT_SBOM_GENERATE_SPDX_V2:BOOL=ON"\n'
+                '        "-DQT_SBOM_GENERATE_SPDX_V2_JSON:BOOL=OFF"\n'
+                '        "-DQT_SBOM_GENERATE_CYDX_V1_6:BOOL=OFF")')
+            helper.write_text(text, encoding='utf-8', newline='\n')
 
 
 if __name__ == '__main__':

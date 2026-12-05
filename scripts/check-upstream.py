@@ -100,21 +100,29 @@ def main():
                  'arm64Evidence': evidence, 'dependencyPolicy': 'Retain approved dependency pins; review compatibility before promotion.'}
     is_new = tuple(map(int, STABLE.fullmatch(tag).groups())) > tuple(map(int, STABLE.fullmatch(approved['tag']).groups()))
     existing = False
+    reserved = False
     if is_new and args.repository:
         if not re.fullmatch(r'[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+', args.repository):
             raise ValueError('Invalid repository name')
         owner = args.repository.split('/')[0]
         query = urllib.parse.urlencode({'state': 'all', 'head': owner + ':automation/upstream-' + tag})
         existing = bool(get(f'https://api.github.com/repos/{args.repository}/pulls?{query}'))
+        try:
+            get(f'https://api.github.com/repos/{args.repository}/git/ref/heads/automation/upstream-{tag}')
+            reserved = True
+        except urllib.error.HTTPError as error:
+            if error.code != 404:
+                raise
+
     directory = pathlib.Path(args.output_dir)
     directory.mkdir(parents=True, exist_ok=True)
     (directory / 'candidate.json').write_text(json.dumps(candidate, indent=2) + '\n')
     (directory / 'report.json').write_text(json.dumps({'checkedAt': datetime.datetime.now(datetime.timezone.utc).isoformat(),
-        'approved': approved, 'latest': candidate, 'newStable': is_new, 'existingCandidatePR': existing}, indent=2) + '\n')
+        'approved': approved, 'latest': candidate, 'newStable': is_new, 'existingCandidatePR': existing, 'reservedCandidateBranch': reserved}, indent=2) + '\n')
     if os.getenv('GITHUB_OUTPUT'):
         with open(os.environ['GITHUB_OUTPUT'], 'a') as stream:
-            stream.write(f'candidate={str(is_new and not existing).lower()}\ntag={tag}\ncommit={commit}\n')
-    print(json.dumps({'tag': tag, 'commit': commit, 'newCandidate': is_new and not existing, 'arm64': evidence}, indent=2))
+            stream.write(f'candidate={str(is_new and not existing and not reserved).lower()}\ntag={tag}\ncommit={commit}\n')
+    print(json.dumps({'tag': tag, 'commit': commit, 'newCandidate': is_new and not existing and not reserved, 'arm64': evidence}, indent=2))
 
 
 if __name__ == '__main__':

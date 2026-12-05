@@ -75,13 +75,26 @@ jobs:
           Write-Host "Compiled checkpoint SHA-256: $hash"
           "sha256=$hash" >> $env:GITHUB_OUTPUT
       - name: Upload compiled checkpoint before any upstream tests or MSI steps
+        id: checkpoint-upload
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
           name: arm64-compiled-checkpoint
           path: ${{ runner.temp }}/compiled-arm64.tar.gz
           if-no-files-found: error
-          retention-days: 3
+          retention-days: 90
           compression-level: 0
+      - name: Bind checkpoint to compilation and artifact identities
+        env:
+          CHECKPOINT_SHA256: ${{ steps.checkpoint.outputs.sha256 }}
+          CHECKPOINT_ARTIFACT_ID: ${{ steps.checkpoint-upload.outputs.artifact-id }}
+          CHECKPOINT_ARTIFACT_DIGEST: ${{ steps.checkpoint-upload.outputs.artifact-digest }}
+        run: python scripts/checkpoint.py create --work "$env:RUNNER_TEMP/nc" --statement "$env:RUNNER_TEMP/checkpoint-statement.json"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: checkpoint-statement
+          path: ${{ runner.temp }}/checkpoint-statement.json
+          if-no-files-found: error
+          retention-days: 90
       - name: Upload diagnostics
         if: always()
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
@@ -98,9 +111,48 @@ jobs:
             ${{ runner.temp }}/nc/msi-sources/**
             ${{ runner.temp }}/nc/output/*.json
           if-no-files-found: warn
-          retention-days: 14
-  validate:
+          retention-days: 90
+  seal-checkpoint:
     needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          name: checkpoint-statement
+          path: statement
+      - name: Independently verify source, configuration and successful compilation
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REQUESTED_TAG: ${{ inputs.upstream_tag }}
+          EXPECTED_COMMIT: ${{ inputs.expected_commit }}
+        run: python3 scripts/checkpoint.py seal --statement statement/checkpoint-statement.json
+      - id: attest
+        uses: actions/attest-build-provenance@977bb373ede98d70efdf65b84cb5f73e068dcc2a # v3
+        with:
+          subject-path: statement/checkpoint-statement.json
+      - env:
+          ATTESTATION_PATH: ${{ steps.attest.outputs.bundle-path }}
+        run: cp "$ATTESTATION_PATH" statement/provenance.sigstore.json
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: sealed-compiled-checkpoint
+          path: statement/*
+          retention-days: 90
+          if-no-files-found: error
+  validate:
+    needs: [build, seal-checkpoint]
+    permissions:
+      contents: read
+      actions: read
     runs-on: windows-11-arm
     timeout-minutes: 60
     defaults:
@@ -114,19 +166,15 @@ jobs:
         with:
           name: arm64-compiled-checkpoint
           path: ${{ runner.temp }}/checkpoint
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          name: sealed-compiled-checkpoint
+          path: ${{ runner.temp }}/checkpoint-proof
       - name: Restore compiled state without compiling dependencies or application
         id: restore
         env:
-          EXPECTED_SHA256: ${{ needs.build.outputs.checkpoint_sha256 }}
-        run: |
-          $archive = "$env:RUNNER_TEMP/checkpoint/compiled-arm64.tar.gz"
-          if ($env:EXPECTED_SHA256 -cnotmatch '^[A-F0-9]{64}$' -or
-              (Get-FileHash $archive -Algorithm SHA256).Hash -cne $env:EXPECTED_SHA256) {
-            throw 'Compiled checkpoint SHA-256 mismatch.'
-          }
-          New-Item -ItemType Directory -Force "$env:RUNNER_TEMP/nc" | Out-Null
-          tar -xzf $archive -C "$env:RUNNER_TEMP/nc"
-          if ($LASTEXITCODE -ne 0) { throw 'Compiled checkpoint extraction failed.' }
+          GH_TOKEN: ${{ github.token }}
+        run: python scripts/checkpoint.py restore --statement "$env:RUNNER_TEMP/checkpoint-proof/checkpoint-statement.json" --bundle "$env:RUNNER_TEMP/checkpoint-proof/provenance.sigstore.json" --archive "$env:RUNNER_TEMP/checkpoint/compiled-arm64.tar.gz" --work "$env:RUNNER_TEMP/nc"
       - name: Copy compiled application into installer staging
         id: stage
         run: ./scripts/run-build-stage.ps1 -WorkDir "$env:RUNNER_TEMP/nc" -Stage InstallToStage
@@ -162,7 +210,7 @@ jobs:
           name: native-arm64-installer
           path: ${{ runner.temp }}/nc/verified-build.zip
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 90
           compression-level: 0
       - name: Retain all stage diagnostics including failed upstream tests
         if: always()
@@ -176,7 +224,7 @@ jobs:
             ${{ runner.temp }}/nc/msi-sources/**
             ${{ runner.temp }}/nc/output/*.json
           if-no-files-found: warn
-          retention-days: 14
+          retention-days: 90
   attest:
     needs: validate
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && (github.event.repository.private == false || vars.ENABLE_ATTESTATIONS == 'true')

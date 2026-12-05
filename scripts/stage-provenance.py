@@ -19,7 +19,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 spec = importlib.util.spec_from_file_location('dependency_cache', ROOT / 'scripts/dependency-cache.py')
 cache = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(cache)
-STEPS = {'base': 'Qt Base and native foundation packages',
+STEPS = {'foundation': 'Verify individual completed foundation packages', 'base': 'Qt Base and native foundation packages',
          'icons': 'Source Qt SVG and validate the bounded offscreen renderer',
          'qml': 'QML, Quick, controls and shader tools',
          'full': 'Remaining Qt, KDE, credential and test dependencies',
@@ -34,8 +34,8 @@ def write(path, value):
     pathlib.Path(path).write_text(json.dumps(value, indent=2, sort_keys=True) + '\n')
 
 
-def validate_identity(statement, run, phase, repository, namespace):
-    expected = {'repository': repository, 'workflow': '.github/workflows/build-dependencies.yml',
+def validate_identity(statement, run, phase, repository, namespace, workflow='build-dependencies.yml'):
+    expected = {'repository': repository, 'workflow': '.github/workflows/' + workflow,
                 'ref': 'refs/heads/main', 'commit': run['head_sha'], 'run': run['id'],
                 'attempt': run['run_attempt'], 'stage': phase, 'namespace': namespace}
     if statement.get('schema') != 1 or statement.get('identity') != expected:
@@ -44,6 +44,8 @@ def validate_identity(statement, run, phase, repository, namespace):
         raise ValueError('Missing compiler binary fingerprints')
     if not re.fullmatch(r'[a-f0-9]{64}', statement.get('inputsSha256', '')):
         raise ValueError('Missing dependency input digest')
+    if 'inputs' not in statement or hashlib.sha256(json.dumps(statement['inputs'], sort_keys=True).encode()).hexdigest() != statement['inputsSha256']:
+        raise ValueError('Dependency input digest does not match recorded inputs')
 
 
 def successful_stage(jobs, phase, attempt):
@@ -52,10 +54,10 @@ def successful_stage(jobs, phase, attempt):
             and any(s['name'] == STEPS[phase] and s['conclusion'] == 'success' for s in jobs[0]['steps']))
 
 
-def verify_attestation(path, repository, commit, run_id, bundle):
+def verify_attestation(path, repository, commit, run_id, bundle, workflow='build-dependencies.yml'):
     # Full ref and exact source digest close the branch/tag short-name ambiguity.
     result = subprocess.check_output(['gh', 'attestation', 'verify', str(path), '--repo', repository,
-        '--bundle', str(bundle), '--signer-workflow', repository + '/.github/workflows/build-dependencies.yml',
+        '--bundle', str(bundle), '--signer-workflow', repository + '/.github/workflows/' + workflow,
         '--source-ref', 'refs/heads/main', '--source-digest', commit,
         '--deny-self-hosted-runners', '--format', 'json'], text=True)
     verified = json.loads(result)
@@ -73,7 +75,10 @@ def seal(path, phase):
     run_id = int(os.environ['GITHUB_RUN_ID'])
     run = api.json(f'actions/runs/{run_id}')
     statement = read(path)
-    validate_identity(statement, run, phase, api.repo, cache.namespace())
+    workflow = os.environ['GITHUB_WORKFLOW_REF'].split('@')[0].split('/')[-1]
+    if workflow not in ('build-dependencies.yml', 'verify-dependency-packages.yml'):
+        raise ValueError('Unsupported dependency attestor workflow')
+    validate_identity(statement, run, phase, api.repo, cache.namespace(), workflow)
     if os.environ.get('GITHUB_REF') != 'refs/heads/main' or run['event'] != 'workflow_dispatch':
         raise ValueError('Only default-branch dependency dispatches can be sealed')
     jobs = list(api.pages(f'actions/runs/{run_id}/jobs?filter=all', 'jobs'))
@@ -81,7 +86,10 @@ def seal(path, phase):
         raise ValueError('The individual dependency compilation stage did not succeed')
     artifacts = {a['id']: a for a in api.pages(f'actions/runs/{run_id}/artifacts', 'artifacts')}
     for item in statement['outputs']:
-        artifact = artifacts[item['artifact']]
+        artifact = artifacts.get(item['artifact']) or api.json(f"actions/artifacts/{item['artifact']}")
+        expected_run = item.get('origin', {}).get('run', run_id)
+        if artifact['workflow_run']['id'] != expected_run:
+            raise ValueError('Package origin run differs from its declared source compilation')
         if (artifact['expired'] or artifact['name'] != item['name']
                 or artifact['digest'] != 'sha256:' + item['artifactSha256']):
             raise ValueError('Uploaded package identity/digest changed before sealing')
@@ -101,8 +109,17 @@ def check_toolchain(work):
                 raise ValueError('Cached dependency compiler/configuration mismatch: ' + key)
 
 
+def compare_toolchains(expected, actual):
+    expected, actual = read(expected), read(actual)
+    for key in ('compilerFiles', 'vcToolsVersion', 'windowsSdkVersion', 'host', 'target', 'configuration', 'tripletSha256'):
+        if expected[key] != actual[key]:
+            raise ValueError('Compiled checkpoint toolchain/configuration mismatch: ' + key)
+
+
 if __name__ == '__main__':
-    if len(sys.argv) == 3 and sys.argv[1] == '--check-toolchain':
+    if len(sys.argv) == 4 and sys.argv[1] == '--compare-toolchains':
+        compare_toolchains(sys.argv[2], sys.argv[3])
+    elif len(sys.argv) == 3 and sys.argv[1] == '--check-toolchain':
         check_toolchain(sys.argv[2])
     else:
         parser = argparse.ArgumentParser(description=__doc__)

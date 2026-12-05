@@ -1,0 +1,168 @@
+{
+  "date": "2026-12-05",
+  "method": "Git --git-dir=.git --work-tree=. apply --check then apply; includes all Windows recipe patches; skipped paths rejected",
+  "patches": [
+    {
+      "port": "qtbase",
+      "patch": "allow_outside_prefix.patch",
+      "sha256": "f29aea0c947cc5dd6b33fc4e8ec994d90ccc2e118ce455129998265c5dbb0a10",
+      "result": "strictly applied; no skipped paths"
+    },
+    {
+      "port": "qtbase",
+      "patch": "config_install.patch",
+      "sha256": "80d90ca8ff3d18048000f5ed497a2b51483f05b82938e215fad77df49c70bcfa",
+      "result": "strictly applied; no skipped paths"
+    },
+    {
+      "port": "qtbase",
+      "patch": "fix_cmake_build.patch",
+      "sha256": "7b75af0687fb591dc3cf50c56583b1d50ac968ddc3f5dcb211918172db2f3cdb",
+      "result": "strictly applied; no skipped paths"
+    },
+    {
+      "port": "qtbase",
+      "patch": "harfbuzz.patch",
+      "sha256": "42b6763f572e794b7b6aa226488f49f75584ba993658f4f80c55e8513c9cca0f",
+      "result": "strictly applied; no skipped paths"
+    },
+    {
+      "port": "qtbase",
+      "patch": "fix_egl.patch",
+      "sha256": "8db8a1d873832c4f14ad76f0ea4de5f087c496878b5e2a81f126985da64f1bde",
+      "result": "strictly applied; no skipped paths"
+    },
+    {
+      "port": "qtbase",
+      "patch": "fix_egl_2.patch",
+      "sha256": "419a4fdf12fd9060705ba14ea497f0bbb4ea63ab2f4ae3bab009ddea3247fa76",
+      "result": "strictly applied; no skipped paths"
+    },
+    {
+      "port": "qtbase",
+      "patch": "installed_dir.patch",
+      "sha256": "e8becdff44b338ee91d7839fb10f6c678687371f9a8df803a4b6732c744c7535",
+      "result": "strictly applied; no skipped paths"
+    },
+    {
+      "port": "qtbase",
+      "patch": "GLIB2-static.patch",
+      "sha256": "ca31af66a169b502ed399505a884ceead7278b9f9c990b1be423c2b732f5f693",
+      "result": "strictly applied; no skipped paths"
+    },
+    {
+      "port": "qtbase",
+      "patch": "clang-cl_source_location.patch",
+      "sha256": "eccd990d7eb4a675a8ccc832f36d04bc098c132c5b2025fcc0dbb418e6e0e510",
+      "result": "strictly applied; no skipped paths"
+    },
+    {
+      "port": "qtbase",
+      "patch": "clang-cl_QGADGET_fix.diff",
+      "sha256": "94d06e92e876dfdbb341140338733141d784cb6b4fb2b20c74b1f559ad034423",
+      "result": "strictly applied; no skipped paths"
+    },
+    {
+      "port": "qtbase",
+      "patch": "fix-host-aliasing.patch",
+      "sha256": "6b1e77650229fc92b07016ce0383366f7c4c447fa9abbf3bfdd4700adbca6734",
+      "result": "strictly applied; no skipped paths"
+    },
+    {
+      "port": "qtbase",
+      "patch": "fix_deploy_windows.patch",
+      "sha256": "a6a146d0188bc427ba8ae9bd93314a6e7420996ed2b74a3f027adb3dd08eb849",
+      "result": "strictly applied; no skipped paths"
+    },
+    {
+      "port": "qtbase",
+      "patch": "windeployqt-webengine-debug-resources.patch",
+      "sha256": "b956a0ec2cd01ab05a0d94f00aa47f1eb2fdbf72b42e9c0ca583a8e0a3f0fd5b",
+      "result": "strictly applied; no skipped paths"
+    },
+    {
+      "port": "qtbase",
+      "patch": "fix-link-lib-discovery.patch",
+      "sha256": "d847f5862b8d5421f2f6d95b221e648a8d3f6a902fe5e568eed3d94ee8e072e3",
+      "result": "strictly applied; no skipped paths"
+    },
+    {
+      "port": "qtbase",
+      "patch": "macdeployqt-symlinks.patch",
+      "sha256": "793a51eb2873c566c0d90636658c97e94f1568d5015114bc21d62475d46dc7ee",
+      "result": "strictly applied; no skipped paths"
+    },
+    {
+      "port": "qtbase",
+      "patch": "moltenvk.patch",
+      "sha256": "143d97a3f4f65ee1ee53c67bc18753f772fa7124376403e9b02058281666d921",
+      "result": "strictly applied; no skipped paths"
+    },
+    {
+      "port": "qtbase",
+      "patch": "fix-ioring-32bit.patch",
+      "sha256": "797c298e0d0f38f6978b59d1bd4cc672033b46fd1a8ee30fe81b27ea20672d29",
+      "result": "strictly applied; no skipped paths"
+    },
+    {
+      "port": "qtbase",
+      "patch": "fix-liburing-config-test.patch",
+      "sha256": "49e58039a9233d19b51a0b4958e219ac5dc136c801ac18f4c304c47cd830c9fc",
+      "result": "strictly applied; no skipped paths"
+    },
+    {
+      "port": "qtbase",
+      "patch": "fix-libresolv-test.patch",
+      "sha256": "9d3b1f8d21cc0963b8d15e4d37a753996e9281c3d800cbb8cf51c2b7aceb1f8c",
+      "result": "strictly applied; no skipped paths"
+    },
+    {
+      "port": "qtbase",
+      "patch": "use_inotify_on_freebsd.patch",
+      "sha256": "cdd2026d5c5b51e3dbec361560886dd106f998d43a60b20a7e4921efb9b7b583",
+      "result": "strictly applied; no skipped paths"
+    },
+    {
+      "port": "qtbase",
+      "patch": "silence-winrtbase-coroutine-warnings.diff",
+      "sha256": "ec9f9d2d2e6f19283df8e6b31cd8bd66741d49006d6ba5e119da965e5cfe04ac",
+      "result": "strictly applied; no skipped paths"
+    },
+    {
+      "port": "qtbase",
+      "patch": "0001-qtbase-hsts-expired-policy.patch",
+      "sha256": "08099aa2f8bf4a10581ea82db42656628c472b058acabb1765f69b1b733b1154",
+      "result": "strictly applied; no skipped paths"
+    },
+    {
+      "port": "qtbase",
+      "patch": "CVE-2026-116337-qtbase-6.11-0001.patch",
+      "sha256": "2a5cc5a016bd41b8487555d68ccbbd808a9a418bc457486e9c779d217cb7e31a",
+      "result": "strictly applied; no skipped paths"
+    },
+    {
+      "port": "qtbase",
+      "patch": "CVE-2026-116337-qtbase-6.11-0002.patch",
+      "sha256": "ea58081d0999d6e3ea0e40277631fec26589c3e436922bfcfef7f771c626a4f3",
+      "result": "strictly applied; no skipped paths"
+    },
+    {
+      "port": "qtbase",
+      "patch": "env.patch",
+      "sha256": "b4330a7586491df1bd5cbfea90de305d0e3dc9c18444d629b6c9b103faca30c1",
+      "result": "strictly applied; no skipped paths"
+    },
+    {
+      "port": "qtbase",
+      "patch": "dont_force_cmakecache_latest.patch",
+      "sha256": "70875da5443ec97e6f649a73e29f6668306abb54750da3b44d74c6c7ae9ce667",
+      "result": "strictly applied; no skipped paths"
+    },
+    {
+      "port": "qtdeclarative",
+      "patch": "CVE-2026-123706-qtdeclarative-6.11.patch",
+      "sha256": "349aac40ffe117770c18a6a3c13996a7ecd666422e4dd6e275df88f4f1d711f1",
+      "result": "strictly applied; no skipped paths"
+    }
+  ]
+}

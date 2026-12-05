@@ -27,6 +27,7 @@ class PE:
             raise ValueError('Expected PE32+ optional header')
         self.take(self.optional, size)
         self.image_base = self.number(self.optional + 24, '<Q')
+        self.dll_characteristics = self.number(self.optional + 70, '<H')
         self.directories = min(self.number(self.optional + 108, '<I'), (size - 112) // 8)
         self.headers_size = self.number(self.optional + 60, '<I')
         self.sections = []
@@ -91,7 +92,7 @@ class PE:
         return sorted(names)
 
 
-def audit(root, system_dir=None, arm64x=()):
+def audit(root, system_dir=None, arm64x=(), require_mitigations=False):
     root = pathlib.Path(root)
     paths = sorted(p for p in root.rglob('*') if p.is_file() and p.suffix.lower() in ('.exe', '.dll', '.drv', '.pyd'))
     if not paths:
@@ -104,6 +105,16 @@ def audit(root, system_dir=None, arm64x=()):
         if pe.machine != ARM64 and not (pe.machine == ARM64X and path.name.lower() in allowed):
             raise ValueError(f'Architecture mismatch {path}: 0x{pe.machine:04x}')
         imports = pe.imports()
+        digest = hashlib.sha256(data).hexdigest()
+        mitigations = {'aslr': bool(pe.dll_characteristics & 0x40),
+                       'highEntropyAslr': bool(pe.dll_characteristics & 0x20),
+                       'dep': bool(pe.dll_characteristics & 0x100),
+                       'cfg': bool(pe.dll_characteristics & 0x4000)}
+        if require_mitigations:
+            if not all(mitigations[x] for x in ('aslr', 'highEntropyAslr', 'dep')):
+                raise ValueError(f'Missing ASLR/DEP mitigation: {path}')
+            if not mitigations['cfg']:
+                raise ValueError(f'Missing Control Flow Guard: {path}')
         if system_dir:
             for name in imports:
                 # App-local DLLs are resolved beside the importer or main EXE.
@@ -113,7 +124,7 @@ def audit(root, system_dir=None, arm64x=()):
                 if not any((directory / name).is_file() for directory in (path.parent, root, pathlib.Path(system_dir))):
                     raise ValueError(f'Missing import for {path}: {name}')
         files.append({'path': path.relative_to(root).as_posix(), 'machine': f'{pe.machine:04x}',
-                      'sha256': hashlib.sha256(data).hexdigest(), 'imports': imports})
+                      'sha256': digest, 'imports': imports, 'mitigations': mitigations})
     return files
 
 
@@ -122,9 +133,10 @@ def main():
     parser.add_argument('root')
     parser.add_argument('--system-dir')
     parser.add_argument('--allow-arm64x', action='append', default=[])
+    parser.add_argument('--require-mitigations', action='store_true')
     parser.add_argument('--output', required=True)
     args = parser.parse_args()
-    result = audit(args.root, args.system_dir, args.allow_arm64x)
+    result = audit(args.root, args.system_dir, args.allow_arm64x, args.require_mitigations)
     pathlib.Path(args.output).write_text(json.dumps(result, indent=2) + '\n')
     print(f'Architecture/import audit: {len(result)} PE images')
 

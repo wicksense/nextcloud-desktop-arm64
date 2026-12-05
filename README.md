@@ -23,7 +23,8 @@ Windows release index currently offers x64, with no ARM64 MSI observed. See
 
 The repository minimizes divergence from official Nextcloud application logic.
 Three Nextcloud patches touch build files; a fourth makes the date picker use
-consistent UTC boundaries. A separate dependency patch retains Nextcloud's Qt HSTS fix. Source/patch identity, Qt recipe tree, vcpkg registry,
+consistent UTC boundaries. Dependency patches retain Nextcloud's Qt HSTS fix and
+official Qt security backports; the source-build target is Qt 6.11.3. Source/patch identity, Qt recipe tree, vcpkg registry,
 source hashes and Action commit SHAs are pinned. Runtime dependencies build from
 source, with ARM64 deployment checks. A separate trusted dependency workflow persists
 completed vcpkg packages; candidate/client jobs only consume its verified artifacts.
@@ -74,11 +75,13 @@ Open **Actions → Native ARM64 build → Run workflow**. Leave `upstream_tag` e
 to build the approved commit. To test another official release, supply a strict
 stable tag such as `v35.0.5`; that is a candidate and does not change the approved
 lock. Daily maintenance also builds new stable candidates before proposing them.
-PR changes affecting build code run native checks with read-only permissions.
+PRs run portable checks. Native builds and targeted diagnostics are explicitly
+triggered while the security remediation is being validated.
 
 For a new or expired dependency cache, first run **Native ARM64 dependency cache
 and benchmark**. It persists each completed package, checks a fresh-runner restore,
-then starts the client in a separate workflow. Normal client jobs require matching
+then seals successful stages on a separate runner. Review the immutable producer
+run/commit/namespace in the dependency lock before explicitly starting the client. Normal client jobs require matching
 cache entries and report missing packages instead of starting another long source
 build. Select `source_only=true` for the explicit uncached fallback. The measured
 initial 38-package dependency setup took about five minutes cached versus roughly

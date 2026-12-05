@@ -30,8 +30,28 @@ jobs:
           path: .work/maintenance/*.json
           if-no-files-found: error
           retention-days: 14
-  candidate-build:
+  reserve-candidate:
     needs: inspect
+    if: needs.inspect.outputs.candidate == 'true' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          name: upstream-metadata
+          path: .work/maintenance
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          CANDIDATE_RESULT: pending
+        run: python3 scripts/create-candidate-pr.py
+  candidate-build:
+    needs: [inspect, reserve-candidate]
     if: needs.inspect.outputs.candidate == 'true'
     uses: ./.github/workflows/build-arm64.yml
     with:

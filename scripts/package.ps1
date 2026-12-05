@@ -16,8 +16,15 @@ if ($exclude.Count -ne 1) { throw 'Expected exactly one installed sync-exclude.l
 Copy-Item $exclude[0].FullName "$payload/sync-exclude.lst"
 Copy-Item "$WorkDir/desktop/admin/win/nsi/qt.conf" $payload
 Copy-Item "$WorkDir/client-build/src/gui/Nextcloud.ico" $payload
-Copy-Item "$prefix/bin/*.dll" $payload
-Copy-Item "$prefix/share" "$payload/licenses/dependencies" -Recurse
+# Retain actual licence texts without installing CMake/port/development files.
+foreach ($file in Get-ChildItem "$prefix/share" -Recurse -File | Where-Object {
+    $_.Name -match '(?i)^(copyright|licen[cs]e|copying|notice)' -or $_.FullName -match '(?i)[\\/]licenses[\\/]'
+}) {
+    $relative = [IO.Path]::GetRelativePath("$prefix/share",$file.FullName)
+    $destination = Join-Path "$payload/licenses/dependencies" $relative
+    New-Item -ItemType Directory -Force (Split-Path $destination -Parent) | Out-Null
+    Copy-Item $file.FullName $destination
+}
 Copy-Item "$WorkDir/desktop/LICENSE*" "$payload/licenses/" -Recurse
 Copy-Item "$WorkDir/desktop/COPYING*" "$payload/licenses/"
 Copy-Item "$WorkDir/libp11/COPYING" "$payload/licenses/libp11-COPYING"
@@ -29,7 +36,7 @@ $qtBin = "$prefix/tools/Qt6/bin"
 # windeployqt classifies qt6keychain as a Qt DLL; expose its location temporarily
 # in the private work tree, with no edits to a system Qt installation.
 Copy-Item "$prefix/bin/qt6keychain.dll" "$qtBin/qt6keychain.dll"
-Invoke-Checked "$qtBin/windeployqt.exe" @('--release','--no-compiler-runtime','--qmldir',"$WorkDir/desktop/src",
+Invoke-Checked "$qtBin/windeployqt.exe" @('--release','--no-compiler-runtime','--no-patchqt','--skip-plugin-types','qmltooling,designer','--qmldir',"$WorkDir/desktop/src",
     "$payload/nextcloud.exe","$payload/nextcloudcmd.exe","$payload/CfApiShellExtensions.dll")
 # windeployqt intentionally deploys only qwindows by default. The installed
 # client smoke test uses offscreen rendering, so deploy that source-built backend
@@ -39,6 +46,8 @@ Copy-Item "$prefix/Qt6/plugins/platforms/qoffscreen.dll" "$payload/platforms/"
 # Deployment sometimes omits dynamically discovered TLS backends.
 New-Item -ItemType Directory -Force "$payload/tls" | Out-Null
 Copy-Item "$prefix/Qt6/plugins/tls/*.dll" "$payload/tls/"
+# Resolve required non-Qt imports plus explicitly documented dynamic libraries.
+Invoke-Checked python @("$PSScriptRoot/deploy-runtime.py",$payload,$prefix,'--output',"$WorkDir/logs/runtime-deployment.json")
 # Copy the reviewed compiler runtimes last so deployment cannot replace them.
 Copy-Item "$($crt[0].FullName)/*.dll" $payload -Force
 # Recent ARM64 CRT directories also contain an x64 compatibility component.
@@ -53,21 +62,13 @@ if (Test-Path $compatibilityCrt) {
     Invoke-Checked python @("$PSScriptRoot/prune-unused-crt.py",$payload,$compatibilityCrt,
         '--output',"$WorkDir/logs/crt-selection.json")
 }
+& "$PSScriptRoot/record-suppliers.ps1" -WorkDir $WorkDir -CrtDirectory $crt[0].FullName
+Copy-Item "$WorkDir/wix-source/LICENSE.TXT" "$payload/licenses/WiX-LICENSE.TXT"
 Copy-Item "$WorkDir/stage/msi/*" $msiSources -Recurse
 
-# Convert a scratch copy of official WiX v3 authoring. Keep application identity,
-# upgrade codes, registry operations, COM registrations and custom actions.
-$ncPath = "$msiSources/Nextcloud.wxs"
-$nc = Get-Content $ncPath -Raw
-$nc = $nc.Replace('Name="$(var.AppName)" Manufacturer=', 'Name="$(var.AppName) (Unofficial ARM64)" Manufacturer=')
-$nc = $nc.Replace('$(var.PlatformProgramFilesFolder)', 'ProgramFiles64Folder')
-$nc = $nc.Replace('Win64="$(var.PlatformWin64)"','Win64="yes"')
-$nc = $nc.Replace('<DirectoryRef Id="TARGETDIR">','<DirectoryRef Id="INSTALLDIR">')
-$nc = $nc.Replace('InstallerVersion="300"','InstallerVersion="500"')
-$nc = $nc.Replace('<Property Id="SKIPAUTOUPDATE" Value="0"','<Property Id="SKIPAUTOUPDATE" Value="1"')
-$nc | Set-Content $ncPath -Encoding utf8
-$shellPath = "$msiSources/WinShellExt.wxs"
-(Get-Content $shellPath -Raw).Replace('Win64="$(var.PlatformWin64)"','Win64="yes"') | Set-Content $shellPath -Encoding utf8
+# Keep upstream COM/registry behaviour, with checked unofficial identity and
+# explicit migration policy. Every changed pattern has an exact match count.
+Invoke-Checked python @("$PSScriptRoot/transform-wix.py",$msiSources,'before-conversion')
 $wix = "$WorkDir/wix-cli/wix.exe"
 $env:DOTNET_ROLL_FORWARD = 'Major'
 foreach ($file in Get-ChildItem $msiSources -File | Where-Object Extension -in '.wxs','.wxi','.wxl') {
@@ -79,10 +80,7 @@ foreach ($file in Get-ChildItem $msiSources -File | Where-Object Extension -in '
     [xml]$converted = Get-Content $file.FullName -Raw
     if ($converted.DocumentElement.NamespaceURI -ne 'http://wixtoolset.org/schemas/v4/wxs') { throw 'WiX conversion produced wrong schema.' }
 }
-$nc = Get-Content $ncPath -Raw
-$nc = $nc.Replace('Wix4UtilCA_X86','Wix4UtilCA_A64').Replace('Wix4UtilCA_X64','Wix4UtilCA_A64').Replace('BinaryRef="WixCA"','BinaryRef="Wix4UtilCA_A64"')
-if ($nc -match 'perUserOrMachine|ALLUSERS"\s+Value="2"') { throw 'Installer scope changed upstream; review conversion.' }
-$nc | Set-Content $ncPath -Encoding utf8
+Invoke-Checked python @("$PSScriptRoot/transform-wix.py",$msiSources,'after-conversion')
 @'
 <Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
   <?include OEM.wxi?>
@@ -105,6 +103,6 @@ try {
         '-ext',"$WorkDir/wix-packages/wixtoolset.ui.wixext/wixext5/WixToolset.UI.wixext.dll",
         '-ext',"$WorkDir/wix-packages/wixtoolset.util.wixext/wixext5/WixToolset.Util.wixext.dll",
         '-d','codepage=1252','-d',"ProductCode={$([guid]::NewGuid().ToString().ToUpperInvariant())}",
-        '-d','Platform=arm64','-d',"HarvestAppDir=$payload",'-culture','en-us','-sw1076','-o',$msi,
+        '-d','Platform=arm64','-d',"HarvestAppDir=$payload",'-culture','en-us','-o',$msi,
         'NCMsiHelper.wxs','WinShellExt.wxs','collect.wxs','Nextcloud.wxs','RegistryCleanupCustomAction.wxs')
 } finally { Pop-Location }

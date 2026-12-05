@@ -3,6 +3,7 @@
 param([Parameter(Mandatory)][string]$WorkDir)
 . "$PSScriptRoot/common.ps1"
 $source = Get-Content "$WorkDir/source-lock.json" -Raw | ConvertFrom-Json
+$installerPolicy = Get-Content "$script:ProjectRoot/config/installer.json" -Raw | ConvertFrom-Json
 $payload = "$WorkDir/payload"
 $output = "$WorkDir/output"
 $msis = @(Get-ChildItem $output -Filter '*.msi')
@@ -10,7 +11,7 @@ if ($msis.Count -ne 1) { throw 'Expected exactly one MSI.' }
 $msi = $msis[0].FullName
 foreach ($path in @('nextcloud.exe','nextcloudcmd.exe','nextcloudsync.dll','nextcloud_csync.dll',
     'NCContextMenu.dll','NCOverlays.dll','CfApiShellExtensions.dll','platforms/qwindows.dll',
-    'platforms/qoffscreen.dll','tls/qopensslbackend.dll','sync-exclude.lst','qt.conf')) {
+    'platforms/qoffscreen.dll','tls/qopensslbackend.dll','sync-exclude.lst','qt.conf','i18n/client_de.qm','translations/qtbase_de.qm')) {
     if (!(Test-Path "$payload/$path")) { throw "Missing runtime component: $path" }
 }
 if (!(Get-ChildItem $payload -Recurse -Filter '*sync_vfs_cfapi.dll')) { throw 'CfApi VFS plugin missing.' }
@@ -48,7 +49,7 @@ foreach ($dll in Get-ChildItem $payload -File -Filter '*.dll') {
     }
 }
 Invoke-Checked python (@("$PSScriptRoot/pe_audit.py",$payload,'--system-dir',"$env:SystemRoot/System32",
-    '--output',"$output/pe-audit.json") + $arm64x)
+    '--require-mitigations','--output',"$output/pe-audit.json") + $arm64x)
 $version = [Diagnostics.FileVersionInfo]::GetVersionInfo("$payload/nextcloud.exe").ProductVersion
 if ($version -notmatch "^$([regex]::Escape($source.version))(\D|$)") { throw "Unexpected executable version: $version" }
 
@@ -59,7 +60,24 @@ try {
     $properties = @{}
     foreach ($row in $db.Rows('SELECT `Property`, `Value` FROM `Property`',2)) { $properties[$row[0]] = $row[1] }
     if ($properties.ProductName -notmatch 'Unofficial ARM64' -or $properties.ALLUSERS -ne '1' -or
-        $properties.SKIPAUTOUPDATE -ne '1') { throw 'MSI identity, machine scope or update policy mismatch.' }
+        $properties.SKIPAUTOUPDATE -ne '1' -or $properties.Manufacturer -cne $installerPolicy.manufacturer -or
+        $properties.UpgradeCode -ine $installerPolicy.upgradeCode) { throw 'MSI identity, machine scope or update policy mismatch.' }
+    if ($db.MinimumInstallerVersion() -lt 500) { throw 'Unexpected minimum Windows Installer version.' }
+    $directories = @($db.Rows('SELECT `Directory`, `DefaultDir` FROM `Directory`',2))
+    if (@($directories | Where-Object { $_[0] -ceq 'INSTALLDIR' -and ($_[1].Split(':')[0].Split('|')[-1]) -ceq $installerPolicy.installDirectory }).Count -ne 1) {
+        throw 'Unexpected default installation directory.'
+    }
+    $upgrades = @($db.Rows('SELECT `UpgradeCode`, `Attributes`, `ActionProperty` FROM `Upgrade`',3))
+    $official = @($upgrades | Where-Object { $_[0] -ieq $installerPolicy.officialUpgradeCode })
+    if ($official.Count -ne 1 -or ([int]$official[0][1] -band 2) -eq 0 -or $official[0][2] -cne 'NC_OFFICIAL_MSI_FOUND') {
+        throw 'Official installation must be detected without removal.'
+    }
+    $conditions = @($db.Rows('SELECT `Condition`, `Description` FROM `LaunchCondition`',2))
+    if (@($conditions | Where-Object { $_[0] -ceq 'Installed OR NOT (NC_OFFICIAL_MSI_FOUND OR NSIS_UNINSTALLEXE)' }).Count -ne 1) {
+        throw 'Explicit migration guard is missing.'
+    }
+    @{ minimumInstallerVersion = $db.MinimumInstallerVersion(); directories = $directories; upgrades = $upgrades; conditions = $conditions } |
+        ConvertTo-Json -Depth 5 | Set-Content "$output/msi-upgrade-policy.json"
     $msiVersion = [version]$properties.ProductVersion
     $expectedVersion = [version]$source.version
     if ($msiVersion.Major -ne $expectedVersion.Major -or $msiVersion.Minor -ne $expectedVersion.Minor -or
@@ -70,7 +88,7 @@ try {
         if ($bytes.Length -gt 2 -and $bytes[0] -eq 77 -and $bytes[1] -eq 90) { Move-Item $f.FullName "$($f.FullName).dll" }
     }
     if (!(Test-Path "$WorkDir/msi-binaries/NCMsiHelper.bin.dll")) { throw 'Native MSI helper not embedded.' }
-    Invoke-Checked python @("$PSScriptRoot/pe_audit.py","$WorkDir/msi-binaries",'--system-dir',"$env:SystemRoot/System32",'--output',"$output/msi-binary-audit.json")
+    Invoke-Checked python @("$PSScriptRoot/pe_audit.py","$WorkDir/msi-binaries",'--system-dir',"$env:SystemRoot/System32",'--require-mitigations','--output',"$output/msi-binary-audit.json")
     # CI has Visual C++ installed; a clean laptop may not. Custom actions load
     # before app-local runtimes are deployed and must follow upstream's static
     # CRT intent rather than accidentally relying on the build runner's CRT.
@@ -100,13 +118,19 @@ foreach ($f in Get-ChildItem $payload -File -Recurse) {
 }
 
 # Run only on disposable CI runners or an explicitly disposable test VM.
-$installed = [IO.Path]::GetFullPath("$WorkDir/installed-client")
+$installed = [IO.Path]::GetFullPath((Join-Path $env:ProgramFiles $installerPolicy.installDirectory))
+if (Test-Path $installed) { throw 'A disposable runner with no existing installation is required.' }
 $installAttempted = $false
 $savedPath = $env:PATH
+$depsHidden = $false
 try {
     $installAttempted = $true
-    Invoke-Msi "/i `"$msi`" /qn INSTALLDIR=`"$installed`" /l*v `"$WorkDir/logs/msi-install.log`""
+    Invoke-Msi "/i `"$msi`" /qn /l*v `"$WorkDir/logs/msi-install.log`""
     if (!(Test-Path "$installed/nextcloud.exe")) { throw 'MSI did not install to the requested directory.' }
+    # Make compiled-in dependency prefixes unavailable during the installed test.
+    # Clearing PATH alone could still let Qt load plugins from its build prefix.
+    Move-Item "$WorkDir/deps" "$WorkDir/deps-unavailable-during-smoke"
+    $depsHidden = $true
     $env:PATH = "$env:SystemRoot/System32;$env:SystemRoot"
     foreach ($key in @('QT_PLUGIN_PATH','QML_IMPORT_PATH','QML2_IMPORT_PATH')) { Remove-Item "Env:$key" -ErrorAction SilentlyContinue }
     $env:QT_QPA_PLATFORM = 'offscreen'
@@ -138,9 +162,11 @@ try {
         if (!$gui.HasExited) { $gui.Kill(); $gui.WaitForExit() }
     }
 } finally {
+    if ($depsHidden) { Move-Item "$WorkDir/deps-unavailable-during-smoke" "$WorkDir/deps" }
     $env:PATH = $savedPath
     if ($installAttempted) { Invoke-Msi "/x $($properties.ProductCode) /qn /l*v `"$WorkDir/logs/msi-uninstall.log`"" }
 }
 @{ architecture = 'passed'; imports = 'passed'; version = 'passed'; cabinet = 'passed';
     install = 'passed'; startupOffscreen = 'passed'; uninstall = 'passed';
-    startupEvidence = 'startup log plus graceful IPC quit'; physicalDevice = 'not performed'; liveSync = 'not performed' } | ConvertTo-Json | Set-Content "$output/verification.json"
+    startupEvidence = 'startup log plus graceful IPC quit'; defaultProgramFilesInstall = 'passed'; explicitMigrationPolicy = 'passed';
+    physicalDevice = 'not performed'; liveSync = 'not performed' } | ConvertTo-Json | Set-Content "$output/verification.json"

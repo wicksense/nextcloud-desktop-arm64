@@ -3,7 +3,7 @@
 param(
     [Parameter(Mandatory)][string]$WorkDir,
     [Parameter(Mandatory)][string]$CacheDir,
-    [ValidateSet('base','icons','qml','full')][string]$Phase = 'full',
+    [ValidateSet('foundation','base','icons','qml','full')][string]$Phase = 'full',
     [switch]$RequireCache
 )
 . "$PSScriptRoot/common.ps1"
@@ -17,7 +17,17 @@ try {
     Get-ToolchainIdentity | ConvertTo-Json -Depth 6 | Set-Content "$WorkDir/logs/toolchain-identity.json"
     Install-Dependencies -WorkDir $WorkDir -CacheDir $CacheDir -Phase $Phase -RequireCache:$RequireCache
     . "$PSScriptRoot/test-qt-configuration.ps1"
-    Test-QtConfiguration -WorkDir $WorkDir
+    if ($Phase -eq 'foundation') {
+        $prefix = "$WorkDir/deps/arm64-native"
+        $env:PATH = "$prefix/bin;$env:PATH"
+        Invoke-Checked python @("$PSScriptRoot/pe_audit.py","$prefix/bin",'--system-dir',"$env:SystemRoot/System32",
+            '--require-mitigations','--output',"$WorkDir/logs/foundation-pe-audit.json")
+        Invoke-Checked cmake @('-S',"$script:ProjectRoot/tools/foundation-probe",'-B',"$WorkDir/foundation-probe",'-G','Ninja',
+            '-DCMAKE_BUILD_TYPE=Release',"-DCMAKE_TOOLCHAIN_FILE=$WorkDir/vcpkg/scripts/buildsystems/vcpkg.cmake",
+            '-DVCPKG_MANIFEST_MODE=OFF','-DVCPKG_TARGET_TRIPLET=arm64-native',"-DVCPKG_INSTALLED_DIR=$WorkDir/deps")
+        Invoke-Checked cmake @('--build',"$WorkDir/foundation-probe",'--parallel',$env:CMAKE_BUILD_PARALLEL_LEVEL)
+        Invoke-Checked "$WorkDir/foundation-probe/foundation-probe.exe" @()
+    } else { Test-QtConfiguration -WorkDir $WorkDir }
     if ($Phase -eq 'icons') {
         $prefix = "$WorkDir/deps/arm64-native"
         $env:PATH = "$prefix/bin;$prefix/tools/Qt6/bin;$env:PATH"

@@ -142,6 +142,20 @@ def extract_package(artifact_zip, destination, abi):
             shutil.copyfileobj(source, target, 1024 * 1024)
         # Catch incomplete archives before allowing vcpkg to consume them.
         with zipfile.ZipFile(temporary) as package:
+            names, expanded = set(), 0
+            if len(package.infolist()) > 200000:
+                raise ValueError('Excessive package entry count')
+            for entry in package.infolist():
+                name = pathlib.PurePosixPath(entry.filename)
+                key = entry.filename.rstrip('/').casefold()
+                kind = (entry.external_attr >> 16) & 0o170000
+                if (name.is_absolute() or '..' in name.parts or '\\' in entry.filename or ':' in entry.filename
+                        or key in names or kind not in (0, 0o100000, 0o040000)):
+                    raise ValueError('Unsafe package member path/type')
+                names.add(key)
+                expanded += entry.file_size
+                if expanded > 12 * 1024**3:
+                    raise ValueError('Excessive expanded package size')
             if 'CONTROL' not in package.namelist() or package.getinfo('CONTROL').file_size > 1024 * 1024:
                 raise ValueError('Missing or oversized vcpkg package identity')
             fields = dict(line.split(': ', 1) for line in package.read('CONTROL').decode().splitlines()
@@ -177,19 +191,22 @@ def restore(cache, logs, current_run_only=False):
     start = time.monotonic()
     api = GitHub()
     repo = api.json('')
-    workflow = api.json('actions/workflows/build-dependencies.yml')
     selected = [] if current_run_only else json.loads((ROOT / 'config/dependencies.lock.json').read_text())['producers']
     if os.environ.get('CACHE_PRODUCER_RUN'):
-        selected = [{'run': int(os.environ['CACHE_PRODUCER_RUN']), 'commit': os.environ['CACHE_PRODUCER_COMMIT']}]
+        selected = [{'run': int(os.environ['CACHE_PRODUCER_RUN']), 'commit': os.environ['CACHE_PRODUCER_COMMIT'], 'namespace': os.environ['CACHE_PRODUCER_NAMESPACE']}]
     # A producer may consume its own earlier, separately sealed stages even while
     # a later stage is running. Ordinary consumers must use the explicit lock.
     if os.environ.get('GITHUB_WORKFLOW_REF', '').split('@')[0].endswith('/.github/workflows/build-dependencies.yml'):
-        selected = [{'run': int(os.environ['GITHUB_RUN_ID']), 'commit': os.environ['GITHUB_SHA']}] + selected
+        selected = [{'run': int(os.environ['GITHUB_RUN_ID']), 'commit': os.environ['GITHUB_SHA'], 'namespace': namespace()}] + selected
     if not selected and os.environ.get('GITHUB_EVENT_NAME') != 'workflow_dispatch':
         raise ValueError('No dependency producer selected; populate dependencies.lock.json')
     seen, evidence, stages = set(), [], []
     verifier = stage_module()
     for chosen in selected:
+        workflow_name = chosen.get('workflow', 'build-dependencies.yml')
+        if workflow_name not in ('build-dependencies.yml', 'verify-dependency-packages.yml'):
+            raise ValueError('Unsupported dependency producer/verification workflow')
+        workflow = api.json('actions/workflows/' + workflow_name)
         run = api.json(f"actions/runs/{int(chosen['run'])}")
         if not trusted_run(run, workflow['id'], repo['id'], repo['default_branch']) or run['head_sha'] != chosen['commit']:
             raise ValueError('Selected dependency producer identity changed')
@@ -199,7 +216,7 @@ def restore(cache, logs, current_run_only=False):
         jobs = list(api.pages(f"actions/runs/{run['id']}/jobs?filter=all", 'jobs'))
         artifacts = list(api.pages(f"actions/runs/{run['id']}/artifacts", 'artifacts'))
         by_id = {a['id']: a for a in artifacts}
-        for phase in ('full', 'qml', 'icons', 'base'):
+        for phase in ('full', 'qml', 'icons', 'base', 'foundation'):
             seal_name = f'sealed-dependencies-{phase}'
             seals = [a for a in artifacts if a['name'] == seal_name and not a['expired']]
             if not seals:
@@ -216,8 +233,8 @@ def restore(cache, logs, current_run_only=False):
                 bundle = statement_path.with_suffix('.sigstore.json')
                 bundle.write_bytes(z.read('provenance.sigstore.json'))
             statement = verifier.read(statement_path)
-            verifier.validate_identity(statement, run, phase, api.repo, namespace())
-            proof = verifier.verify_attestation(statement_path, api.repo, run['head_sha'], run['id'], bundle)
+            verifier.validate_identity(statement, run, phase, api.repo, chosen['namespace'], workflow_name)
+            proof = verifier.verify_attestation(statement_path, api.repo, run['head_sha'], run['id'], bundle, workflow_name)
             verifier.write(statement_path.with_suffix('.verification.json'), proof)
             stages.append({'run': run['id'], 'commit': run['head_sha'], 'stage': phase,
                            'statementSha256': sha256(statement_path), 'artifact': seals[0]['id'],
@@ -227,7 +244,9 @@ def restore(cache, logs, current_run_only=False):
                 identity = ('src-' if item['kind'] == 'source' else '') + item['abi']
                 if identity in seen:
                     continue
-                artifact = by_id[item['artifact']]
+                artifact = by_id.get(item['artifact']) or api.json(f"actions/artifacts/{item['artifact']}")
+                if artifact['workflow_run']['id'] != item.get('origin', {}).get('run', run['id']):
+                    raise ValueError('Package origin run does not match signed verification')
                 if artifact['name'] != item['name'] or artifact['digest'] != 'sha256:' + item['artifactSha256']:
                     raise ValueError('Package does not match its signed stage statement')
                 temporary = cache / 'download.partial'

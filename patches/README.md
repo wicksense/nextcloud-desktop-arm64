@@ -27,3 +27,17 @@ its scripts, fetch official history, then run `git merge-base` and
 `git diff <officialBase> <head>` using [source-evidence.json](../docs/source-evidence.json).
 Keep diffs and review notes when refreshing a patch. No unofficial source repository
 is fetched by the build pipeline.
+
+## Qt 6.11.3 security update
+
+The applied dependency set is the existing Nextcloud HSTS correction, the two
+Qt-published CVE-2026-116337 HTTP response size-limit patches, and the Qt-published
+CVE-2026-123706 VectorImage buffer-size correction. These retain upstream author
+and licence headers and are pinned in the manifest. Their public Qt source URLs
+and hashes are recorded in the security config.
+
+Twenty other downloaded backports are already incorporated into the selected
+release. The official Qt5Compat/WebSockets fix commits were verified as ancestors
+of v6.11.3; the SSPI fix was verified directly in the release source. They are
+recorded as included fixes and are not reapplied. See the audit remediation and
+strict Windows-recipe patch preflight records. No patch failure is waived.

@@ -15,14 +15,10 @@ on:
         description: 'Optional completed manual build run whose compiled checkpoint has been reviewed'
         type: string
         default: ''
-      checkpoint_sha256:
-        description: 'Required reviewed archive SHA-256 from that compile job log'
-        type: string
-        default: ''
       checkpoint_stage:
         description: 'Run only this stage on the compiled checkpoint'
         type: choice
-        options: [UpstreamTests, Package, PackageAndVerify]
+        options: [UpstreamTests, Package, PackageAndVerify, FullValidation]
         default: Package
 permissions:
   contents: read
@@ -58,34 +54,21 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           CHECKPOINT_RUN: ${{ inputs.checkpoint_run }}
-          CHECKPOINT_SHA256: ${{ inputs.checkpoint_sha256 }}
           CHECKPOINT_STAGE: ${{ inputs.checkpoint_stage }}
         run: |
           $ErrorActionPreference = 'Stop'
-          if ($env:CHECKPOINT_RUN -cnotmatch '^[1-9][0-9]+$' -or $env:CHECKPOINT_SHA256 -notmatch '^[a-f0-9]{64}$') {
-            throw 'A run ID and reviewed SHA-256 are both required.'
-          }
-          $info = gh api "repos/$env:GITHUB_REPOSITORY/actions/runs/$env:CHECKPOINT_RUN" | ConvertFrom-Json
-          if ($LASTEXITCODE -ne 0 -or $info.status -cne 'completed' -or
-              $info.event -cne 'workflow_dispatch' -or $info.path -cne '.github/workflows/build-arm64.yml' -or
-              $info.head_branch -cne $env:GITHUB_REF_NAME -or $info.head_repository.full_name -cne $env:GITHUB_REPOSITORY) {
-            throw 'Checkpoint must come from a completed manual default-branch build in this repository.'
-          }
-          $jobs = gh api "repos/$env:GITHUB_REPOSITORY/actions/runs/$env:CHECKPOINT_RUN/jobs?per_page=100" | ConvertFrom-Json
-          $compiled = @($jobs.jobs | Where-Object { $_.name -ceq 'build' -and $_.conclusion -ceq 'success' })
-          if ($LASTEXITCODE -ne 0 -or $jobs.total_count -gt 100 -or $compiled.Count -ne 1) {
-            throw 'The selected run did not complete its compile/checkpoint job.'
-          }
+          if ($env:CHECKPOINT_RUN -cnotmatch '^[1-9][0-9]+$') { throw 'A numeric checkpoint run ID is required.' }
+          gh run download $env:CHECKPOINT_RUN --repo $env:GITHUB_REPOSITORY --name sealed-compiled-checkpoint --dir "$env:RUNNER_TEMP/checkpoint-proof"
+          if ($LASTEXITCODE -ne 0) { throw 'Signed checkpoint proof download failed.' }
           gh run download $env:CHECKPOINT_RUN --repo $env:GITHUB_REPOSITORY --name arm64-compiled-checkpoint --dir "$env:RUNNER_TEMP/checkpoint"
-          if ($LASTEXITCODE -ne 0) { throw 'Checkpoint download failed.' }
-          $archive = "$env:RUNNER_TEMP/checkpoint/compiled-arm64.tar.gz"
-          if ((Get-FileHash $archive -Algorithm SHA256).Hash -ine $env:CHECKPOINT_SHA256) {
-            throw 'Reviewed compiled checkpoint SHA-256 mismatch.'
-          }
-          New-Item -ItemType Directory -Force "$env:RUNNER_TEMP/nc" | Out-Null
-          tar -xzf $archive -C "$env:RUNNER_TEMP/nc"
-          if ($LASTEXITCODE -ne 0) { throw 'Checkpoint extraction failed.' }
-          if ($env:CHECKPOINT_STAGE -eq 'UpstreamTests') {
+          if ($LASTEXITCODE -ne 0) { throw 'Checkpoint archive download failed.' }
+          python scripts/checkpoint.py restore --statement "$env:RUNNER_TEMP/checkpoint-proof/checkpoint-statement.json" --bundle "$env:RUNNER_TEMP/checkpoint-proof/provenance.sigstore.json" --archive "$env:RUNNER_TEMP/checkpoint/compiled-arm64.tar.gz" --work "$env:RUNNER_TEMP/nc"
+          if ($LASTEXITCODE -ne 0) { throw 'Checkpoint identity/integrity verification failed.' }
+          if ($env:CHECKPOINT_STAGE -eq 'FullValidation') {
+            foreach ($stage in @('InstallToStage','UpstreamTests','Package','Verify','Evidence')) {
+              ./scripts/run-build-stage.ps1 -WorkDir "$env:RUNNER_TEMP/nc" -Stage $stage
+            }
+          } elseif ($env:CHECKPOINT_STAGE -eq 'UpstreamTests') {
             ./scripts/run-build-stage.ps1 -WorkDir "$env:RUNNER_TEMP/nc" -Stage UpstreamTests
           } elseif ($env:CHECKPOINT_STAGE -in @('Package','PackageAndVerify')) {
             ./scripts/run-build-stage.ps1 -WorkDir "$env:RUNNER_TEMP/nc" -Stage InstallToStage
@@ -107,4 +90,5 @@ jobs:
             ${{ runner.temp }}/nc/msi-sources/**
             ${{ runner.temp }}/nc/output/*.json
             ${{ runner.temp }}/nc/output/*.msi
-          retention-days: 14
+            ${{ runner.temp }}/nc/verified-build.zip
+          retention-days: 90
