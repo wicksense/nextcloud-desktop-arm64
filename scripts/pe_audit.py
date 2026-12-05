@@ -27,10 +27,12 @@ class PE:
             raise ValueError('Expected PE32+ optional header')
         self.take(self.optional, size)
         self.image_base = self.number(self.optional + 24, '<Q')
+        self.entry_point = self.number(self.optional + 16, '<I')
         self.dll_characteristics = self.number(self.optional + 70, '<H')
         self.directories = min(self.number(self.optional + 108, '<I'), (size - 112) // 8)
         self.headers_size = self.number(self.optional + 60, '<I')
         self.sections = []
+        self.section_characteristics = []
         if count > 96:
             raise ValueError('Too many sections')
         for i in range(count):
@@ -39,6 +41,15 @@ class PE:
             virtual_size, rva, raw_size, raw = struct.unpack_from('<IIII', data, section + 8)
             self.take(raw, raw_size)
             self.sections.append((rva, virtual_size, raw_size, raw))
+            self.section_characteristics.append(self.number(section + 36, '<I'))
+
+    def cfg_applicable(self, imports):
+        # Resource/data-only DLLs (notably ICU's icudt) contain no calls for CFG
+        # to instrument. Prove that structurally; never exempt by filename.
+        active_directories = any(self.directories > index and self.number(self.optional + 112 + index * 8, '<I')
+                                 for index in (9, 14))  # TLS callbacks / CLR
+        return bool(self.entry_point or imports or active_directories
+                    or any(flags & (0x20000000 | 0x20) for flags in self.section_characteristics))
 
     def take(self, offset, size):
         if offset < 0 or size < 0 or offset + size > len(self.data):
@@ -109,11 +120,12 @@ def audit(root, system_dir=None, arm64x=(), require_mitigations=False):
         mitigations = {'aslr': bool(pe.dll_characteristics & 0x40),
                        'highEntropyAslr': bool(pe.dll_characteristics & 0x20),
                        'dep': bool(pe.dll_characteristics & 0x100),
-                       'cfg': bool(pe.dll_characteristics & 0x4000)}
+                       'cfg': bool(pe.dll_characteristics & 0x4000),
+                       'cfgApplicable': pe.cfg_applicable(imports)}
         if require_mitigations:
             if not all(mitigations[x] for x in ('aslr', 'highEntropyAslr', 'dep')):
                 raise ValueError(f'Missing ASLR/DEP mitigation: {path}')
-            if not mitigations['cfg']:
+            if mitigations['cfgApplicable'] and not mitigations['cfg']:
                 raise ValueError(f'Missing Control Flow Guard: {path}')
         if system_dir:
             for name in imports:

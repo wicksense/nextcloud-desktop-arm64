@@ -5,6 +5,32 @@ against the implementation, original checkpoint contents, GitHub job metadata an
 Qt's current advisories on 2026-12-05. This is a working evidence register, not
 production approval. No installer publication is authorized.
 
+## Resume status — 2026-12-05
+
+- The original working MSI, compiled checkpoint and validation evidence are
+  preserved locally. All 24 newly compiled foundation packages from source run
+  47534529753 are also preserved, with both artifact and package hashes checked.
+- Targeted verification run 47540248522 stopped at the log parser, before native
+  ABI verification: vcpkg prints selected features between the package name and
+  triplet. The corrected parser checks exact name, features, version (including
+  port revision), ARM64 triplet and positive completion. All 24 actual captured
+  records pass locally; regression cases reject failed, altered or mismatched
+  records. The local suite passes 43 tests and workflow lint passes.
+- Local inspection of the preserved packages found 64 ARM64 PE images. Every
+  code image has CFG. Two ICU data-only copies have no entry point, executable
+  sections, imports, TLS callbacks or CLR metadata; CFG has no calls to protect.
+  The verifier proves this structurally, with regression tests, rather than
+  exempting names. ASLR, high-entropy ASLR and DEP remain mandatory for all images.
+- Next: rerun only foundation verification and its separate attestation job.
+  It must install exact matching ABIs without source fallback and pass native
+  probes before these packages can be locked as trusted cache inputs. No new Qt
+  or application compilation is authorized by a failed verification result.
+- After verification succeeds, the next dependency compilation may reuse its
+  sealed outputs. Record that run ID here and hand off while compilation runs.
+  Qt compilation, the new application/tests/MSI, full evidence assembly and
+  physical-device validation remain outstanding. The historical MSI is still
+  evaluation-only.
+
 ## Evidence preserved before expiration
 
 The original artifact ZIP (2,097,617,543 bytes) and its inner compiled archive were
@@ -39,7 +65,7 @@ missing cryptographic provenance.
 | F-07 tag called main | Valid latent bypass. Compare full refs; signed seals require refs/heads/main and exact source commit, and producer commits must be ancestors of main. | Regression covers refs/tags/main. Tag creation restriction and protected branch still required. |
 | F-08 attestations vs approval | Valid documentation/consumer ambiguity. Attestation is build identity, never owner approval. Candidate status and source lock must be checked separately; publication stays disabled. | Strict signer workflow/full-ref/exact-source verification required. A successful candidate is not an approved release. |
 | F-09 payload | Valid overbroad copying; static imports alone do not establish absence of dynamic use. Replace blanket DLL copying with deployment/import closure and explicit dynamic runtime components. | Keep upstream functionality, including TLS/PKCS#11, QML, translations and shader support. Record deliberate inclusions; validate installed startup and imports after trimming. |
-| F-10 CFG | Valid hardening gap. Add /guard:cf to dependency triplet, libp11 and application/shell compiler/link flags. | Native PE mitigation audit must demonstrate the result; supplier custom actions require separate policy because their binaries cannot be changed by local compiler flags. No blanket Microsoft-name exemption. |
+| F-10 CFG | Valid hardening gap. Add /guard:cf to dependency triplet, libp11 and application/shell compiler/link flags. | Local inspection confirms CFG on all code images in the 24 foundation packages. Data-only applicability is proven structurally, never by filename. Native verification and the new full payload remain required; supplier custom actions are audited too. |
 | F-11 installer identity/upgrade | Valid automatic replacement; ProductName already says Unofficial, but Manufacturer and shared UpgradeCode need correction. Use distinct MSI upgrade identity and prevent concurrent official installations. | Configuration identity may remain compatible, but migration requires explicit uninstall and device validation. No claim of x64/VFS migration safety; reverse installation behaviour must also be checked. |
 | F-12 WiX replacements | Valid fail-open risk. Register transformations or assert exact match counts and inspect resulting MSI properties. | Architecture, scope, update policy, independent identity, upgrade rules and installer version must be checked. Remove or justify suppressed WiX warning. |
 | F-13 candidate automation | Valid prediction, not observed failure. Deduplicate candidates using a durable branch before compiling; explicitly configure PR permissions. | No daily full retry loop. Daily discovery remains separate from promotion; candidate test failure stays visible. |
@@ -127,6 +153,17 @@ Administrators can still edit repository settings; these controls cannot secure
 an account against its own administrator. The API did not expose the account's
 2FA status; the owner must verify that separately.
 
+**Sole-maintainer practicality:** the current release gate is intentionally
+closed and is **not operational for publication by wicksense alone**. GitHub's
+API confirms that wicksense is the only required reviewer, self-review is blocked,
+and administrators cannot bypass deployment review. A workflow dispatched by
+wicksense therefore cannot receive its required approval. Publication needs a
+second trusted actor with appropriate repository access and a documented review
+arrangement; no paid feature is needed for this public repository. Candidate
+artifacts and physical-device testing can proceed without publishing a release.
+No protection has been relaxed to make the sole-maintainer path pass, and no
+installer release is approved.
+
 ## Individual package verification instead of failed-run exceptions
 
 The generic completed-package verifier takes an explicit source producer as input,
@@ -141,7 +178,8 @@ remain explicitly recorded; the new attestation describes output verification.
 
 This is a reusable policy, with no run ID or cutoff exception in its implementation.
 It is intended to preserve the 24 finished foundation packages from 47534529753 without another source
-compile. Its first native execution is still required. Authoritative job logs contain 24 positive completion records; PowerShell transcripts omit native stdout and are not sufficient for this check. Older pre-audit cache inputs
+compile. Its first attempt stopped at the feature-list parser; successful native
+verification is still required. Authoritative job logs contain 24 positive completion records; PowerShell transcripts omit native stdout and are not sufficient for this check. Older pre-audit cache inputs
 lack the required compiler/output records and signed producer and cannot enter this
 path. Normal cache consumers require an explicitly locked successful attestor, its
 Sigstore bundle, exact source ref/commit/run and every artifact/package digest;

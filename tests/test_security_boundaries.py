@@ -33,10 +33,12 @@ def image(machine=ARM64, name=None, delay=False):
     struct.pack_into('<H', data, 148, 240)
     optional = 152
     struct.pack_into('<H', data, optional, 0x20B)
+    struct.pack_into('<I', data, optional + 16, 4096)
     struct.pack_into('<Q', data, optional + 24, 0x140000000)
     struct.pack_into('<I', data, optional + 60, 512)
     struct.pack_into('<I', data, optional + 108, 16)
     struct.pack_into('<IIII', data, 400, 1024, 4096, 1024, 512)
+    struct.pack_into('<I', data, 428, 0x60000020)
     if name:
         if delay:
             struct.pack_into('<II', data, optional + 112 + 13 * 8, 4096, 64)
@@ -50,6 +52,22 @@ def image(machine=ARM64, name=None, delay=False):
 
 
 class ArchitectureTests(unittest.TestCase):
+    def test_data_only_requires_no_entry_no_executable_sections_no_imports_or_callbacks(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = pathlib.Path(directory, 'data.dll')
+            data = bytearray(image())
+            struct.pack_into('<I', data, 152 + 16, 0)
+            struct.pack_into('<I', data, 428, 0x40000040)
+            struct.pack_into('<H', data, 152 + 70, 0x0160)
+            path.write_bytes(data)
+            self.assertFalse(audit(directory, require_mitigations=True)[0]['mitigations']['cfgApplicable'])
+            for offset, value in [(152 + 16, 4096), (428, 0x60000020), (152 + 112 + 9 * 8, 4096), (152 + 112 + 14 * 8, 4096)]:
+                changed = bytearray(data)
+                struct.pack_into('<I', changed, offset, value)
+                path.write_bytes(changed)
+                with self.assertRaisesRegex(ValueError, 'Control Flow Guard'):
+                    audit(directory, require_mitigations=True)
+
     def test_mitigation_policy_requires_every_flag(self):
         with tempfile.TemporaryDirectory() as directory:
             path = pathlib.Path(directory, 'client.dll')

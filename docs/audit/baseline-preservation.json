@@ -25,5 +25,15 @@
       "47423275878": 12
     }
   },
-  "retention": "Local files have no Actions expiration. Original checkpoint expires 2026-12-07T23:59:17Z. This preservation is not a retroactive compilation attestation."
+  "retention": "Local files have no Actions expiration. Original checkpoint expires 2026-12-07T23:59:17Z. This preservation is not a retroactive compilation attestation.",
+  "additionalFoundationPackages": {
+    "sourceRun": 47534529753,
+    "sourceCommit": "bdf201c4d8fbb93820657a4246ea5f24222efe53",
+    "count": 24,
+    "location": ".work/research/preserved-foundation-47534529753",
+    "integrity": "Every outer artifact and inner package hash matches original upload receipts",
+    "architecture": "64 PE images, all ARM64",
+    "cfg": "All code images have CFG; two copies of ICU data-only image have no entry point, executable sections or imports",
+    "status": "Native ABI/functional verification pending; no retroactive compilation attestation"
+  }
 }
