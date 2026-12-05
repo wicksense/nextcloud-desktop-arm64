@@ -37,7 +37,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Restore reviewed dependency packages
-        if: inputs.checkpoint_run == ''
+        if: inputs.checkpoint_run == '' && inputs.checkpoint_probe != true
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
@@ -55,6 +55,8 @@ jobs:
       - name: Diagnose checkpoint archiving without compiling the application
         if: inputs.checkpoint_run == '' && inputs.checkpoint_probe == true
         shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: ./scripts/test-checkpoint.ps1 -WorkDir "$env:RUNNER_TEMP/nc" -CacheDir "$env:RUNNER_TEMP/bc"
       - name: Diagnose one stage using explicitly reviewed compiled output
         if: inputs.checkpoint_run != ''
