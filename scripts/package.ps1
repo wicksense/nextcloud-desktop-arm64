@@ -25,7 +25,6 @@ Copy-Item "$WorkDir/libp11/COPYING" "$payload/licenses/libp11-COPYING"
 # App-local Microsoft CRTs from the installed, serviced compiler distribution.
 $crt = @(Get-ChildItem "$env:VCToolsRedistDir/arm64" -Directory -Filter 'Microsoft.VC*.CRT')
 if ($crt.Count -ne 1) { throw 'Cannot uniquely locate ARM64 MSVC runtime.' }
-Copy-Item "$($crt[0].FullName)/*.dll" $payload
 $qtBin = "$prefix/tools/Qt6/bin"
 # windeployqt classifies qt6keychain as a Qt DLL; expose its location temporarily
 # in the private work tree, with no edits to a system Qt installation.
@@ -40,6 +39,20 @@ Copy-Item "$prefix/Qt6/plugins/platforms/qoffscreen.dll" "$payload/platforms/"
 # Deployment sometimes omits dynamically discovered TLS backends.
 New-Item -ItemType Directory -Force "$payload/tls" | Out-Null
 Copy-Item "$prefix/Qt6/plugins/tls/*.dll" "$payload/tls/"
+# Copy the reviewed compiler runtimes last so deployment cannot replace them.
+Copy-Item "$($crt[0].FullName)/*.dll" $payload -Force
+# Recent ARM64 CRT directories also contain an x64 compatibility component.
+# Omit only that exact, Microsoft-signed file, and only if no shipped PE refers
+# to it. The independent audit still rejects every x64 image/missing import.
+$compatibilityCrt = "$($crt[0].FullName)/vcruntime140_1.dll"
+if (Test-Path $compatibilityCrt) {
+    $signature = Get-AuthenticodeSignature $compatibilityCrt
+    if ($signature.Status -ne 'Valid' -or $signature.SignerCertificate.Subject -notmatch 'O=Microsoft Corporation(?:,|$)') {
+        throw 'Invalid Microsoft compatibility CRT signature.'
+    }
+    Invoke-Checked python @("$PSScriptRoot/prune-unused-crt.py",$payload,$compatibilityCrt,
+        '--output',"$WorkDir/logs/crt-selection.json")
+}
 Copy-Item "$WorkDir/stage/msi/*" $msiSources -Recurse
 
 # Convert a scratch copy of official WiX v3 authoring. Keep application identity,

@@ -21,6 +21,7 @@ def load(name, filename):
 
 
 discovery = load('discovery', 'scripts/check-upstream.py')
+crt_selection = load('crt_selection', 'scripts/prune-unused-crt.py')
 
 
 def image(machine=ARM64, name=None, delay=False):
@@ -118,6 +119,57 @@ class ArchitectureTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             with self.assertRaises(ValueError):
                 audit(directory)
+
+
+class CrtSelectionTests(unittest.TestCase):
+    def fixture(self, root, machine):
+        root = pathlib.Path(root)
+        payload, supplier = root / 'payload', root / 'supplier'
+        payload.mkdir()
+        supplier.mkdir()
+        source = supplier / 'vcruntime140_1.dll'
+        source.write_bytes(image(machine=machine))
+        (payload / source.name).write_bytes(source.read_bytes())
+        (payload / 'app.exe').write_bytes(image())
+        return payload, source
+
+    def test_only_unused_x64_compatibility_file_is_omitted(self):
+        with tempfile.TemporaryDirectory() as root:
+            payload, source = self.fixture(root, 0x8664)
+            self.assertTrue(crt_selection.prune(payload, source)['omitted'])
+            self.assertTrue(source.exists())
+            self.assertEqual(len(audit(payload)), 1)
+
+    def test_native_compatibility_runtime_is_retained(self):
+        for machine in (ARM64, ARM64X):
+            with tempfile.TemporaryDirectory() as root:
+                payload, source = self.fixture(root, machine)
+                self.assertFalse(crt_selection.prune(payload, source)['omitted'])
+                self.assertTrue((payload / source.name).exists())
+
+    def test_required_normal_or_delayed_import_fails_closed(self):
+        for delay in (False, True):
+            with tempfile.TemporaryDirectory() as root:
+                payload, source = self.fixture(root, 0x8664)
+                (payload / 'app.exe').write_bytes(image(name=source.name, delay=delay))
+                with self.assertRaisesRegex(ValueError, 'Required x64 CRT'):
+                    crt_selection.prune(payload, source)
+                self.assertTrue((payload / source.name).exists())
+
+    def test_literal_dynamic_reference_fails_closed(self):
+        for encoding in ('ascii', 'utf-16le'):
+            with tempfile.TemporaryDirectory() as root:
+                payload, source = self.fixture(root, 0x8664)
+                (payload / 'app.exe').write_bytes(image() + source.name.upper().encode(encoding))
+                with self.assertRaises(ValueError):
+                    crt_selection.prune(payload, source)
+
+    def test_mismatched_source_fails_closed(self):
+        with tempfile.TemporaryDirectory() as root:
+            payload, source = self.fixture(root, 0x8664)
+            source.write_bytes(source.read_bytes() + b'changed')
+            with self.assertRaisesRegex(ValueError, 'differs'):
+                crt_selection.prune(payload, source)
 
 
 class MaintenanceTests(unittest.TestCase):

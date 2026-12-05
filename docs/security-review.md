@@ -130,9 +130,11 @@ self-signed root certificate from an unofficial README.
 
 1. Native client compilation, the dependency graph and native Qt API gate passed.
    The corrected baseline passed all 104 upstream tests and generated an MSI.
-   The first verifier stopped at a faulty Qt-version-file lookup, before PE/install
-   probes. A targeted check now inspects the exact package version and shipped DLL.
-   Installed-client loader tests and MSI execution have not occurred.
+   The Qt-version lookup correction passed native verification. A subsequent
+   architecture check rejected an unused x64 compatibility CRT; packaging now omits
+   only that exact Microsoft-signed, source-matching file if no PE references it.
+   Architecture acceptance rules remain unchanged. Native rerun pending;
+   installed-client loader tests and MSI execution have not occurred.
 2. Native CfApi, Explorer COM activation, DPAPI/credential storage, OAuth, upgrade
    migration and loss/recovery behavior need Windows ARM64 tests.
 3. Unsigned packages can trigger SmartScreen and enterprise policy restrictions.

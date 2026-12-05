@@ -171,3 +171,18 @@ checks the exact declaration in the implementation file **and** the file/product
 version of the shipped Qt6Core.dll. No version constraint is waived. Only the
 PackageAndVerify diagnostic will run next, using the retained checkpoint and
 reviewed SHA-256; application and dependency compilation are forbidden there.
+
+[Targeted verification 47453272432](https://github.com/wicksense/nextcloud-desktop-arm64/actions/runs/47453272432)
+validated both the actual Qt DLL and package version as 6.11.2, then caught an
+unused x64 `vcruntime140_1.dll` copied by our CRT wildcard. Offline extraction of
+the actual MSI found 181 AA64 images plus that one AMD64 image. No other PE
+imported or contained an ASCII/UTF-16 reference to it. Packaging now copies the
+compiler's CRT files after deployment, verifies the compatibility DLL's Microsoft
+signature, and omits only this exact file if it matches that source byte-for-byte
+and is unreferenced. Required, modified or unexpected architecture files fail
+closed. The independent architecture auditor remains unchanged. Five regression
+tests and an offline check of all 181 remaining actual PE files passed. The
+Microsoft [PE machine table](https://learn.microsoft.com/en-us/windows/win32/debug/pe-format)
+and [Arm64EC documentation](https://learn.microsoft.com/en-us/windows/arm/arm64ec)
+explain why an x64-view binary must not be accepted as classic ARM64 merely
+because it is in a directory named ARM64. Another package-only check follows.
