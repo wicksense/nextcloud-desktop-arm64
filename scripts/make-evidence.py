@@ -6,6 +6,7 @@ import hashlib
 import json
 import os
 import pathlib
+import re
 import shutil
 import subprocess
 import sys
@@ -21,6 +22,92 @@ def digest(path):
         for block in iter(lambda: stream.read(1024 * 1024), b''):
             result.update(block)
     return result.hexdigest()
+
+
+def source_materials(work, supplier_sboms):
+    """Require exact source-resource bytes, including separately listed notices.
+
+    vcpkg's Meson SBOM lists COPYING separately from its source tarball. The
+    per-archive cache preserves the tarball containing the original notice.
+    Recover only an exact SPDX-pinned SHA-512 match from a regular archive
+    member; never substitute a URL, filename or reformatted installed notice.
+    """
+    work = pathlib.Path(work)
+    archive_hashes = {}
+    for archive in sorted((work / 'downloads').rglob('*')):
+        if archive.is_file():
+            with archive.open('rb') as stream:
+                checksum = hashlib.file_digest(stream, 'sha512').hexdigest()
+            archive_hashes[checksum] = archive.relative_to(work).as_posix()
+    resources = []
+    for supplier in supplier_sboms:
+        for package in json.loads(supplier.read_text()).get('packages', []):
+            if not package.get('downloadLocation', '').startswith('https://'):
+                continue
+            for checksum in package.get('checksums', []):
+                if checksum['algorithm'] == 'SHA512':
+                    value = checksum['checksumValue']
+                    if not re.fullmatch('[a-f0-9]{128}', value):
+                        raise ValueError('Invalid source-resource SHA-512: ' + package['name'])
+                    resources.append((supplier.parent.name, package, value))
+    missing = {value for _, _, value in resources} - archive_hashes.keys()
+    retained = {}
+    def retain(stream, origin):
+        data = stream.read(16 * 1024**2 + 1)
+        if len(data) > 16 * 1024**2:
+            raise ValueError('Oversized supplemental source resource')
+        checksum = hashlib.sha512(data).hexdigest()
+        if checksum in missing:
+            target = work / 'downloads/supplier-resources' / checksum
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(data)
+            archive_hashes[checksum] = target.relative_to(work).as_posix()
+            retained[checksum] = origin
+            missing.remove(checksum)
+
+    # Inspect streams only: no archive member path is extracted or executed.
+    for path in sorted((work / 'downloads').rglob('*')) if missing else []:
+        if not missing:
+            break
+        if not path.is_file():
+            continue
+        origin = path.relative_to(work).as_posix() + '!'
+        if path.name.endswith(('.tar.gz', '.tar.xz', '.tar.bz2', '.tgz', '.tar', '.tar.zst')):
+            with tarfile.open(path, 'r|*') as archive:
+                count, expanded = 0, 0
+                for entry in archive:
+                    count += 1
+                    expanded += entry.size
+                    if count > 200000 or expanded > 12 * 1024**3:
+                        raise ValueError('Excessive source archive size')
+                    if entry.isfile() and entry.size <= 16 * 1024**2:
+                        with archive.extractfile(entry) as stream:
+                            retain(stream, origin + entry.name)
+                    if not missing:
+                        break
+        elif zipfile.is_zipfile(path):
+            with zipfile.ZipFile(path) as archive:
+                entries = archive.infolist()
+                if len(entries) > 200000 or sum(e.file_size for e in entries) > 12 * 1024**3:
+                    raise ValueError('Excessive source archive size')
+                for entry in entries:
+                    kind = (entry.external_attr >> 16) & 0o170000
+                    if not entry.is_dir() and kind in (0, 0o100000) and entry.file_size <= 16 * 1024**2:
+                        with archive.open(entry) as stream:
+                            retain(stream, origin + entry.filename)
+                    if not missing:
+                        break
+    materials = []
+    for port, package, checksum in resources:
+        actual = archive_hashes.get(checksum)
+        if not actual:
+            raise ValueError('Missing corresponding source archive: ' + package['name'])
+        record = {'port': port, 'source': package['downloadLocation'],
+                  'path': actual, 'sha512': checksum}
+        if checksum in retained:
+            record['retainedFrom'] = retained[checksum]
+        materials.append(record)
+    return materials
 
 
 def main(work, project):
@@ -57,25 +144,8 @@ def main(work, project):
         target = sboms / 'qt-native' / document.relative_to(work / 'deps/arm64-native')
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(document, target)
-    # Require corresponding archives for every source resource named by vcpkg.
-    archive_hashes = {}
-    for archive in sorted((work / 'downloads').rglob('*')):
-        if archive.is_file():
-            with archive.open('rb') as stream:
-                checksum = hashlib.file_digest(stream, 'sha512').hexdigest()
-            archive_hashes[checksum] = archive.relative_to(work).as_posix()
-    materials = []
-    for supplier in supplier_sboms:
-        for package in json.loads(supplier.read_text()).get('packages', []):
-            if not package.get('downloadLocation', '').startswith('https://'):
-                continue
-            for checksum in package.get('checksums', []):
-                if checksum['algorithm'] == 'SHA512':
-                    actual = archive_hashes.get(checksum['checksumValue'])
-                    if not actual:
-                        raise ValueError('Missing corresponding source archive: ' + package['name'])
-                    materials.append({'port': supplier.parent.name, 'source': package['downloadLocation'],
-                                      'path': actual, 'sha512': checksum['checksumValue']})
+    # Every listed resource must be retained in downloads and hence the bundle.
+    materials = source_materials(work, supplier_sboms)
     if digest(work / 'downloads/libp11.tar.gz') != lock['libp11']['sha256']:
         raise ValueError('libp11 corresponding source differs from lock')
     (out / 'source-materials.json').write_text(json.dumps(materials, indent=2) + '\n')
