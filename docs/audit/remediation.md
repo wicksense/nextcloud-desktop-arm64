@@ -155,6 +155,66 @@ requirements are unchanged. Identify the failure and validate the eventual repai
 on native Windows ARM64 before recompiling the application. All 39 dependency
 packages remain pinned and preserved; no Qt rebuild or publication is authorized.
 
+## Checkpoint archive repair — native access violation reproduced
+
+Diagnostic [47576191271](https://github.com/wicksense/nextcloud-desktop-arm64/actions/runs/47576191271)
+first stopped in diagnostic executable selection: `Get-Command` returned two
+matches. That probe did not launch tar and is not evidence about tar's failure.
+Scalar selection was corrected and the multiple-match case reproduced locally.
+
+Corrected probe [47576874295](https://github.com/wicksense/nextcloud-desktop-arm64/actions/runs/47576874295)
+reproduced the silent archive failure on a tiny fixture, before dependency transfer:
+
+- Selected executable: `C:/Windows/system32/tar.exe`, Windows bsdtar/libarchive 3.8.9,
+  product version 10.0.26100.9711, SHA-256
+  `b1a50d2b343d305e59f70f462052e59386c2804f9a981b8591ac22bf596493ed`.
+- `--version` passed; gzip creation exited -1073741819 / `0xC0000005` (access
+  violation), with empty stderr/stdout and a zero-byte archive. Build-drive free
+  space was 236,085,059,584 bytes. No Windows application crash event was retained.
+- Artifact 15957030163, SHA-256
+  `0cf83f28041ec57c0ed348e1ef958d7206610ff4b78df4db40c190537e4511ce`,
+  is verified and preserved locally with the complete job log. The original run's
+  exact exit status was lost, but its silent immediate failure is reproduced by
+  the same default native archive command. Archive size/disk exhaustion is not
+  required to trigger this failure. Separate ASCII/compression probes and the
+  replacement backend round trip are the next native checks.
+
+Checkpoint creation/restoration now use the existing Python standard-library
+PAX/gzip backend rather than the crashing Windows archive creator. The archive
+filename/format, immutable upload digest, separate successful-compilation sealer,
+full workflow/ref/commit/run identity and signature verification remain enforced.
+Extraction still checks the signed SHA-256 and every member/link before writing;
+the stdlib data filter adds another restriction. Unexpected NTFS junctions fail
+instead of being followed. The CLI offers no unsigned production restore mode.
+Creation records exact error tracebacks, disk space, sizes, timing, member counts,
+backend version and digest in producer diagnostics; the signed statement also
+retains that report. Native tar exit codes and stdout/stderr remain captured by
+the targeted diagnostic.
+
+A smaller snapshot is possible, but trimming it is not the repair for a process
+that crashes on a tiny input. The existing snapshot is retained because:
+
+- `client-build`, source checkouts/Git metadata and generated assets are used by
+  installation, upstream tests, incremental diagnosis and patched-source inventory.
+- Installed dependencies/status/supplier SBOMs, downloads, recipes and overlays
+  provide runtime deployment and the exact corresponding-source/SBOM inputs.
+- libp11 and WiX source, packages/SDK/CLI, logs, toolchain and source locks are used
+  by packaging, provenance and licence validation.
+
+Only the two existing redundant vcpkg buildtrees/packages exclusions are retained.
+The producer's self-describing archive report is excluded to avoid self-reference;
+it has no test/packaging dependency and is bound in the separately signed statement.
+No additional runtime, source, test or licence input is removed.
+
+Local verification passes 63 Python regressions, including real creation/extraction,
+wrong digest and unsafe member rejection before writes, and the production signature
+gate. A 64 MiB incompressible/Unicode/read-only/long-path fixture passed the same
+round-trip driver locally. PowerShell/manifest/native-helper/phase checks and
+actionlint pass. Native complete-cache round-trip validation remains pending;
+application recompilation is forbidden until that targeted workflow passes.
+All 39 package pins and the cache namespace remain unchanged. No publication is
+authorized; candidate testing, independent re-review and device checks remain gates.
+
 ## Dependency relationships and parallel execution
 
 The selected official vcpkg recipe metadata was inspected at Qt recipe commit

@@ -48,7 +48,17 @@ try {
     $smallArchive = Join-Path (Split-Path $WorkDir -Parent) 'probe-small.tar.gz'
     $smallExit = Invoke-ArchiveProbe 'tar-small' @('-czf',$smallArchive,'-C',$sample,'.')
     $report.smallArchiveBytes = if (Test-Path $smallArchive) { (Get-Item $smallArchive).Length } else { 0 }
-    if ($smallExit -ne 0) { throw 'The selected tar fails even on the small read-only/Unicode fixture.' }
+    $plainSample = Join-Path (Split-Path $WorkDir -Parent) 'checkpoint-ascii'
+    New-Item -ItemType Directory -Force $plainSample | Out-Null
+    'ASCII writable fixture.' | Set-Content "$plainSample/plain.txt"
+    $null = Invoke-ArchiveProbe 'tar-ascii-gzip' @('-czf',"$plainSample.tar.gz",'-C',$plainSample,'.')
+    $null = Invoke-ArchiveProbe 'tar-ascii-uncompressed' @('-cf',"$plainSample.tar",'-C',$plainSample,'.')
+    # The known old backend failure is explicitly retained as diagnostic data;
+    # only the replacement production backend determines the round-trip gate.
+    if (@($report.results | Where-Object { $_.exitCode -notin @(0,-1073741819) }).Count) {
+        throw 'Unexpected native tar failure; inspect its captured stderr before proceeding.'
+    }
+    if ($smallExit -ne 0) { Write-Warning 'Reproduced Windows bsdtar access violation; testing the Python checkpoint backend.' }
     Invoke-Checked python @("$PSScriptRoot/dependency-cache.py",'restore','--work',$WorkDir,'--cache',$CacheDir)
     Remove-Item Env:GH_TOKEN -ErrorAction SilentlyContinue
     # Real cache-only installation supplies the same dependency/source layout,
@@ -64,10 +74,13 @@ try {
         longestPaths=@($files | Sort-Object { $_.FullName.Length } -Descending | Select-Object -First 10 FullName, Length)
         reparsePoints=@(Get-ChildItem $WorkDir -Force -Recurse -Attributes ReparsePoint | Select-Object FullName, LinkType, Target)
         rootAcl=(Get-Acl $WorkDir).AccessToString }
-    $archive = Join-Path (Split-Path $WorkDir -Parent) 'probe-workspace.tar.gz'
-    $exit = Invoke-ArchiveProbe 'tar-workspace' @('-czf',$archive,'--exclude=./vcpkg/buildtrees','--exclude=./vcpkg/packages','-C',$WorkDir,'.')
-    $report.archiveBytes = if (Test-Path $archive) { (Get-Item $archive).Length } else { 0 }
-    if ($exit -ne 0) { throw 'Workspace archive probe failed; inspect captured native exit code/stderr.' }
+    Invoke-Checked python @("$script:ProjectRoot/tests/checkpoint_roundtrip.py",$WorkDir)
+    Invoke-Checked python @("$PSScriptRoot/stage-provenance.py",'--check-toolchain',$WorkDir)
+    $env:PATH = "$WorkDir/deps/arm64-native/bin;$env:PATH"
+    $qtpaths = (Get-ChildItem "$WorkDir/deps/arm64-native/tools/Qt6/bin" -Filter 'qtpaths*.exe' | Select-Object -First 1).FullName
+    $version = & $qtpaths --qt-version
+    if ($LASTEXITCODE -ne 0 -or $version.Trim() -cne (Read-Lock).qt.version) { throw 'Restored Qt runtime/version check failed.' }
+    $report.restoredQtVersion = $version.Trim()
 } finally {
     $report.volumesAfter = @(Get-CimInstance Win32_LogicalDisk | Select-Object DeviceID, FreeSpace, Size)
     $report.applicationEvents = @(Get-WinEvent -FilterHashtable @{LogName='Application'; StartTime=$started} -ErrorAction SilentlyContinue |

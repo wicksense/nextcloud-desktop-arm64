@@ -10,6 +10,10 @@ import pathlib
 import re
 import subprocess
 import tarfile
+import shutil
+import sys
+import time
+import traceback
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 spec = importlib.util.spec_from_file_location('cache', ROOT / 'scripts/dependency-cache.py')
@@ -74,8 +78,83 @@ def write(path, value):
     pathlib.Path(path).write_text(json.dumps(value, indent=2, sort_keys=True) + '\n')
 
 
+def checkpoint_filter(info):
+    parts = pathlib.PurePosixPath(info.name).parts
+    if (parts[:2] in (('vcpkg', 'buildtrees'), ('vcpkg', 'packages'))
+            or parts == ('logs', 'checkpoint-archive.json')):
+        return None
+    return info
+
+
+def archive_workspace(work, archive):
+    """Create the existing PAX/gzip snapshot without Windows' crashing bsdtar."""
+    work, archive = pathlib.Path(work).resolve(), pathlib.Path(archive).resolve()
+    if archive.is_relative_to(work):
+        raise ValueError('Checkpoint output must be outside the archived workspace')
+    archive.parent.mkdir(parents=True, exist_ok=True)
+    logs = work / 'logs'
+    logs.mkdir(exist_ok=True)
+    report = {'backend': 'Python tarfile/PAX + gzip', 'python': sys.version,
+              'work': str(work), 'archive': str(archive),
+              'freeBytesBefore': shutil.disk_usage(archive.parent).free,
+              'excluded': ['vcpkg/buildtrees', 'vcpkg/packages', 'logs/checkpoint-archive.json']}
+    started = time.monotonic()
+    states = {}
+    def state(path):
+        value = path.lstat()
+        return value.st_size, value.st_mtime_ns, value.st_ino, value.st_mode
+    def select(info):
+        if (work / info.name).is_junction():
+            raise ValueError('Unexpected NTFS junction in checkpoint: ' + info.name)
+        selected = checkpoint_filter(info)
+        if selected is not None:
+            states[info.name] = state(work / info.name)
+        return selected
+    try:
+        with tarfile.open(archive, 'w:gz', format=tarfile.PAX_FORMAT, compresslevel=6) as output:
+            output.add(work, arcname='.', filter=select)
+        for name, expected in states.items():
+            if state(work / name) != expected:
+                raise ValueError('Checkpoint input changed while archiving: ' + name)
+        with tarfile.open(archive, 'r:gz') as snapshot:
+            members = snapshot.getmembers()
+            validate_members(members)
+            report['members'] = len(members)
+            report['regularFileBytes'] = sum(m.size for m in members if m.isfile())
+            report['longestMemberPath'] = max((len(m.name) for m in members), default=0)
+        report['sha256'] = cache.sha256(archive)
+        report['result'] = 'passed'
+        return report['sha256']
+    except Exception:
+        report['result'] = 'failed'
+        report['error'] = traceback.format_exc()
+        raise
+    finally:
+        report['elapsedSeconds'] = time.monotonic() - started
+        report['archiveBytes'] = archive.stat().st_size if archive.exists() else 0
+        report['freeBytesAfter'] = shutil.disk_usage(archive.parent).free
+        # Producer-only diagnostics cannot describe their own containing archive.
+        write(logs / 'checkpoint-archive.json', report)
+        print(json.dumps(report, indent=2), flush=True)
+
+
+def extract_checked_archive(archive, work, expected_sha256):
+    """Archive backend only; production restore verifies signed identity first."""
+    if cache.sha256(archive) != expected_sha256:
+        raise ValueError('Compiled checkpoint does not match the signed digest')
+    with tarfile.open(archive, 'r:gz') as snapshot:
+        members = snapshot.getmembers()
+        validate_members(members)
+        work = pathlib.Path(work)
+        work.mkdir(parents=True, exist_ok=True)
+        snapshot.extractall(work, members=members, filter='data')
+
+
 def create(work, output):
     work = pathlib.Path(work)
+    creation = proof.read(work / 'logs/checkpoint-archive.json')
+    if creation['result'] != 'passed' or creation['sha256'] != os.environ['CHECKPOINT_SHA256'].lower():
+        raise ValueError('Checkpoint creation diagnostics do not match the uploaded archive')
     write(output, {'schema': 1, 'identity': {'repository': os.environ['GITHUB_REPOSITORY'],
         'workflow': '.github/workflows/build-arm64.yml', 'ref': os.environ['GITHUB_REF'],
         'commit': os.environ['GITHUB_SHA'], 'run': int(os.environ['GITHUB_RUN_ID']),
@@ -86,7 +165,8 @@ def create(work, output):
         'archive': {'name': 'arm64-compiled-checkpoint',
                     'sha256': os.environ['CHECKPOINT_SHA256'].lower(),
                     'artifact': int(os.environ['CHECKPOINT_ARTIFACT_ID']),
-                    'artifactSha256': os.environ['CHECKPOINT_ARTIFACT_DIGEST']}})
+                    'artifactSha256': os.environ['CHECKPOINT_ARTIFACT_DIGEST'],
+                    'creation': creation}})
 
 
 def verify_run(statement, api):
@@ -151,17 +231,12 @@ def restore(statement_path, bundle, archive, work):
     verify_run(statement, cache.GitHub())
     verified = proof.verify_attestation(statement_path, identity['repository'], identity['commit'],
         identity['run'], bundle, 'build-arm64.yml')
-    if cache.sha256(archive) != statement['archive']['sha256']:
-        raise ValueError('Compiled checkpoint does not match the signed digest')
-    # Validate every member before asking native tar to extract any data.
-    with tarfile.open(archive, 'r:gz') as tar:
-        validate_members(tar.getmembers())
     work = pathlib.Path(work)
-    work.mkdir(parents=True, exist_ok=True)
-    subprocess.run(['tar', '-xzf', str(archive), '-C', str(work)], check=True)
+    # Validate the signed digest and every path/link before any extraction; the
+    # additional stdlib data filter does not permit new member types or paths.
+    extract_checked_archive(archive, work, statement['archive']['sha256'])
     evidence = work / 'logs/checkpoint-proof'
     evidence.mkdir(exist_ok=True)
-    import shutil
     shutil.copyfile(statement_path, evidence / 'checkpoint-statement.json')
     shutil.copyfile(bundle, evidence / 'provenance.sigstore.json')
     write(evidence / 'verification.json', verified)
@@ -169,13 +244,20 @@ def restore(statement_path, bundle, archive, work):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('mode', choices=['create', 'seal', 'restore'])
-    parser.add_argument('--statement', required=True)
+    parser.add_argument('mode', choices=['archive', 'create', 'seal', 'restore'])
+    parser.add_argument('--statement')
     parser.add_argument('--work')
     parser.add_argument('--archive')
     parser.add_argument('--bundle')
     args = parser.parse_args()
-    if args.mode == 'create':
+    if args.mode == 'archive':
+        checksum = archive_workspace(args.work, args.archive)
+        if os.environ.get('GITHUB_OUTPUT'):
+            with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
+                output.write('sha256=' + checksum + '\n')
+    elif not args.statement:
+        parser.error('--statement is required for signed checkpoint operations')
+    elif args.mode == 'create':
         create(args.work, args.statement)
     elif args.mode == 'seal':
         seal(args.statement)

@@ -3,12 +3,14 @@ import importlib.util
 import hashlib
 import io
 import json
+import os
 import pathlib
 import sys
 import tarfile
 import tempfile
 import unittest
 import zipfile
+from unittest import mock
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'scripts'))
@@ -132,6 +134,88 @@ class CompilationEvidenceTests(unittest.TestCase):
 
 
 class ArchiveIntegrityTests(unittest.TestCase):
+    def test_archive_rejects_inputs_changed_during_creation(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = pathlib.Path(directory)
+            work = root / 'workspace';work.mkdir()
+            first = work / 'a.txt';first.write_bytes(b'original')
+            (work / 'b.txt').write_bytes(b'later')
+            original = checkpoint.checkpoint_filter
+            def changing_filter(info):
+                if info.name.endswith('b.txt'):
+                    first.write_bytes(b'changed!')
+                    os.utime(first, (1, 1))
+                return original(info)
+            with mock.patch.object(checkpoint, 'checkpoint_filter', side_effect=changing_filter):
+                with self.assertRaisesRegex(ValueError, 'changed while archiving'):
+                    checkpoint.archive_workspace(work, root / 'checkpoint.tar.gz')
+
+    def test_production_restore_requires_attestation_before_extracting(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = pathlib.Path(directory)
+            statement = root / 'statement.json'
+            statement.write_text(json.dumps({'identity': {'repository': 'owner/repo',
+                'commit': 'a' * 40, 'run': 1}}))
+            with mock.patch.object(checkpoint.cache, 'GitHub'), \
+                 mock.patch.object(checkpoint, 'verify_run'), \
+                 mock.patch.object(checkpoint.proof, 'verify_attestation', side_effect=ValueError('Bad signature')), \
+                 mock.patch.object(checkpoint, 'extract_checked_archive') as extract:
+                with self.assertRaisesRegex(ValueError, 'Bad signature'):
+                    checkpoint.restore(statement, root / 'bundle.json', root / 'archive.tar.gz', root / 'destination')
+                extract.assert_not_called()
+            self.assertFalse((root / 'destination').exists())
+
+    def test_real_archive_backend_roundtrip_preserves_bytes_and_required_inputs(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = pathlib.Path(directory)
+            work = root / 'workspace with space'
+            for name in ['desktop/.git/HEAD', 'client-build/test.exe', 'downloads/source.tar.gz',
+                         'deps/vcpkg/status', 'wix-packages/native.bin', 'logs/compiled-checkpoint.json',
+                         'vcpkg/buildtrees/redundant', 'vcpkg/packages/redundant', 'deep/日本語-é.txt']:
+                path = work / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(('fixture ' + name).encode())
+            archive = root / 'checkpoint.tar.gz'
+            checksum = checkpoint.archive_workspace(work, archive)
+            restored = root / 'restored'
+            checkpoint.extract_checked_archive(archive, restored, checksum)
+            self.assertFalse((restored / 'vcpkg/buildtrees').exists())
+            self.assertFalse((restored / 'vcpkg/packages').exists())
+            for path in work.rglob('*'):
+                relative = path.relative_to(work)
+                if path.is_file() and checkpoint.checkpoint_filter(tarfile.TarInfo(relative.as_posix())):
+                    self.assertEqual((restored / relative).read_bytes(), path.read_bytes())
+
+    def test_real_backend_rejects_changed_digest_before_creating_destination(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = pathlib.Path(directory)
+            work = root / 'workspace';work.mkdir()
+            (work / 'file').write_bytes(b'original data')
+            archive = root / 'checkpoint.tar.gz'
+            checkpoint.archive_workspace(work, archive)
+            with self.assertRaisesRegex(ValueError, 'signed digest'):
+                checkpoint.extract_checked_archive(archive, root / 'destination', '0' * 64)
+            self.assertFalse((root / 'destination').exists())
+
+    def test_archive_output_cannot_be_inside_source_workspace(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = pathlib.Path(directory)
+            with self.assertRaisesRegex(ValueError, 'outside'):
+                checkpoint.archive_workspace(root, root / 'self.tar.gz')
+
+    def test_real_backend_rejects_unsafe_members_before_extracting_any_file(self):
+        for unsafe in ['../escape', 'C:/outside', '/absolute']:
+            with tempfile.TemporaryDirectory() as directory:
+                root = pathlib.Path(directory)
+                archive = root / 'unsafe.tar.gz'
+                with tarfile.open(archive, 'w:gz') as out:
+                    first = tarfile.TarInfo('ordinary');first.size=1
+                    out.addfile(first, io.BytesIO(b'x'))
+                    out.addfile(tarfile.TarInfo(unsafe), io.BytesIO())
+                with self.assertRaises(ValueError):
+                    checkpoint.extract_checked_archive(archive, root / 'destination', checkpoint.cache.sha256(archive))
+                self.assertFalse((root / 'destination').exists())
+
     def entry(self, name, link=None):
         item = tarfile.TarInfo(name)
         if link is not None:
