@@ -1,4 +1,11 @@
 {
   "schema": 1,
-  "producers": []
+  "producers": [
+    {
+      "run": 47542542734,
+      "commit": "bd5f23202b6d2f0d9625476dddcd1ed6ecadbc90",
+      "namespace": "2535743f2c76ac5c33c162a8",
+      "workflow": "verify-dependency-packages.yml"
+    }
+  ]
 }

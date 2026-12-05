@@ -2,11 +2,13 @@
 
 ## What has actually run
 
-On 2026-12-04, the development host was Linux x64. The following checks completed:
+The development host is Linux x64. Historical native results below used the old
+Qt 6.11.2 build; they do not validate the pending Qt 6.11.3 candidate. Current
+audit remediation and targeted run status are in [audit/remediation.md](audit/remediation.md).
 
 | Check | Result |
 | --- | --- |
-| Portable Python regression suite | 32 tests passed locally; the original 27 also passed in native CI. Five additional cases cover compatibility-CRT selection and refusal to remove required/modified/native runtimes. |
+| Portable Python regression suite | 43 tests passed locally on 2026-12-05, including all 24 actual vcpkg completion records, exact identity rejection, archive/attestation boundaries and PE mitigation applicability. Required portable CI also passed in PR #3. |
 | PowerShell script parsing | Passed using official PowerShell 7.7.0 |
 | MSI inspection C# compilation | Passed; Windows API execution not performed |
 | Workflow YAML parsing and actionlint 1.7.12 | Passed |
@@ -24,7 +26,7 @@ On 2026-12-04, the development host was Linux x64. The following checks complete
 | Corrected source graph and Qt feature gate | Base, icons, QML, remaining dependencies and cache-only warm gate all passed; required session-management/OpenGL API compiled and linked natively. [Run](https://github.com/wicksense/nextcloud-desktop-arm64/actions/runs/47423275878) |
 | Corrected cache-only installation | All 38 required packages installed with compilation forbidden; 145.45s transfer + 75.20s preparation/install/preflight = 3m41s. 50 cached ABIs include 12 superseded Qt variants; they are not 50 installed packages. |
 | Complete native client compilation | **Passed** again with all four patches in [baseline 47447450596](https://github.com/wicksense/nextcloud-desktop-arm64/actions/runs/47447450596). Compile-stage preparation/configuration/build: 20m35s; native Ninja invocation about 18m. |
-| Upstream CTest | **104/104 passed**, no skipped/disabled cases in baseline 47447450596; 487.86 seconds. DateFieldBackendTest and SyncCfApiTest passed. The original failure remains recorded; no failure waived. |
+| Upstream CTest | **104/104 registered executables passed** in baseline 47447450596; 487.86 seconds. There were no CTest-level skipped/disabled executables, but QtTest contains internal skips; inspect retained logs before claiming individual scenarios passed. DateFieldBackendTest and SyncCfApiTest passed. The original failure remains recorded; no failure waived. |
 | Focused date-boundary causal regression | [47446476496](https://github.com/wicksense/nextcloud-desktop-arm64/actions/runs/47446476496) passed: official source fails in Pacific time; the two-line correction passes in Pacific/UTC/Tokyo. Cached Qt Base; no GUI/application compilation. This does not establish full upstream CTest success. |
 | Native installer helper diagnostic | AA64 compilation and system-only import audit passed in run 47443332321; not an MSI installation test |
 | MSI creation | **Passed** in baseline 47447450596, 57 seconds. The MSI is retained as unverified; no release published. |
@@ -63,11 +65,15 @@ application. Each stage can also be invoked on the matching extracted checkpoint
 
 Compilation inputs/patches, image, compiler, SDK and physical path must match.
 For script fixes after a completed manual build, the existing diagnostic workflow
-accepts `checkpoint_run`, the reviewed `checkpoint_sha256` printed in the compile
-log, and `checkpoint_stage` (UpstreamTests, Package or PackageAndVerify). This uses
+accepts `checkpoint_run` and `checkpoint_stage` (UpstreamTests, Package,
+PackageAndVerify or FullValidation). It requires the independently attested
+checkpoint manifest and verifies the selected source/compilation inputs and
+artifact digests; a manually supplied checksum is no longer accepted. This uses
 current reviewed packaging code without rebuilding the application; changes to
 compilation inputs require a new compile. These diagnostic runs never produce a
-verified bundle. The checkpoint has three-day retention; dependency artifacts retain thirty days.
+verified bundle unless the complete validation/evidence path succeeds. New sealed
+checkpoints and dependency packages retain 90 days; older artifacts retain their
+original expiry. Retention is not a permanent backup or public source offer.
 All registered upstream tests now run to expose later failures. Packaging and
 verification have independent steps even after a test failure, but the workflow
 remains failed and emits no verified bundle. A diagnostic MSI is **unverified**
@@ -108,8 +114,11 @@ The headless platform plugin is explicitly deployed; liveness alone is insuffici
 because a Qt startup error dialog can also leave a process alive.
 
 Run the Windows build/verifier only on a disposable VM or runner: it installs and
-uninstalls this product and uses upstream's upgrade identity. Do not run it on a
-daily-use laptop with an existing account. No tests are marked optional just to
+uninstalls this product. The revised MSI has a distinct unofficial upgrade
+identity and blocks detected official/legacy clients; these revised checks still
+need native execution. The historical MSI used upstream's upgrade identity.
+Do not run automated install/uninstall tests on a daily-use laptop with an
+existing account. No tests are marked optional just to
 obtain an artifact. Diagnostics are uploaded even on failure.
 
 Import checks do not exercise all dynamically loaded DLLs or COM classes. Offscreen
@@ -152,6 +161,12 @@ scope and pass/fail evidence for every row. Use expendable data first and preser
 an independent backup. Redact tokens and real filenames from shared logs.
 
 - [ ] Verify installer ZIP attestation/hashes and all required evidence.
+- [ ] Record the exact MSI SHA-256 and candidate workflow/commit before testing.
+      Use a disposable Windows ARM64 VM first. The historical installer is not
+      the candidate for the new identity/Qt/security checks.
+- [ ] With the official x64 client installed, verify the candidate refuses
+      installation without removing or changing it. Repeat for a legacy NSIS
+      client if used. Record installed products, processes and shell state.
 - [ ] Clean install without trusting a new root certificate; verify process is ARM64.
 - [ ] Uninstall; check Explorer/COM/registry cleanup and preservation of user data.
 - [ ] Reinstall; authenticate in the browser, including MFA/app password flows used
@@ -169,14 +184,26 @@ an independent backup. Redact tokens and real filenames from shared logs.
 - [ ] Check tray icon/menu, notification and high-DPI/multi-monitor rendering.
 - [ ] Restart the app and Windows; confirm account/configuration/VFS continuity.
 - [ ] Interrupt network during upload/download, resume and compare final hashes.
-- [ ] Upgrade an existing official x64 install in a disposable ARM64 VM, preserving
-      account/settings/sync journal/VFS; check old shell DLLs are unloaded/replaced.
+- [ ] Test explicit migration in a disposable ARM64 VM: quit the official x64
+      client, record account/settings/sync-journal/VFS state, uninstall it manually,
+      restart Explorer or Windows to unload its shell DLLs, then install ARM64.
+      Confirm profile/credentials/paths, placeholder identity, pinned files and
+      hydration survive, with no duplicate sync or unexpected uploads/deletions.
+      Do not describe this as an automatic in-place MSI upgrade.
+- [ ] Test the reverse switch by explicitly uninstalling this ARM64 client before
+      installing the official client. Its MSI cannot know the unofficial upgrade
+      identity; concurrent installation remains unsupported.
 - [ ] Upgrade a previous local ARM64 build; test rollback using retained installer.
 - [ ] Confirm no built-in updater can download/launch an x64 replacement.
 - [ ] Review Accessibility, antivirus/enterprise policy and unsigned-installer warnings.
 
 None of these manual boxes is checked by default. A candidate is not approved
 for publication merely because compilation or portable tests pass.
+
+Keep a redacted device record with each row's result, Windows/device/server
+versions, exact installer digest, observed limitations and relevant logs. A
+publication approval record must identify these exact bytes. Unperformed tests
+remain unperformed; a hosted offscreen smoke cannot stand in for these checks.
 
 CTest now runs all registered tests with a timeout for each. Any failure still
 fails the workflow and prevents the verified bundle; installer steps can continue

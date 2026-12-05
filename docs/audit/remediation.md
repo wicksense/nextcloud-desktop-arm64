@@ -21,12 +21,21 @@ production approval. No installer publication is authorized.
   sections, imports, TLS callbacks or CLR metadata; CFG has no calls to protect.
   The verifier proves this structurally, with regression tests, rather than
   exempting names. ASLR, high-entropy ASLR and DEP remain mandatory for all images.
-- Next: rerun only foundation verification and its separate attestation job.
-  It must install exact matching ABIs without source fallback and pass native
-  probes before these packages can be locked as trusted cache inputs. No new Qt
-  or application compilation is authorized by a failed verification result.
-- After verification succeeds, the next dependency compilation may reuse its
-  sealed outputs. Record that run ID here and hand off while compilation runs.
+- Targeted verification [47542542734](https://github.com/wicksense/nextcloud-desktop-arm64/actions/runs/47542542734)
+  **passed** on native Windows ARM64: all 24 packages installed from matching
+  ABIs with source compilation forbidden, compiler fingerprints matched, 32
+  runtime PE images passed architecture/import/mitigation checks, and native
+  SHA-256, SQLite and compression probes passed. Loaded versions were OpenSSL
+  3.5.10, SQLite 3.54.1 and zlib 1.4. vcpkg's cache-only install took 15.26 seconds.
+  A separate Ubuntu job sealed the output manifest. Its artifact digest and
+  Sigstore signature were independently verified locally against the exact
+  workflow, full main ref, commit and run invocation. Evidence and bundle are
+  preserved locally; immutable IDs/digests are in [baseline-preservation.json](baseline-preservation.json).
+- [dependencies.lock.json](../../config/dependencies.lock.json) now selects that
+  successful attestor, not the failed source run. This is a verified foundation
+  subset, not a completed Qt dependency graph. The next targeted compilation
+  stops after Qt Base and its separate seal, reusing those packages. Record its
+  run ID here and hand off while compilation runs.
   Qt compilation, the new application/tests/MSI, full evidence assembly and
   physical-device validation remain outstanding. The historical MSI is still
   evaluation-only.
@@ -164,6 +173,14 @@ artifacts and physical-device testing can proceed without publishing a release.
 No protection has been relaxed to make the sole-maintainer path pass, and no
 installer release is approved.
 
+There is also a pending publication-policy constraint: the current publisher
+requires the build commit to equal current main, while exact installer approval
+is recorded in a subsequent commit. That prevents straightforward promotion of
+an already-tested candidate. Resolve this against immutable candidate digests and
+reviewed source identities before enabling publication; do not rebuild repeatedly
+to try to match a preapproved hash or bypass an approval. This does not block
+dependency verification, candidate artifacts or personal device testing.
+
 ## Individual package verification instead of failed-run exceptions
 
 The generic completed-package verifier takes an explicit source producer as input,
@@ -178,8 +195,8 @@ remain explicitly recorded; the new attestation describes output verification.
 
 This is a reusable policy, with no run ID or cutoff exception in its implementation.
 It is intended to preserve the 24 finished foundation packages from 47534529753 without another source
-compile. Its first attempt stopped at the feature-list parser; successful native
-verification is still required. Authoritative job logs contain 24 positive completion records; PowerShell transcripts omit native stdout and are not sufficient for this check. Older pre-audit cache inputs
+compile. Its first attempt stopped at the feature-list parser; corrected native
+verification and independent sealing passed in 47542542734. Authoritative job logs contain 24 positive completion records; PowerShell transcripts omit native stdout and are not sufficient for this check. Older pre-audit cache inputs
 lack the required compiler/output records and signed producer and cannot enter this
 path. Normal cache consumers require an explicitly locked successful attestor, its
 Sigstore bundle, exact source ref/commit/run and every artifact/package digest;

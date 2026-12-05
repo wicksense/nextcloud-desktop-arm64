@@ -34,6 +34,21 @@
     "integrity": "Every outer artifact and inner package hash matches original upload receipts",
     "architecture": "64 PE images, all ARM64",
     "cfg": "All code images have CFG; two copies of ICU data-only image have no entry point, executable sections or imports",
-    "status": "Native ABI/functional verification pending; no retroactive compilation attestation"
+    "status": "Native ABI-only installation, ARM64/mitigation/import checks and crypto/SQL/compression probes passed; separately attested verification",
+    "verification": {
+      "run": 47542542734,
+      "commit": "bd5f23202b6d2f0d9625476dddcd1ed6ecadbc90",
+      "nativeJob": 145743828917,
+      "sealJob": 145744589299,
+      "sealedArtifact": 15941963426,
+      "sealedArtifactSha256": "5a9463973e60a8566ff106bc5dd50d0116406f8640b5e007c64e6594acffe415",
+      "statementSha256": "28b4f39f30cd281744498e4b654ff239c23b0b429cdc46c7a00ff538be99a02b",
+      "namespace": "2535743f2c76ac5c33c162a8",
+      "localEvidence": ".work/research/verified-foundation-47542542734",
+      "signature": "Verified exact signer workflow, refs/heads/main, source commit and invocation; GitHub-hosted runner required",
+      "sourceCompilationForbidden": true,
+      "runtimePeImagesAudited": 32,
+      "vcpkgCacheOnlySeconds": 15.2648003
+    }
   }
 }
