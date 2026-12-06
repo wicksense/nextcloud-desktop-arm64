@@ -28,10 +28,21 @@ linker flag family. Add the missing `/guard:cf` linker flag; keep all mitigation
 checks unchanged. No application logic or source patch changes. The existing
 native environment probe gains a tiny isolated MODULE smoke fixture using the
 actual application compiler/linker arguments and production PE auditor; it does
-not compile Nextcloud or any dependency. Native validation is pending before the
-complete candidate retry. All 75 portable tests, actual deployment/verification
+not compile Nextcloud or any dependency. All 75 portable tests, actual deployment/verification
 of the retained catalogs, eight negative translation cases, existing PowerShell
 security checks and actionlint pass locally.
+
+Native [probe 47613239766](https://github.com/wicksense/nextcloud-desktop-arm64/actions/runs/47613239766)
+passed: actual MODULE flag, native AA64/CFG/ASLR/DEP/import audit, all 75 tests and
+eight translation rejection cases on Windows ARM64, and prior repeated-stage
+identity/environment checks. The hash-verified artifact, PE report and complete
+job log are preserved and indexed in the preservation register. The 33 real Base
+catalogs plus 33 actual merged MSI catalogs also passed the production deployer
+and verifier locally without changing merged bytes. The complete candidate can
+now retry the existing All phase with the unchanged 39-package sealed cache and
+separate final attestation. Actual shell/helper CFG, MSI install/isolation and
+combined evidence remain mandatory and are not yet claimed successful. Dispatch
+ID/status are recorded in the session/local handoff.
 
 VBScript deprecation is documented separately in the review. It did not prevent
 MSI creation; installation with/without that engine is not yet validated. No

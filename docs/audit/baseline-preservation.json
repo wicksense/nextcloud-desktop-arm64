@@ -618,6 +618,30 @@
       "Missing raw Qt Base catalogs in payload",
       "Application MODULE linker CFG flag omitted, including MSI helper"
     ],
-    "publicationApproved": false
+    "publicationApproved": false,
+    "correctionValidation": {
+      "nativeRun": 47613239766,
+      "commit": "6c647eafd6423b708f6a9c0308a205e42f0d9e6f",
+      "artifact": 15972048978,
+      "outerSha256": "eab0c9cd2d1092912eb605403efc5b62a3a3fb045484cdc4a7f3c6c5fec4c7ec",
+      "location": ".work/research/translations-module-native-47613239766.zip",
+      "nativeModuleHardening": "AA64/CFG/ASLR/high-entropy-ASLR/DEP/imports passed with actual application flags",
+      "portableTests": 75,
+      "windowsTranslationNegativeCases": 8,
+      "actualCatalogsLocallyVerified": {
+        "base": 33,
+        "merged": 33
+      },
+      "nextcloudCompiled": false,
+      "dependenciesRebuilt": 0,
+      "files": {
+        ".work/research/translations-module-native-47613239766/logs/native-module-hardening.json": "199568038f851c750f1c84907622a3ac02a929cc1f2c2915a47b48cf38d1a7bb",
+        ".work/research/translations-module-native-47613239766/logs/environment-probe-result.json": "5047754a0e281a8596f72ed05bf12eeb0b391106b304d2d1087a924ac3d7b437",
+        ".work/research/translations-module-native-47613239766-job.log": "988258a11af60dfa88de861d576c94e82120ba35126cab8db878bb9a5cce1b0e",
+        ".work/research/translation-validation/logs/qt-translation-deployment.json": "398b0c3d25c9d42489945d45dfb422117370557af939b7e1f74fb17062139ddd",
+        ".work/research/translation-validation/output/qt-translations-verification.json": "78433b593bfd8535e9dac9fcec5ba20440fc97087be90ea0d469e5eafb981913"
+      },
+      "remaining": "Full candidate DLL mitigation audit, complete MSI verification/evidence/final attestation, independent re-review and device validation."
+    }
   }
 }
