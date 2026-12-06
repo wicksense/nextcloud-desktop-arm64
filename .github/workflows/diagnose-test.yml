@@ -11,6 +11,10 @@ on:
         description: 'Compile only the real date backend; compare original and patched behavior in three timezones'
         type: boolean
         default: false
+      toolchain_probe:
+        description: 'Measure repeated native environment setup; no application/dependency compilation'
+        type: boolean
+        default: false
       checkpoint_probe:
         description: 'Diagnose checkpoint archiving on native ARM64 without application compilation'
         type: boolean
@@ -36,31 +40,43 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Validate repeated native toolchain and stage environments
+        if: inputs.toolchain_probe == true
+        shell: pwsh
+        run: |
+          ./scripts/test-stage-environment.ps1 -Native -WorkDir "$env:RUNNER_TEMP/nc"
+      - name: Validate portable environment regression fixtures
+        if: inputs.toolchain_probe == true
+        shell: pwsh
+        run: |
+          python -m unittest discover -s tests -v
+          if ($LASTEXITCODE -ne 0) { throw 'Portable tests failed.' }
+          ./scripts/test-syntax.ps1
       - name: Restore reviewed dependency packages
-        if: inputs.checkpoint_run == '' && inputs.checkpoint_probe != true
+        if: inputs.checkpoint_run == '' && inputs.checkpoint_probe != true && inputs.toolchain_probe != true
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
         run: python scripts/dependency-cache.py restore --work "$env:RUNNER_TEMP/nc" --cache "$env:RUNNER_TEMP/bc"
       - name: Compile original test and retain detailed QtTest output
-        if: inputs.checkpoint_run == '' && inputs.date_boundary_probe != true && inputs.checkpoint_probe != true
+        if: inputs.checkpoint_run == '' && inputs.date_boundary_probe != true && inputs.checkpoint_probe != true && inputs.toolchain_probe != true
         shell: pwsh
         env:
           DIAGNOSTIC_TEST: ${{ inputs.test_target }}
           NC_LEGACY_CIPHER_PROBE: ${{ inputs.test_target == 'ClientSideEncryptionTest' }}
         run: ./scripts/build-arm64.ps1 -WorkDir "$env:RUNNER_TEMP/nc" -CacheDir "$env:RUNNER_TEMP/bc" -DiagnosticTest $env:DIAGNOSTIC_TEST
       - name: Isolate UTC boundary regression without compiling the application
-        if: inputs.checkpoint_run == '' && inputs.date_boundary_probe == true && inputs.checkpoint_probe != true
+        if: inputs.checkpoint_run == '' && inputs.date_boundary_probe == true && inputs.checkpoint_probe != true && inputs.toolchain_probe != true
         shell: pwsh
         run: ./scripts/test-date-boundaries.ps1 -WorkDir "$env:RUNNER_TEMP/nc" -CacheDir "$env:RUNNER_TEMP/bc"
       - name: Diagnose checkpoint archiving without compiling the application
-        if: inputs.checkpoint_run == '' && inputs.checkpoint_probe == true
+        if: inputs.checkpoint_run == '' && inputs.checkpoint_probe == true && inputs.toolchain_probe != true
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
         run: ./scripts/test-checkpoint.ps1 -WorkDir "$env:RUNNER_TEMP/nc" -CacheDir "$env:RUNNER_TEMP/bc"
       - name: Diagnose one stage using explicitly reviewed compiled output
-        if: inputs.checkpoint_run != ''
+        if: inputs.checkpoint_run != '' && inputs.toolchain_probe != true
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}

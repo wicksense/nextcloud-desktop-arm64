@@ -167,3 +167,6 @@ try {
     Remove-Item -LiteralPath $probeFixture -Recurse -Force -ErrorAction SilentlyContinue
 }
 Write-Host 'Opt-in legacy diagnostic preserves original tests, restores source bytes and propagates compilation failure.'
+
+# Actual stage environment setup/restoration, independent of native compilation.
+& "$PSScriptRoot/test-stage-environment.ps1" -WorkDir (Join-Path ([IO.Path]::GetTempPath()) ('nc-env-test-' + [Guid]::NewGuid().ToString('N')))

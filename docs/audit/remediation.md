@@ -5,6 +5,56 @@ against the implementation, original checkpoint contents, GitHub job metadata an
 Qt's current advisories on 2026-12-05. This is a working evidence register, not
 production approval. No installer publication is authorized.
 
+## Candidate 47594434018 — packaging environment repair, native probe pending
+
+[Complete candidate 47594434018](https://github.com/wicksense/nextcloud-desktop-arm64/actions/runs/47594434018)
+compiled natively using the 39 attested packages and passed **104/104 CTest suites**
+(JUnit: failures 0, disabled 0, skipped 0). Packaging then failed before its first
+payload operation: `vcvarsall arm64 failed: The input line is too long.` The
+hash-verified complete diagnostic ZIP is retained locally at
+`.work/research/app-47594434018-diagnostics.zip`, artifact `15964979481`, SHA-256
+`4d59fe7ad62e9b804aceacceec4676148ddb4de6e193e56320b553722a95a9dc`.
+This is a build-environment failure; the parser correction passed the full suite.
+No MSI or final candidate attestation was produced by that run.
+
+The previous All loop re-entered `vcvarsall` at every stage and repeatedly
+prepended dependency/test paths in the same PowerShell process. The Package
+entry was its fourth initialization. Historical logs contain no environment size
+measurements, so exact growth is measured by the targeted native probe rather
+than inferred from that artifact. Environment values/secrets are never logged.
+
+The minimal correction retains the shared dependency compiler initializer
+byte-for-byte, preserving cache namespace `102b94f44d3aa4dbbd1d06fd`. All invokes
+it once; stage calls explicitly reuse that environment, enforce native ARM64 and
+recompute/compare real compiler identities on every entry. Standalone stages still
+initialize themselves. PATH entries are deduplicated with Windows case/slash
+semantics while preserving first-match order. Every stage restores its complete
+caller environment on success or failure, including Qt plugin/QML and software
+rendering variables left by installer verification. No compiler/dependency source,
+application/encryption patch, dependency version, archive or build architecture is
+changed. Cache misses still fail; all 39 signatures/ABIs remain required.
+
+Packaging was inspected for inherited CRT/SDK/Qt and .NET assumptions: its required
+values exist after the initial compiler setup, and it sets its own .NET roll-forward
+policy. Installer verification still hides dependencies, restricts PATH, clears Qt
+plugin/QML overrides and requires install/startup/IPC quit/uninstall. Its isolation
+checks are unchanged. Evidence continues to require successful CTest, runtime
+verification, SBOM/source/licensing/checksum/provenance validation and the separate
+final attestation job. Restoration prevents smoke-test environment changes leaking
+into that later evidence stage.
+
+Local validation passed **71 portable tests**, actual PowerShell PATH deduplication
+and environment restoration fixtures (success/failure, secret-safe size metrics),
+PowerShell/MSI-helper/manifest/diagnostic tests and actionlint. The existing
+native diagnostic workflow has an explicit `toolchain_probe` option: measure old
+repeated initialization, exercise all five real stage-wrapper branches twice with
+harmless payload fixtures and real compiler hashing/provenance comparison, reject
+changed compiler fingerprints and propagated payload failures, and check two
+standalone entries. This probe performs no Nextcloud/dependency compilation and
+makes no installer correctness claim. Native results are pending; only after
+verified success may the unchanged complete All build be dispatched. Dispatch IDs
+and status are retained in the session/local handoff. No release is authorized.
+
 ## Legacy parser correction — native targeted validation passed
 
 [Native diagnostic 47585356609](https://github.com/wicksense/nextcloud-desktop-arm64/actions/runs/47585356609)

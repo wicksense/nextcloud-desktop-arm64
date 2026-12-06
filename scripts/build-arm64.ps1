@@ -40,7 +40,10 @@ try {
     $vcpkg = "$WorkDir/vcpkg"
     $prefix = "$WorkDir/deps/arm64-native"
     $qtBin = "$prefix/tools/Qt6/bin"
-    $env:PATH = "$prefix/bin;$qtBin;$env:PATH"
+    $pathEntries = [Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
+    $env:PATH = ((@("$prefix/bin", $qtBin) + @($env:PATH -split ';')) | Where-Object {
+        $_ -and $pathEntries.Add($_.Replace('/', '\').TrimEnd('\'))
+    }) -join ';'
     # Build tools/tests live outside Qt's tools directory. Give them the pinned
     # plugin/QML trees explicitly; installed-client verification clears these.
     $env:QT_PLUGIN_PATH = "$prefix/Qt6/plugins"
@@ -137,7 +140,7 @@ try {
        workflowRef = $env:GITHUB_WORKFLOW_REF; runId = $env:GITHUB_RUN_ID; runAttempt = $env:GITHUB_RUN_ATTEMPT } | ConvertTo-Json | Set-Content "$WorkDir/logs/compiled-checkpoint.json"
     if ($Phase -eq 'Compile') { return }
     foreach ($stage in @('InstallToStage','UpstreamTests','Package','Verify','Evidence')) {
-        & "$PSScriptRoot/run-build-stage.ps1" -WorkDir $WorkDir -Stage $stage
+        & "$PSScriptRoot/run-build-stage.ps1" -WorkDir $WorkDir -Stage $stage -ReuseToolchain
     }
     Write-Host "Verified candidate artifacts: $WorkDir/output (publication requires separate approval)."
 } finally { Stop-Transcript }
