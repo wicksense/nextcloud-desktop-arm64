@@ -12,8 +12,10 @@ internal QTest functions skipped). Hosted installation/startup/uninstallation
 checks passed. The [independent audit](docs/audit/independent-audit-9a5dad7.md)
 identified provenance, retention, upgrade and security-update gaps. See the
 [remediation record](docs/audit/remediation.md) for current evidence and open gates.
-The [frozen candidate handoff](docs/audit/final-candidate-47613580097.md) records
-successful run 47613580097, final attestation and exact review/test artifacts.
+The [preserved candidate handoff](docs/audit/final-candidate-47613580097.md) records
+run 47613580097 and its exact artifacts. The [independent re-review](docs/audit/independent-rereview-58ad69c.md)
+found compiler-unwinding and historical encryption-format blockers; that candidate
+is superseded pending [targeted fixes and a new build](docs/audit/n01-n02-remediation.md).
 Physical-device and live-server validation have not been performed.
 
 The selected official stable release is **35.0.5**, commit

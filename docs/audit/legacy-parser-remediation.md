@@ -1,5 +1,13 @@
 # Legacy encrypted-data parser correction
 
+**2026-12-06 compatibility correction:** the earlier native results below apply
+to the previous patch revision, which incorrectly restricted private IVs to 12
+bytes. [N-02 validation](n01-n02-remediation.md#n-02-authentic-historical-writers-and-parser-behavior)
+authenticates iOS's 16-byte format and updates patch 0005. The current patch has
+53 added regression rows; its targeted native run is still pending. This update
+supersedes the older compatibility scope and at-most-four-candidates statements.
+
+
 ## Scope, provenance and upstream check
 
 The owner explicitly authorized this application correction after native diagnostic
@@ -47,9 +55,9 @@ are all updated with explicit format hints:
 
 | Caller | Legacy fields | Legacy IV | Use |
 | --- | --- | --- | --- |
-| `decryptStringSymmetric` | ciphertext+tag, IV | 16 bytes | `FolderMetadata::decryptJsonObject`, legacy encrypted metadata |
-| `decryptPrivateKey` | ciphertext+tag, IV, optional salt | 12 bytes | User private-key recovery; PBKDF-generated keys and historical derivations |
-| `extractPrivateKeySalt` | Same private-key parser; requires third field to return salt | 12 bytes | Recover salt before the existing password derivations |
+| `decryptStringSymmetric` | ciphertext+tag, IV | 12 or 16 bytes | `FolderMetadata::decryptJsonObject`, legacy encrypted metadata |
+| `decryptPrivateKey` | ciphertext+tag, IV, optional salt | 12 or 16 bytes | User private-key recovery; PBKDF-generated keys and historical derivations |
+| `extractPrivateKeySalt` | Same private-key parser; requires third field to return salt | 12 or 16 bytes | Recover salt before the existing password derivations |
 
 Current writers use a 40-byte salt, but the helper accepts caller-supplied salt;
 tests also cover three-byte and empty salts. Salt-stripped private keys remain

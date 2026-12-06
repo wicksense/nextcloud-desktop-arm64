@@ -94,10 +94,15 @@ try {
     # Render upstream SVGs with our freshly source-built Qt, avoiding an unrelated
     # binary image-converter distribution. No application image assets are changed.
     $toolchain = "$vcpkg/scripts/buildsystems/vcpkg.cmake"
-    $baseArgs = @('-G','Ninja','-DCMAKE_BUILD_TYPE=Release','-DCMAKE_C_FLAGS=/guard:cf','-DCMAKE_CXX_FLAGS=/guard:cf',
-        '-DCMAKE_EXE_LINKER_FLAGS=/guard:cf','-DCMAKE_SHARED_LINKER_FLAGS=/guard:cf','-DCMAKE_MODULE_LINKER_FLAGS=/guard:cf', "-DCMAKE_TOOLCHAIN_FILE=$toolchain",
+    # INIT fragments are extended by CMake's platform defaults. Setting the
+    # cached FLAGS variables instead discards /EHsc, /GR and Windows defaults.
+    $baseArgs = @('-G','Ninja','-DCMAKE_BUILD_TYPE=Release','-DCMAKE_EXPORT_COMPILE_COMMANDS=ON',
+        '-DCMAKE_C_FLAGS_INIT=/guard:cf','-DCMAKE_CXX_FLAGS_INIT=/guard:cf',
+        '-DCMAKE_EXE_LINKER_FLAGS_INIT=/guard:cf','-DCMAKE_SHARED_LINKER_FLAGS_INIT=/guard:cf','-DCMAKE_MODULE_LINKER_FLAGS_INIT=/guard:cf', "-DCMAKE_TOOLCHAIN_FILE=$toolchain",
         '-DVCPKG_MANIFEST_MODE=OFF', '-DVCPKG_TARGET_TRIPLET=arm64-native', "-DVCPKG_INSTALLED_DIR=$WorkDir/deps")
+    & "$PSScriptRoot/test-compiler-configuration.ps1" -WorkDir $WorkDir
     Invoke-Checked cmake (@('-S',"$script:ProjectRoot/tools/icon-tools",'-B',"$WorkDir/icon-tools") + $baseArgs)
+    Invoke-Checked python @("$PSScriptRoot/compiler_configuration.py","$WorkDir/icon-tools",'--output',"$WorkDir/logs/icon-tool-compiler-configuration.json")
     Invoke-Checked cmake @('--build',"$WorkDir/icon-tools",'--parallel',$env:CMAKE_BUILD_PARALLEL_LEVEL)
     . "$PSScriptRoot/test-icon-renderer.ps1"
     Test-IconRenderer -WorkDir $WorkDir -SvgPath "$WorkDir/desktop/theme/colored/state-error.svg"
@@ -110,6 +115,8 @@ try {
         "-DWIX_SDK_PATH=$WorkDir/wix-sdk", '-DBUILD_UPDATER=OFF','-DWITH_CRASHREPORTER=OFF',
         '-DBUILD_TESTING=ON','-DBUILD_SHELL_INTEGRATION=ON','-DBUILD_WIN_TOOLS=ON','-DBUILD_WIN_MSI=ON',
         '-DTOKEN_AUTH_ONLY=OFF','-DMIRALL_VERSION_SUFFIX=','-DPLUGINDIR=bin'))
+    Invoke-Checked python @("$PSScriptRoot/compiler_configuration.py","$WorkDir/client-build",'--application',
+        '--output',"$WorkDir/logs/application-compiler-configuration.json")
     if ($DiagnosticTest) {
         # Diagnostic workflow only: build the original upstream test target and
         # native installer helper, never create a verified installer artifact.

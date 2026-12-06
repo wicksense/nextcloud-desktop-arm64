@@ -1,4 +1,12 @@
-# Frozen candidate: independent review and device-test handoff
+# Superseded candidate: preserved independent-review evidence
+
+**Superseded for production by the N-01/N-02 remediation. Do not use this MSI for
+production or as the replacement candidate's device-validation result.** The
+[re-review](independent-rereview-58ad69c.md) demonstrated missing application
+exception unwinding and historical iOS private-key incompatibility. Its exact
+bytes and the historical verification receipt below remain preserved;
+[current corrective work](n01-n02-remediation.md) requires a new installer.
+
 
 Verified on 2026-12-06. **Evaluation candidate only: no production or release
 approval.** Implementation is frozen at

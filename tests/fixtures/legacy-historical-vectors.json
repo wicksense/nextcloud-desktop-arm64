@@ -1,0 +1,82 @@
+[
+  {
+    "kdf": 0,
+    "digest": "sha256",
+    "iterations": 600000,
+    "passphrase": "publiclegacyfixture",
+    "salt": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425267c",
+    "iv": "002302030405060708090a7c",
+    "cipher": "bN8l35JBh9jfKN0lt2IHRnBYIXtLgqOK8VAEfA==",
+    "plaintext": "legacy!"
+  },
+  {
+    "kdf": 0,
+    "digest": "sha256",
+    "iterations": 600000,
+    "passphrase": "publiclegacyfixture",
+    "salt": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425267c",
+    "iv": "003302030405060708090a0b0c0d0e7c",
+    "cipher": "afy2MoK/Q/SJAS7yKdylR0OfAM+D20FWb5EvfA==",
+    "plaintext": "legacy!"
+  },
+  {
+    "kdf": 1,
+    "digest": "sha1",
+    "iterations": 600000,
+    "passphrase": "publiclegacyfixture",
+    "salt": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425267c",
+    "iv": "004702030405060708090a7c",
+    "cipher": "k7qCVluKK26aQBGYSFwx4K5pzEOYYD+PW5+EfA==",
+    "plaintext": "legacy!"
+  },
+  {
+    "kdf": 1,
+    "digest": "sha1",
+    "iterations": 600000,
+    "passphrase": "publiclegacyfixture",
+    "salt": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425267c",
+    "iv": "002402030405060708090a0b0c0d0e7c",
+    "cipher": "l5OMqTTMj88BzF9OBzpQ+uucsM0yxQYp1GKqfA==",
+    "plaintext": "legacy!"
+  },
+  {
+    "kdf": 2,
+    "digest": "sha1",
+    "iterations": 1024,
+    "passphrase": "publiclegacyfixture",
+    "salt": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425267c",
+    "iv": "012602030405060708090a7c",
+    "cipher": "6Pd57w8WM3P9PogvCLgQXTlp0cvzs1zXZoXNfA==",
+    "plaintext": "legacy!"
+  },
+  {
+    "kdf": 2,
+    "digest": "sha1",
+    "iterations": 1024,
+    "passphrase": "publiclegacyfixture",
+    "salt": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425267c",
+    "iv": "003a02030405060708090a0b0c0d0e7c",
+    "cipher": "cF/jXKW/RQjssMVmfrYGXFDajxl4Bjv3bbKNfA==",
+    "plaintext": "legacy!"
+  },
+  {
+    "kdf": 2,
+    "digest": "sha1",
+    "iterations": 1024,
+    "passphrase": "publiclegacyfixture",
+    "salt": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f2021222324252627",
+    "iv": "000102030405060708090a0b",
+    "cipher": "Om5QyLSwefCdRHoKq4ksT+5W6qhM/Vd7EuY1rg==",
+    "plaintext": "legacy!"
+  },
+  {
+    "kdf": 2,
+    "digest": "sha1",
+    "iterations": 1024,
+    "passphrase": "publiclegacyfixture",
+    "salt": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f2021222324252627",
+    "iv": "000102030405060708090a0b0c0d0e0f",
+    "cipher": "ZHdy3fPyDaKMeBERWRYAf7pnfPU1WVAMhF3aTg==",
+    "plaintext": "legacy!"
+  }
+]

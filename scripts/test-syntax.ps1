@@ -106,6 +106,27 @@ finally {
     Remove-Item -LiteralPath $patchFixture -Recurse -Force -ErrorAction SilentlyContinue
 }
 Write-Host 'PowerShell parsed; MSI inspection helper compiled. Windows execution is still required.'
+# Execute the real argument-extraction statements locally, so a parser error in
+# the native compiler probe is caught before a runner or dependencies are used.
+& {
+    $probeTokens = $null; $probeErrors = $null
+    $probeAst = [Management.Automation.Language.Parser]::ParseFile(
+        "$PSScriptRoot/test-compiler-configuration.ps1", [ref]$probeTokens, [ref]$probeErrors)
+    $ast = [Management.Automation.Language.Parser]::ParseFile(
+        "$PSScriptRoot/build-arm64.ps1", [ref]$probeTokens, [ref]$probeErrors)
+    foreach ($name in @('$arguments', '$hardening')) {
+        $assignment = $probeAst.Find({ param($node)
+            $node -is [Management.Automation.Language.AssignmentStatementAst] -and
+            $node.Left.Extent.Text -ceq $name
+        }, $true)
+        if (!$assignment) { throw 'Cannot locate the production compiler argument extractor.' }
+        . ([scriptblock]::Create($assignment.Extent.Text))
+    }
+    if ($hardening.Count -ne 5 -or @($hardening | Where-Object { $_ -cnotmatch '_FLAGS_INIT=/guard:cf$' }).Count) {
+        throw 'Compiler probe did not extract all five actual application INIT fragments.'
+    }
+    Write-Host 'Production compiler argument parser extracted all five INIT fragments; cached flag overrides are absent.'
+}
 # Execute the real opt-in instrumentation block locally, without a Windows
 # compiler. Both successful and failed compilation must restore original bytes.
 $diagnosticTokens = $null
