@@ -135,7 +135,16 @@
          return QByteArray();
 --- a/test/testclientsideencryption.cpp
 +++ b/test/testclientsideencryption.cpp
-@@ -40,7 +40,7 @@
+@@ -12,6 +12,8 @@
+ #include <QTemporaryFile>
+ #include <QRandomGenerator>
+ 
++#include <openssl/evp.h>
++
+ #include <common/constants.h>
+ 
+ #include "clientsideencryption.h"
+@@ -40,7 +42,7 @@
      void shouldEncryptPrivateKeys()
      {
          // GIVEN
@@ -144,7 +153,7 @@
          const auto privateKey = QByteArrayLiteral("bar");
          const auto originalSalt = QByteArrayLiteral("baz");
  
-@@ -67,7 +67,7 @@
+@@ -67,7 +69,7 @@
      void shouldDecryptPrivateKeys()
      {
          // GIVEN
@@ -153,7 +162,7 @@
          const auto originalPrivateKey = QByteArrayLiteral("bar");
          const auto originalSalt = QByteArrayLiteral("baz");
          const auto cipher = EncryptionHelper::encryptPrivateKey(encryptionKey, originalPrivateKey, originalSalt);
-@@ -84,7 +84,7 @@
+@@ -84,7 +86,7 @@
      void shouldDecryptPrivateKeysInOldStorageFormat()
      {
          // GIVEN
@@ -162,7 +171,7 @@
          const auto originalPrivateKey = QByteArrayLiteral("bar");
          const auto originalSalt = QByteArrayLiteral("baz");
          const auto cipher = convertToOldStorageFormat(EncryptionHelper::encryptPrivateKey(encryptionKey, originalPrivateKey, originalSalt));
-@@ -101,7 +101,7 @@
+@@ -101,7 +103,7 @@
      void shouldSymmetricEncryptStrings()
      {
          // GIVEN
@@ -171,7 +180,7 @@
          const auto data = QByteArrayLiteral("bar");
  
          // WHEN
-@@ -125,7 +125,7 @@
+@@ -125,7 +127,7 @@
      void shouldSymmetricDecryptStrings()
      {
          // GIVEN
@@ -180,7 +189,7 @@
          const auto originalData = QByteArrayLiteral("bar");
          const auto cipher = EncryptionHelper::encryptStringSymmetric(encryptionKey, originalData);
  
-@@ -139,7 +139,7 @@
+@@ -139,7 +141,7 @@
      void shouldSymmetricDecryptStringsInOldStorageFormat()
      {
          // GIVEN
@@ -189,7 +198,7 @@
          const auto originalData = QByteArrayLiteral("bar");
          const auto cipher = convertToOldStorageFormat(EncryptionHelper::encryptStringSymmetric(encryptionKey, originalData));
  
-@@ -148,6 +148,223 @@
+@@ -148,6 +150,235 @@
  
          // THEN
          QCOMPARE(data, originalData);
@@ -366,16 +375,28 @@
 +        QFETCH(QByteArray, iv);
 +        const auto passphrase = QStringLiteral("publiclegacyfixture");
 +        QFETCH(QByteArray, salt);
++        // Test-only derivation: the historical helpers are internal to the sync
++        // DLL. Mirror their parameters through the already linked OpenSSL API;
++        // do not add declarations or exports to the production interface.
 +        const auto derive = [kdf](const QString &phrase, const QByteArray &value) {
-+            if (kdf == 0) return EncryptionHelper::generatePassword(phrase, value);
-+            if (kdf == 1) return EncryptionHelper::deprecatedSha1GeneratePassword(phrase, value);
-+            return EncryptionHelper::deprecatedGeneratePassword(phrase, value);
++            const auto bytes = phrase.toLocal8Bit();
++            QByteArray result(32, '\0');
++            if (PKCS5_PBKDF2_HMAC(bytes.constData(), phrase.size(),
++                    reinterpret_cast<const unsigned char *>(value.constData()), value.size(),
++                    kdf == 2 ? 1024 : 600000, kdf == 0 ? EVP_sha256() : EVP_sha1(),
++                    result.size(), reinterpret_cast<unsigned char *>(result.data())) != 1) {
++                return QByteArray();
++            }
++            return result;
 +        };
 +        const auto key = derive(passphrase, salt);
 +        const auto wrongPassphraseKey = derive(passphrase + QStringLiteral("wrong"), salt);
 +        auto wrongSalt = salt;
 +        wrongSalt[0] = static_cast<char>(wrongSalt.at(0) ^ 1);
 +        const auto wrongSaltKey = derive(passphrase, wrongSalt);
++        QCOMPARE(key.size(), 32);
++        QCOMPARE(wrongPassphraseKey.size(), 32);
++        QCOMPARE(wrongSaltKey.size(), 32);
 +        for (const auto legacy : {false, true}) {
 +            for (const auto unpadded : {false, true}) {
 +                for (const auto withSalt : {false, true}) {

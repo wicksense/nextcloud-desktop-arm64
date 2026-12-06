@@ -7,6 +7,31 @@ production approval. No installer publication is authorized.
 
 ## Re-review: N-01 / N-02 production blockers, 2026-12-06
 
+Complete All candidate [47663461284](https://github.com/wicksense/nextcloud-desktop-arm64/actions/runs/47663461284)
+passed generated compiler/resource/linker verification, then failed compiling the
+new historical-KDF tests. The two historical derivation helpers are defined only
+in the implementation file, absent from the public header and not exported from
+the Windows DLL. The current helper is declared but also not exported. The
+corrected test uses the existing public OpenSSL PBKDF2 API with upstream's exact
+three parameter sets, checks success and all key lengths, and does not expose
+internal helpers. Production source/header bytes, every prior test row and all
+prior assertions are unchanged. [The correction receipt](kdf-test-linkage-47663461284.json)
+records the retained diagnostics, source/patch hashes and validation evidence.
+
+All **94** portable tests, PowerShell regressions, strict actual patch application
+and actionlint pass. A local Linux C++ public-OpenSSL probe compiles, links and
+matches 24 derived keys against independent Python hashlib; this is not native
+QtTest execution. The actual failed-run database now retained in diagnostics also
+passes local replay: **610 compilation commands / 117 links**, including separate
+resource identities. All 39 dependency packages remain pinned and reusable under
+namespace `102b94f44d3aa4dbbd1d06fd`; none were rebuilt.
+
+**Next gate:** targeted native `ClientSideEncryptionTest` compilation, linkage and
+all **67** expected QtTest rows, with zero failures, skips, blacklisting or expected
+failures. Results are pending. Do not dispatch another complete candidate before
+reviewing that targeted success. Existing compiler and PE checks remain mandatory;
+no compiler configuration, dependency or workflow architecture changed.
+
 [Targeted run 47659284577](https://github.com/wicksense/nextcloud-desktop-arm64/actions/runs/47659284577)
 restored all **39** verified packages and passed the native EXE/DLL/module
 exception-unwinding test and PE exception/CFG audit. It then stopped before
@@ -35,11 +60,11 @@ test targets, and nine required application/shell/helper targets retain their
 complete option checks. No other incompatible language or command form was found.
 The [receipt](rc-verifier-47659284577.json) binds inputs, counts and evidence hashes.
 
-Per the requested retry, the next workflow is the existing complete **All**
-candidate job, with no source fallback for dependencies. It must pass the native
-probe, full application command checks, all upstream tests including encryption,
-MSI verification and complete evidence generation before separate attestation.
-Encryption native results and replacement installer validation remain outstanding.
+The existing complete **All** candidate job remains the final path after targeted
+encryption validation succeeds. It must pass the native probe, full application
+command checks, all upstream tests including encryption, MSI verification and
+complete evidence generation before separate attestation. Replacement installer
+validation remains outstanding.
 
 The complete [independent re-review](independent-rereview-58ad69c.md) was read and
 both findings independently reproduced. [The current remediation handoff](n01-n02-remediation.md)

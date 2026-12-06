@@ -151,14 +151,26 @@ the existing diagnostic/evidence collection before validation. RC identity is
 bound to the configured SDK path and the existing toolchain RC SHA-256; RC does
 not receive C/C++ flags or satisfy C/C++ target coverage.
 
-The requested next dispatch is the existing complete All workflow. Its full
-ClientSideEncryptionTest should run **66** rows (13 original + 53 regressions);
-the extra synthetic diagnostic row only exists in targeted diagnostic mode. No
-native result for those new encryption rows is claimed yet. Required next gates:
-full application compilation, all 104 CTest executables, isolated
-MSI install/startup/uninstall verification, complete SBOM/source/licensing bundle,
-checksums/provenance and separate final attestation. No workspace checkpoint is
-created. The replacement MSI and attested bundle do not exist yet.
+Complete retry **47663461284** passed the generated compiler checks but failed
+compiling two calls to historical derivation functions that are absent from the
+public header and not exported by the sync DLL. The current helper is not exported
+either. The narrow test-only correction uses public OpenSSL PBKDF2 with upstream's
+SHA256/600000, SHA1/600000 and SHA1/1024 parameter sets and 32-byte results. It
+checks derivation success and all three output sizes. No production interface,
+cryptographic implementation, test row or existing assertion changed. See the
+[correction receipt](kdf-test-linkage-47663461284.json) for pinned source and hashes.
+All 94 portable tests and PowerShell/patch checks pass; local Linux C++/OpenSSL
+compile/link/run matches 24 fixture keys against independent hashlib. The actual
+failed-run database (610 commands / 117 links) now replays successfully as well.
+
+The next dispatch is the existing targeted native diagnostic. Expected total:
+**67** (13 original + 53 regressions + one synthetic diagnostic), with zero
+failures/skips/blacklisting/expected failures. This native result remains pending.
+Only after reviewing it may the existing complete All candidate run. That path
+should execute 66 encryption rows (the diagnostic-only synthetic slot is absent),
+all 104 upstream suites, MSI install/startup/uninstall verification, complete
+SBOM/source/licensing bundle, checksums/provenance and separate final attestation.
+No workspace checkpoint is created. The replacement MSI does not exist yet.
 
 ## Supported trust-root verification
 
