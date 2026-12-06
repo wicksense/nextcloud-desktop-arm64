@@ -12,6 +12,8 @@ internal QTest functions skipped). Hosted installation/startup/uninstallation
 checks passed. The [independent audit](docs/audit/independent-audit-9a5dad7.md)
 identified provenance, retention, upgrade and security-update gaps. See the
 [remediation record](docs/audit/remediation.md) for current evidence and open gates.
+The [frozen candidate handoff](docs/audit/final-candidate-47613580097.md) records
+successful run 47613580097, final attestation and exact review/test artifacts.
 Physical-device and live-server validation have not been performed.
 
 The selected official stable release is **35.0.5**, commit
@@ -23,7 +25,9 @@ Windows release index currently offers x64, with no ARM64 MSI observed. See
 
 The repository minimizes divergence from official Nextcloud application logic.
 Three Nextcloud patches touch build files; a fourth makes the date picker use
-consistent UTC boundaries. Dependency patches retain Nextcloud's Qt HSTS fix and
+consistent UTC boundaries, and a fifth corrects legacy encrypted-record parsing
+with deterministic authentication/tamper regressions. Dependency patches retain
+Nextcloud's Qt HSTS fix and
 official Qt security backports; the source-build target is Qt 6.11.3. Source/patch identity, Qt recipe tree, vcpkg registry,
 source hashes and Action commit SHAs are pinned. Runtime dependencies build from
 source, with ARM64 deployment checks. A separate trusted dependency workflow persists
