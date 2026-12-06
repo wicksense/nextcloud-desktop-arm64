@@ -529,5 +529,49 @@
       "warm-job.log": "19b014dd96c00f0bd90a35244aa05889a89eea7b4c467c241821f242e7ece7f3"
     },
     "sourceResourcesVerified": 17
+  },
+  "legacyParserDiagnostics": {
+    "classification": "before/after native diagnostic evidence; not final candidate attestation",
+    "preservedAtUtc": "2026-12-06",
+    "retention": "Local copies have no Actions expiration; independent offline copy still recommended. Hosted artifacts expire after 90 days.",
+    "records": [
+      {
+        "run": 47585356609,
+        "artifact": 15960902941,
+        "outerSha256": "ddc71f6f9fddea27f6f0b9f52d865a48c33e4e2198c67672f8558ca48950182d",
+        "location": ".work/research/legacy-native-47585356609.zip",
+        "extractedLocation": ".work/research/legacy-native-47585356609",
+        "qtTestTotals": {
+          "passed": 13,
+          "failed": 1,
+          "skipped": 0,
+          "blacklisted": 0
+        },
+        "files": {
+          "logs/ClientSideEncryptionTest.qtest.txt": "ce3d426fcd4bbc6753b3e3ea8fffd220645e37e649baaef20782576ad59bc552",
+          "logs/ClientSideEncryptionTest.synthetic-source.cpp": "9188fb6d4864c2e6d9438ce8d922929b0abf2beb05564b983b954a7c55094bbe",
+          "logs/diagnostic-result.json": "f7c0c5ffa82ed4f6f33b64653609354921579e295f2563ace1fa9130c2e1e063"
+        }
+      },
+      {
+        "run": 47590929441,
+        "artifact": 15963805162,
+        "outerSha256": "3b890db4faa9306a16ab5b8219ce0ee9ad461d0ba596da1933c29e5bad3efc24",
+        "location": ".work/research/legacy-native-47590929441.zip",
+        "extractedLocation": ".work/research/legacy-native-47590929441",
+        "qtTestTotals": {
+          "passed": 58,
+          "failed": 0,
+          "skipped": 0,
+          "blacklisted": 0
+        },
+        "files": {
+          "logs/ClientSideEncryptionTest.qtest.txt": "f47e2b7d8c039ad929b5dd6533ac06130099b61c928982115f2ef8e0c82daa3e",
+          "logs/ClientSideEncryptionTest.synthetic-source.cpp": "67477c01b58b7e5a92b633ae96385eade6bf4163aa0816ad3c9e96fe8d50671e",
+          "logs/diagnostic-result.json": "7523877baeca15060c75884edcaca58df66408febe6fbad4ca97d3c22134c0db"
+        }
+      }
+    ],
+    "validation": "Complete verbose logs inspected; original 13 PASS row names preserved; corrected run adds 26 valid and 18 malformed rows plus one synthetic probe. No skipped, blacklisted, expected-failure or suppressed-failure outcomes. Corrected process exit 0. Instrumented test source matches reviewed patch plus existing diagnostic fixture. Cache-only restore reports all 39 packages and retains six signature verification records."
   }
 }

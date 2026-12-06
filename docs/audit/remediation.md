@@ -5,7 +5,7 @@ against the implementation, original checkpoint contents, GitHub job metadata an
 Qt's current advisories on 2026-12-05. This is a working evidence register, not
 production approval. No installer publication is authorized.
 
-## Legacy parser correction — targeted validation pending
+## Legacy parser correction — native targeted validation passed
 
 [Native diagnostic 47585356609](https://github.com/wicksense/nextcloud-desktop-arm64/actions/runs/47585356609)
 confirmed the exact predicted IV delimiter collision: modern fixed-vector assertion
@@ -32,16 +32,39 @@ patch also applies cleanly to inspected upstream head. All 39 dependency package
 seals, recipes and dependency patches retain their identities; namespace remains
 `102b94f44d3aa4dbbd1d06fd`. No dependency rebuild or source fallback is requested.
 
-Dispatch only the existing `ClientSideEncryptionTest` native diagnostic, including
-its independent fixed-vector probe; its launch ID is recorded in the session/local
-handoff. Expected 58 QtTest rows must pass, including original and new assertions.
-Do not infer success from this expected count. No complete build is dispatched
-before targeted runtime verification. The upstream report remains a local review
-draft and has not been submitted. No workflow architecture/checkpoint/release-policy
-change is made. Full candidate evidence, independent security re-review, live E2EE
-compatibility and physical-device testing remain required; publication stays disabled.
+[Corrected native diagnostic 47590929441](https://github.com/wicksense/nextcloud-desktop-arm64/actions/runs/47590929441)
+completed successfully at source `7e65862e552dc53ef73386ffbeb3d0daec8a6580`.
+The complete verbose QtTest log reports **58 passed, 0 failed, 0 skipped,
+0 blacklisted**, exit code 0: all 13 original rows (names compared with the failing
+probe), 26 valid-format and 18 malformed-format regression rows, plus the independent
+fixed-vector probe. No XFAIL/XPASS, blacklist or skip outcome occurs. Its retained
+instrumented test source exactly matches the reviewed patched source plus only
+the known diagnostic slot; the process exit remains a mandatory gate.
 
-## Latest result — candidate 47580906765 failed upstream testing
+Both before/after ZIPs are preserved in ignored local `.work/research/`, with
+complete extracted logs, source and metadata. Artifact `15960902941` (before)
+hashes to `ddc71f6f9fddea27f6f0b9f52d865a48c33e4e2198c67672f8558ca48950182d`;
+artifact `15963805162` (after) hashes to
+`3b890db4faa9306a16ab5b8219ce0ee9ad461d0ba596da1933c29e5bad3efc24`.
+Both match GitHub upload digests; the [preservation register](baseline-preservation.json)
+records paths and individual log/source hashes. Local copies have no Actions
+expiration; an independent offline copy is still recommended. Diagnostic evidence
+is not itself a final candidate attestation. All six dependency signature
+verification records are retained; cache restore reports 39 packages in the same
+namespace, and dependency installation explicitly requires binary cache only.
+
+The next authorized dispatch is the unchanged complete native `windows-11-arm`
+`build-arm64.ps1 -Phase All` candidate path: full CTest suite, MSI packaging and
+isolated installation verification, checksums, combined SBOM, corresponding
+source/licensing bundle and build provenance, followed by the separate final
+attestation job. No dependencies are rebuilt, no workspace checkpoint is used,
+and no failure gate or workflow is changed. The dispatch ID is recorded in the
+session/local handoff. Success of these remaining stages is not yet claimed.
+The upstream report remains a local review draft and has not been submitted.
+Independent security re-review, live E2EE compatibility and physical-device
+validation remain required; publication and release approval stay disabled.
+
+## Previous complete candidate — 47580906765 failed upstream testing
 
 [Run 47580906765](https://github.com/wicksense/nextcloud-desktop-arm64/actions/runs/47580906765)
 restored all 39 sealed packages without fallback, compiled natively and staged the

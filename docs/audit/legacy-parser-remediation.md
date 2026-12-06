@@ -98,8 +98,8 @@ They cover IV-only and simultaneous ciphertext/IV collisions, private ciphertext
 and salt suffix collisions, salt-stripped keys, empty/short/40-byte salt, padded
 and unpadded fields, and modern alternate IV lengths. These represent 279 new
 assertions. Original 13 QtTest rows remain; the explicitly selected diagnostic
-also retains its independent fixed-vector assertion, for an expected 58 rows.
-This is an expected count, not a claimed native pass.
+also retains its independent fixed-vector assertion, for 58 rows in the targeted
+run (57 in the ordinary suite, which does not inject that diagnostic slot).
 
 Completed locally:
 
@@ -125,19 +125,33 @@ Completed locally:
   `102b94f44d3aa4dbbd1d06fd`; all 39 packages/attestations and dependency patch
   files remain unchanged. No dependency source fallback or rebuild is requested.
 
-Native corrected-parser execution is pending in the existing targeted diagnostic
-workflow. Its launch ID is recorded in the session/local handoff. No new workflow,
-workspace checkpoint or build architecture change is introduced. The complete
-candidate must wait for targeted success and review of actual assertions.
-Full CTest, MSI, SBOM/source/provenance, independent security re-review, live E2EE
-migration and physical-device testing are still required. No release is approved.
+Native corrected-parser execution passed in
+[47590929441](https://github.com/wicksense/nextcloud-desktop-arm64/actions/runs/47590929441),
+at source `7e65862e552dc53ef73386ffbeb3d0daec8a6580`, using Qt 6.11.3/MSVC on
+native Windows ARM64. The complete verbose log has 58 distinct PASS rows and
+402 logged assertions: all 13 original rows, all 44 additional regression rows,
+and the independent fixed-vector probe. Totals are **58 passed, 0 failed,
+0 skipped, 0 blacklisted**; process exit is 0, with no expected-failure outcome.
+Original row names match the before-patch log. The exact instrumented source
+matches the reviewed test file plus only the existing diagnostic fixture.
+The artifact ZIP's SHA-256 matches GitHub's digest. Before/after artifacts and
+complete logs are preserved locally and indexed in the
+[preservation register](baseline-preservation.json); they are diagnostic proof,
+not a final installer attestation. The cache-only consumer retained all 39 verified
+packages and all six signature verification records. No dependency rebuild occurred.
+
+The complete candidate can now proceed through the existing unchanged All phase
+and separate final attestation job. Full CTest, MSI, combined SBOM/source/provenance,
+independent security re-review, live E2EE migration and physical-device testing
+are still required. No workspace checkpoint or architecture change is introduced;
+no release is approved.
 
 ## Upstream review material
 
 An untracked local bug-report draft is prepared for the owner, following the
 upstream form's fields and linking this standalone patch. It explicitly records
-that no live Nextcloud instance was exercised and that corrected native results
-are pending. Nothing has been submitted to Nextcloud, including issues, PRs,
+that no live Nextcloud instance was exercised and records the inspected corrected
+native result. Nothing has been submitted to Nextcloud, including issues, PRs,
 comments or security reports. The owner must review, rewrite submission text in
 their own words where required, verify the change and decide the reporting route.
 The AI disclosure and human-only DCO certification requirements are retained;
