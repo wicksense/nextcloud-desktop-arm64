@@ -1,0 +1,37 @@
+{
+  "classification": "Actual Ninja -t compdb output from preserved baseline graph; not the failed run database; directory reset to original Windows build directory",
+  "run": 47447450596,
+  "sourceInputs": {
+    ".work/n01-n02/baseline-generated/build.ninja": "c096788e6dd6c4e5d05919853364bda0467b0ea7cb79f9d0523a420bdc0cf74a",
+    ".work/n01-n02/baseline-generated/rules.ninja": "4a3246582535dad144b23d61f6755adfa65ff5ee33219428d55233ff889f6288"
+  },
+  "replayTool": {
+    "repository": "https://github.com/ninja-build/ninja",
+    "commit": "3441b633c2fe2c494e958780ba0f4227b1327634",
+    "mode": "-t compdb; no command execution"
+  },
+  "cache": {
+    "CMAKE_RC_COMPILER": "C:/Program Files (x86)/Windows Kits/10/bin/10.0.26100.0/arm64/rc.exe",
+    "CMAKE_CXX_COMPILER": "C:/Program Files/Microsoft Visual Studio/18/Enterprise/VC/Tools/MSVC/14.52.37025/bin/Hostarm64/arm64/cl.exe"
+  },
+  "commands": [
+    {
+      "directory": "D:/a/_temp/nc/client-build",
+      "command": "\"C:\\Program Files\\Microsoft Visual Studio\\18\\Enterprise\\VC\\Tools\\MSVC\\14.52.37025\\bin\\Hostarm64\\arm64\\cl.exe\"  /nologo -DNOMINMAX -DNTDDI_VERSION=0x0A000004 -DOWNCLOUD_BIN_PATH=\\\"D:/a/_temp/nc/client-build/bin\\\" -DOWNCLOUD_TEST -DQT_DEPRECATED_WARNINGS -DQT_DISABLE_DEPRECATED_BEFORE=0x051200 -DQT_MESSAGELOGCONTEXT -DQT_USE_QSTRINGBUILDER -DUNICODE -DWINVER=0x0A00 -D_CRT_SECURE_CPP_OVERLOAD_STANDARD_NAMES=1 -D_CRT_SECURE_NO_WARNINGS -D_UNICODE -D_WIN32_WINNT=0x0A00 -D__USE_MINGW_ANSI_STDIO=1 -ID:\\a\\_temp\\nc\\client-build\\test\\csync -ID:\\a\\_temp\\nc\\desktop\\test\\csync -ID:\\a\\_temp\\nc\\client-build\\test\\csync\\torture_autogen\\include -ID:\\a\\_temp\\nc\\client-build -ID:\\a\\_temp\\nc\\desktop\\src -ID:\\a\\_temp\\nc\\client-build\\src -ID:\\a\\_temp\\nc\\client-build\\src\\libsync\\vfs\\cfapi -ID:\\a\\_temp\\nc\\client-build\\src\\csync -ID:\\a\\_temp\\nc\\deps\\arm64-native\\include /DWIN32 /D_WINDOWS /O2 /Ob2 /DNDEBUG -MD /showIncludes /Fo'test\\csync\\CMakeFiles\\torture.dir\\torture.c.obj' /Fdtest\\csync\\CMakeFiles\\torture.dir\\torture.pdb /FS -c 'D:\\a\\_temp\\nc\\desktop\\test\\csync\\torture.c'",
+      "file": "D:\\a\\_temp\\nc\\desktop\\test\\csync\\torture.c",
+      "output": "test\\csync\\CMakeFiles\\torture.dir\\torture.c.obj"
+    },
+    {
+      "directory": "D:/a/_temp/nc/client-build",
+      "command": "\"C:\\Program Files\\Microsoft Visual Studio\\18\\Enterprise\\VC\\Tools\\MSVC\\14.52.37025\\bin\\Hostarm64\\arm64\\cl.exe\"  /nologo /TP -DNOMINMAX -DNTDDI_VERSION=0x0A000004 -DQT_CONCURRENT_LIB -DQT_CORE_LIB -DQT_DEPRECATED_WARNINGS -DQT_DISABLE_DEPRECATED_BEFORE=0x051200 -DQT_MESSAGELOGCONTEXT -DQT_NO_CAST_FROM_ASCII -DQT_NO_CAST_FROM_BYTEARRAY -DQT_NO_CAST_TO_ASCII -DQT_NO_DEBUG -DQT_NO_KEYWORDS -DQT_NO_URL_CAST_FROM_STRING -DQT_USE_QSTRINGBUILDER -DUNICODE -DWIN32 -DWIN64 -DWINVER=0x0A00 -D_CRT_SECURE_CPP_OVERLOAD_STANDARD_NAMES=1 -D_CRT_SECURE_NO_WARNINGS -D_ENABLE_EXTENDED_ALIGNED_STORAGE -D_UNICODE -D_WIN32_WINNT=0x0A00 -D_WIN64 -D__USE_MINGW_ANSI_STDIO=1 -Dnextcloud_csync_EXPORTS -ID:\\a\\_temp\\nc\\client-build\\src\\csync -ID:\\a\\_temp\\nc\\desktop\\src\\csync -ID:\\a\\_temp\\nc\\client-build\\src\\csync\\nextcloud_csync_autogen\\include -ID:\\a\\_temp\\nc\\client-build -ID:\\a\\_temp\\nc\\desktop\\src -ID:\\a\\_temp\\nc\\client-build\\src -ID:\\a\\_temp\\nc\\desktop\\src\\csync\\std -external:ID:\\a\\_temp\\nc\\deps\\arm64-native\\include\\Qt6\\QtCore -external:ID:\\a\\_temp\\nc\\deps\\arm64-native\\include\\Qt6 -external:ID:\\a\\_temp\\nc\\deps\\arm64-native\\share\\Qt6\\mkspecs\\win32-arm64-msvc -external:ID:\\a\\_temp\\nc\\deps\\arm64-native\\include\\Qt6\\QtConcurrent -external:ID:\\a\\_temp\\nc\\deps\\arm64-native\\include -external:W0 /DWIN32 /D_WINDOWS /GR /EHsc /O2 /Ob2 /DNDEBUG -std:c++20 -MD -Zc:__cplusplus -permissive- -utf-8 /showIncludes /Fo'src\\csync\\CMakeFiles\\nextcloud_csync.dir\\nextcloud_csync_autogen\\mocs_compilation.cpp.obj' /Fdsrc\\csync\\CMakeFiles\\nextcloud_csync.dir\\ /FS -c 'D:\\a\\_temp\\nc\\client-build\\src\\csync\\nextcloud_csync_autogen\\mocs_compilation.cpp'",
+      "file": "D:\\a\\_temp\\nc\\client-build\\src\\csync\\nextcloud_csync_autogen\\mocs_compilation.cpp",
+      "output": "src\\csync\\CMakeFiles\\nextcloud_csync.dir\\nextcloud_csync_autogen\\mocs_compilation.cpp.obj"
+    },
+    {
+      "directory": "D:/a/_temp/nc/client-build",
+      "command": "C:/PROGRA~1/CMake/bin/cmcldeps.exe RC 'D:\\a\\_temp\\nc\\client-build\\src\\csync\\nextcloud_csync_version.rc' src\\csync\\CMakeFiles\\nextcloud_csync.dir\\nextcloud_csync_version.rc.res.d 'src\\csync\\CMakeFiles\\nextcloud_csync.dir\\nextcloud_csync_version.rc.res' \"Note: including file: \" \"C:/Program Files/Microsoft Visual Studio/18/Enterprise/VC/Tools/MSVC/14.52.37025/bin/Hostarm64/arm64/cl.exe\" \"C:\\Program Files (x86)\\Windows Kits\\10\\bin\\10.0.26100.0\\arm64\\rc.exe\" -DNOMINMAX -DNTDDI_VERSION=0x0A000004 -DQT_CONCURRENT_LIB -DQT_CORE_LIB -DQT_DEPRECATED_WARNINGS -DQT_DISABLE_DEPRECATED_BEFORE=0x051200 -DQT_MESSAGELOGCONTEXT -DQT_NO_CAST_FROM_ASCII -DQT_NO_CAST_FROM_BYTEARRAY -DQT_NO_CAST_TO_ASCII -DQT_NO_DEBUG -DQT_NO_KEYWORDS -DQT_NO_URL_CAST_FROM_STRING -DQT_USE_QSTRINGBUILDER -DUNICODE -DWIN32 -DWIN64 -DWINVER=0x0A00 -D_CRT_SECURE_CPP_OVERLOAD_STANDARD_NAMES=1 -D_CRT_SECURE_NO_WARNINGS -D_ENABLE_EXTENDED_ALIGNED_STORAGE -D_UNICODE -D_WIN32_WINNT=0x0A00 -D_WIN64 -D__USE_MINGW_ANSI_STDIO=1 -Dnextcloud_csync_EXPORTS -I D:\\a\\_temp\\nc\\client-build\\src\\csync -I D:\\a\\_temp\\nc\\desktop\\src\\csync -I D:\\a\\_temp\\nc\\client-build\\src\\csync\\nextcloud_csync_autogen\\include -I D:\\a\\_temp\\nc\\client-build -I D:\\a\\_temp\\nc\\desktop\\src -I D:\\a\\_temp\\nc\\client-build\\src -I D:\\a\\_temp\\nc\\desktop\\src\\csync\\std -I D:\\a\\_temp\\nc\\deps\\arm64-native\\include\\Qt6\\QtCore -I D:\\a\\_temp\\nc\\deps\\arm64-native\\include\\Qt6 -I D:\\a\\_temp\\nc\\deps\\arm64-native\\share\\Qt6\\mkspecs\\win32-arm64-msvc -I D:\\a\\_temp\\nc\\deps\\arm64-native\\include\\Qt6\\QtConcurrent -I D:\\a\\_temp\\nc\\deps\\arm64-native\\include -DWIN32 /fo 'src\\csync\\CMakeFiles\\nextcloud_csync.dir\\nextcloud_csync_version.rc.res' 'D:\\a\\_temp\\nc\\client-build\\src\\csync\\nextcloud_csync_version.rc'",
+      "file": "D:\\a\\_temp\\nc\\client-build\\src\\csync\\nextcloud_csync_version.rc",
+      "output": "src\\csync\\CMakeFiles\\nextcloud_csync.dir\\nextcloud_csync_version.rc.res"
+    }
+  ]
+}

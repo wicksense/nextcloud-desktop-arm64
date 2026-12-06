@@ -7,18 +7,52 @@ production approval. No installer publication is authorized.
 
 ## Re-review: N-01 / N-02 production blockers, 2026-12-06
 
+[Targeted run 47659284577](https://github.com/wicksense/nextcloud-desktop-arm64/actions/runs/47659284577)
+restored all **39** verified packages and passed the native EXE/DLL/module
+exception-unwinding test and PE exception/CFG audit. It then stopped before
+application compilation or encryption tests because the verifier incorrectly
+classified `nextcloud_csync_version.rc` as an unexpected language. Diagnostic
+artifact **15992226310**, SHA-256
+`01d30ac898c6d2e2ca6b5498886222bd4c834642950577e996bdb16ae64bb30a`,
+is preserved with the complete job log. The three downloaded probe binaries were
+independently re-audited locally and pass the unchanged PE policy.
+
+The narrow [RC verifier correction](../../scripts/compiler_configuration.py)
+recognizes direct SDK RC and CMake `cmcldeps RC` commands, matches the configured
+resource executable and hashes it against the existing verified toolchain identity.
+Resource commands are recorded separately and cannot satisfy C/C++ target coverage.
+All C/C++ flags, static CRT, linker and PE checks remain mandatory; unexpected
+languages remain rejected. Exact database/cache/Ninja inputs are now copied into
+the existing logs before verification, including on failure.
+
+**94 portable tests**, PowerShell regressions and actionlint pass. The complete
+retained baseline graph was expanded with official pinned Ninja: **593 C++, 3 C
+and 14 RC** commands and **117 links** pass after adding only the intended CFG
+fragments, using the failed-run cache. This is a baseline replay, not the missing
+failed-run database: the old artifact did not retain that database or raw Ninja
+commands. All 14 resources use the recognized SDK wrapper; C commands belong to
+test targets, and nine required application/shell/helper targets retain their
+complete option checks. No other incompatible language or command form was found.
+The [receipt](rc-verifier-47659284577.json) binds inputs, counts and evidence hashes.
+
+Per the requested retry, the next workflow is the existing complete **All**
+candidate job, with no source fallback for dependencies. It must pass the native
+probe, full application command checks, all upstream tests including encryption,
+MSI verification and complete evidence generation before separate attestation.
+Encryption native results and replacement installer validation remain outstanding.
+
 The complete [independent re-review](independent-rereview-58ad69c.md) was read and
 both findings independently reproduced. [The current remediation handoff](n01-n02-remediation.md)
 records the exact fixes, original/new flag comparisons, authentic iOS source,
-88 portable tests, 15,350 local format/AEAD checks, supported TUF verification and
-pending targeted native validation. **47613580097 is superseded as the proposed
+94 portable tests, 15,350 local format/AEAD checks, supported TUF verification and
+the partial targeted native results above. **47613580097 is superseded as the proposed
 production candidate; preserve it unchanged as comparison evidence.** Neither
 installer is approved for production. Re-review and physical-device tests must
 use the replacement MSI's digest after the next complete build succeeds.
 
 The 39 attested dependencies remain pinned and intact. No dependency, workflow
-architecture or cryptographic algorithm changed. Existing diagnostic CI will
-validate compiler unwinding plus encryption first; complete All compilation,
+architecture or cryptographic algorithm changed. Native compiler unwinding has
+passed; encryption and complete All compilation,
 104 upstream suites, MSI isolation, SBOM/source/provenance and final attestation
 remain outstanding. The [runtime advisory assessment](runtime-advisories-20261206.md)
 records newly disclosed liblzma issues and their current applicability; they are
