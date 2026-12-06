@@ -75,6 +75,53 @@ try {
             if ($record.Contains($sentinel) -or $record.Contains('NC_STAGE_TEST_SECRET')) { throw 'Metrics exposed environment values.' }
         }
     }
+    & {
+        $guard = $ast.Find({ param($node)
+            $node -is [Management.Automation.Language.AssignmentStatementAst] -and
+            $node.Left.Extent.Text -eq '$identityMismatches'
+        }, $true)
+        if (!$guard) { throw 'Cannot locate the production compilation identity guard.' }
+        $guardBlock = [scriptblock]::Create($guard.Extent.Text)
+        function Get-CompilationInputHash { param($SourceCommit) return ('a' * 64) }
+        function Get-FileHash { param($Path) return @{ Hash = ('B' * 64) } }
+        $env:VCToolsVersion = 'fixture-vc'; $env:WindowsSDKVersion = 'fixture-sdk'; $env:ImageVersion = 'fixture-image'
+        $WorkDir = 'D:\a\_temp\nc\fixture'
+        $compilation = [pscustomobject]@{ workPath = 'D:\a\_temp\nc/fixture'; upstreamCommit = 'c' * 40
+            compilationInputsHash = 'a' * 64; patchesSha256 = 'B' * 64
+            vcToolsVersion = 'fixture-vc'; windowsSdkVersion = 'fixture-sdk'; imageVersion = 'fixture-image' }
+        . $guardBlock
+        if ($identityMismatches.Count -ne 1 -or $identityMismatches[0] -cne 'workPath') {
+            throw 'Mixed-separator metadata must fail only the unnormalized workPath comparison.'
+        }
+        $compilation.workPath = $WorkDir
+        . $guardBlock
+        if ($identityMismatches.Count) { throw 'Consistent compilation identity was rejected.' }
+        foreach ($field in @('workPath','compilationInputsHash','patchesSha256','vcToolsVersion','windowsSdkVersion','imageVersion')) {
+            $saved = $compilation.$field; $compilation.$field = 'incorrect-fixture-value'
+            . $guardBlock
+            if ($identityMismatches.Count -ne 1 -or $identityMismatches[0] -cne $field) {
+                throw "Production identity comparison no longer enforces $field."
+            }
+            $compilation.$field = $saved
+        }
+        if ($IsWindows) {
+            # Exercise the producer's actual normalization statement on Windows.
+            $probeTokens = $null; $probeErrors = $null
+            $probeAst = [Management.Automation.Language.Parser]::ParseFile($PSCommandPath, [ref]$probeTokens, [ref]$probeErrors)
+            $assignment = $probeAst.Find({ param($node)
+                $node -is [Management.Automation.Language.AssignmentStatementAst] -and
+                $node.Left.Extent.Text -eq '$fixture'
+            }, $true)
+            $normalize = [scriptblock]::Create($assignment.Extent.Text)
+            foreach ($spelling in @('D:\a\_temp\nc','D:/a/_temp/nc','D:\a/_temp\nc')) {
+                $WorkDir = $spelling
+                . $normalize
+                if ($fixture -cne 'D:\a\_temp\nc\fixture') { throw 'Fixture normalization changed with Windows separator spelling.' }
+            }
+        }
+    }
+    Restore-ProbeEnvironment $initial
+    Write-Host 'Compilation identity regressions passed: mixed-separator mismatch identified; all six field guards enforced.'
     Write-Host 'Portable environment tests passed: actual PATH setup and success/failure restoration; metrics expose sizes only.'
     if (!$Native) { return }
     # Native diagnostic only: measure the old repeated initializer, then restore
@@ -95,11 +142,8 @@ try {
             $env:PATH = "$WorkDir/deps/arm64-native/bin;$WorkDir/deps/arm64-native/tools/Qt6/bin;$env:PATH"
         }
     } finally {
-    Restore-ProbeEnvironment $initial
-    if (Test-Path "$WorkDir/fixture/logs/stage-environment.jsonl") {
-        Copy-Item "$WorkDir/fixture/logs/stage-environment.jsonl" "$WorkDir/logs/repeated-stage-environment.jsonl"
+        Restore-ProbeEnvironment $initial
     }
-}
     $legacy | ConvertTo-Json | Set-Content "$WorkDir/logs/legacy-initialization.json"
     Enter-NativeToolchain
     $ready = [Environment]::GetEnvironmentVariables('Process')
@@ -108,7 +152,7 @@ try {
     # Run the actual stage wrapper with real native compiler hashing, metadata
     # validation, Python comparison, cmake --install and ctest. Application/MSI
     # bodies are explicit harmless fixtures: no Nextcloud compilation or package.
-    $fixture = "$WorkDir/fixture"
+    $fixture = [IO.Path]::GetFullPath("$WorkDir/fixture")
     New-Item -ItemType Directory -Force "$fixture/scripts", "$fixture/logs", "$fixture/client-build", "$fixture/output" | Out-Null
     Copy-Item "$PSScriptRoot/run-build-stage.ps1", "$PSScriptRoot/stage-provenance.py", "$PSScriptRoot/dependency-cache.py" "$fixture/scripts/"
     ". '$($PSScriptRoot.Replace("'","''"))/common.ps1'" | Set-Content "$fixture/scripts/common.ps1"
@@ -139,7 +183,8 @@ if ($env:NC_STAGE_FIXTURE_FAIL -eq 'true') { throw 'expected fixture payload fai
     $completed = @()
     for ($round = 1; $round -le 2; $round++) {
         foreach ($stageName in @('InstallToStage','UpstreamTests','Package','Verify','Evidence')) {
-            & "$fixture/scripts/run-build-stage.ps1" -WorkDir $fixture -Stage $stageName -ReuseToolchain
+            $fixtureArgument = if ($round -eq 1) { $fixture.Replace('\','/') } else { $fixture }
+            & "$fixture/scripts/run-build-stage.ps1" -WorkDir $fixtureArgument -Stage $stageName -ReuseToolchain
             Assert-ProbeEnvironment $ready
             $completed += @{ round = $round; stage = $stageName; reused = $true; result = 'passed' }
         }
@@ -176,13 +221,16 @@ if ($env:NC_STAGE_FIXTURE_FAIL -eq 'true') { throw 'expected fixture payload fai
         Assert-ProbeEnvironment $initial
     }
     @{ result = 'passed'; reusedStageCalls = $completed.Count; standaloneStageCalls = 2
-       payloadFailurePropagated = $true; changedCompilerRejected = $true; environmentRestored = $true
+       mixedSeparatorStageCalls = 5; payloadFailurePropagated = $true; changedCompilerRejected = $true; environmentRestored = $true
        nextcloudCompiled = $false; installerValidated = $false; legacy = $legacy } |
         ConvertTo-Json -Depth 5 | Set-Content "$WorkDir/logs/environment-probe-result.json"
     Copy-Item "$fixture/logs/stage-environment.jsonl" "$WorkDir/logs/repeated-stage-environment.jsonl"
     Write-Host 'Native ARM64 stage initialization probe passed; no Nextcloud or dependency compilation performed.'
 } finally {
     Restore-ProbeEnvironment $initial
+    if (Test-Path "$WorkDir/fixture/logs") {
+        Copy-Item "$WorkDir/fixture/logs" "$WorkDir/logs/fixture" -Recurse -Force
+    }
     if (Test-Path "$WorkDir/fixture/logs/stage-environment.jsonl") {
         Copy-Item "$WorkDir/fixture/logs/stage-environment.jsonl" "$WorkDir/logs/repeated-stage-environment.jsonl"
     }
