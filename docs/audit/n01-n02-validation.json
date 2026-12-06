@@ -2,7 +2,7 @@
   "schema": 1,
   "date": "2026-12-06",
   "independentRereviewSha256": "9db0bececb5ea7e9c19b1c1b598f3bccf4688389b8aceb8137fc673366918937",
-  "status": "native compiler probe and complete generated command checks passed; test-only KDF linkage corrected locally; targeted native encryption validation pending",
+  "status": "targeted native compiler/unwinding and encryption validation passed; replacement complete candidate pending",
   "dependencyNamespace": "102b94f44d3aa4dbbd1d06fd",
   "dependenciesRebuilt": false,
   "officialCli": "2.106.1",
@@ -14,7 +14,7 @@
   "portableTests": 88,
   "independentLocalParserAeadChecks": 15350,
   "nativeQtTestExpected": 67,
-  "nativeQtTestObserved": null,
+  "nativeQtTestObserved": 67,
   "applicationPatchSha256": "78a0045cc52de649cf7b335b96d86b622dcb7c9ccf5aaa156625c1a26c9f3bd0",
   "compilerCacheComparison": {
     "CMAKE_CXX_FLAGS": "/DWIN32 /D_WINDOWS /GR /EHsc",
@@ -192,11 +192,12 @@
     "validate-parser.py": "515ca9dfd9c225bb8eb944032c39721d5f77ebf17f79ddf972fa0bc2eb34428b",
     "xz-encoder-advisory.json": "dfe55e1e611eb1e42bba05f9e06b765ec120e49a1ae20522d994de595b587cf6"
   },
-  "targetedRun": 47659284577,
-  "targetedRunOutcome": "39 dependencies restored; native unwinding passed; stopped before application compilation/encryption at unsupported .rc verifier branch",
+  "targetedRun": 47667251704,
+  "targetedRunOutcome": "success; compiled/linked ClientSideEncryptionTest; 67 passed, 0 failed/skipped/blacklisted/expected failures; native probe and helper checks passed",
   "rcVerifierEvidence": "rc-verifier-47659284577.json",
   "currentPortableTestsPassed": 94,
   "candidateRun": 47663461284,
   "candidateRunOutcome": "generated command checks passed; compilation failed at test-only references to undeclared/non-exported KDF helpers",
-  "kdfCorrectionEvidence": "kdf-test-linkage-47663461284.json"
+  "kdfCorrectionEvidence": "kdf-test-linkage-47663461284.json",
+  "nativeEvidence": "encryption-native-47667251704.json"
 }

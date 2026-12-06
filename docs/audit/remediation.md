@@ -7,6 +7,26 @@ production approval. No installer publication is authorized.
 
 ## Re-review: N-01 / N-02 production blockers, 2026-12-06
 
+[Targeted run 47667251704](https://github.com/wicksense/nextcloud-desktop-arm64/actions/runs/47667251704)
+succeeded on native Windows ARM64 from signed source
+`fc8185576942574f4354c73d0653cc74ede7baf7`. The complete 1,100,776-byte QtTest
+log confirms **67 passed, 0 failed, 0 skipped, 0 blacklisted**, no expected failures
+or unexpected passes, exit 0, in 1,544 ms. Every original row (13), all 53 parser/
+historical regression rows and the synthetic diagnostic passed. The eight KDF
+rows execute all 64 layout combinations and their wrong-passphrase/salt and
+ciphertext/IV/tag tampering checks. The synthetic source matches the corrected
+patch exactly apart from the one existing diagnostic slot.
+
+Diagnostic artifact **15995622028** (538,484 bytes), SHA-256
+`d67fe95543da3f860b8b8270f30d73ff3507fb54a1b7d3c8e5108d9b88193ed3`,
+expires 2027-03-06T15:29:48Z and is preserved locally with the complete job log.
+The [verification receipt](encryption-native-47667251704.json) lists every passed
+row and hashes all retained evidence. All 39 packages / 79 source archives were
+restored; six statements and Sigstore bundles are byte-identical to the previously
+independently verified seals. Generated command replay (610 commands / 117 links),
+native unwinding and independent re-audit of three probe images plus the static
+MSI helper pass. This diagnostic artifact is not a final attested installer.
+
 Complete All candidate [47663461284](https://github.com/wicksense/nextcloud-desktop-arm64/actions/runs/47663461284)
 passed generated compiler/resource/linker verification, then failed compiling the
 new historical-KDF tests. The two historical derivation helpers are defined only
@@ -26,11 +46,12 @@ passes local replay: **610 compilation commands / 117 links**, including separat
 resource identities. All 39 dependency packages remain pinned and reusable under
 namespace `102b94f44d3aa4dbbd1d06fd`; none were rebuilt.
 
-**Next gate:** targeted native `ClientSideEncryptionTest` compilation, linkage and
-all **67** expected QtTest rows, with zero failures, skips, blacklisting or expected
-failures. Results are pending. Do not dispatch another complete candidate before
-reviewing that targeted success. Existing compiler and PE checks remain mandatory;
-no compiler configuration, dependency or workflow architecture changed.
+**Targeted gate passed.** Proceed with the existing complete All candidate using
+the same 39 packages, compiler settings and application patch. Required remaining
+results: full application and 104 upstream suites, verified MSI, combined SBOM,
+source/licensing bundle, checksums/provenance and separate final attestation.
+Independent security re-review and physical-device testing remain necessary before
+production approval. No implementation, dependency or build architecture change.
 
 [Targeted run 47659284577](https://github.com/wicksense/nextcloud-desktop-arm64/actions/runs/47659284577)
 restored all **39** verified packages and passed the native EXE/DLL/module

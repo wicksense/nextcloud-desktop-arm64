@@ -12,7 +12,7 @@ and compiled comparison checkpoint are also retained. No release was published.
 | Finding | Independent assessment / implemented correction | Evidence / remaining gate |
 | --- | --- | --- |
 | N-01 | Confirmed. Five command-line cache assignments replaced CMake defaults. Use the corresponding `*_FLAGS_INIT` fragments so CMake appends platform defaults and CFG remains enabled. | Complete cache comparison and native binary counts below. Native unwinding/CFG probe passed in 47659284577; RC verifier correction and baseline graph replay pass locally; application image validation remains pending. |
-| N-02 | Confirmed. Historical official iOS private keys used 16-byte IVs; old patch 0005 rejected them. Recognize canonical legacy 12/16-byte IVs before one authenticated decryption. | Authentic source, fixed vectors, before/after model and native test additions below. Targeted native results pending. |
+| N-02 | Confirmed. Historical official iOS private keys used 16-byte IVs; old patch 0005 rejected them. Recognize canonical legacy 12/16-byte IVs before one authenticated decryption. | Authentic source, fixed vectors, before/after model and native test additions below. All 67 native diagnostic rows passed in 47667251704; complete candidate and independent/device validation remain pending. |
 | Sigstore trust-root limitation | Resolved for this verification environment using supported official tooling. No custom verifier was introduced. | GitHub CLI 2.106.1 verified both TUF repositories, the final bundle and all six dependency statements. Commands below. |
 | N-03 | Existing low-severity producer trust-boundary hardening remains open; no current-candidate substitution demonstrated. | Six statements reverified with pinned producer commits/workflows. Existing producer/run/attempt/digest/ABI checks remain mandatory. This turn does not change dependency trust architecture. |
 | N-04 | Accepted factual correction: two checksum-test skips result from the repository's PATH filtering, not solely upstream platform guards. | Of 18 historical skips, md5sum/sha1sum absence accounts for two. No test is disabled or skip waiver added. |
@@ -163,14 +163,23 @@ All 94 portable tests and PowerShell/patch checks pass; local Linux C++/OpenSSL
 compile/link/run matches 24 fixture keys against independent hashlib. The actual
 failed-run database (610 commands / 117 links) now replays successfully as well.
 
-The next dispatch is the existing targeted native diagnostic. Expected total:
-**67** (13 original + 53 regressions + one synthetic diagnostic), with zero
-failures/skips/blacklisting/expected failures. This native result remains pending.
-Only after reviewing it may the existing complete All candidate run. That path
-should execute 66 encryption rows (the diagnostic-only synthetic slot is absent),
+[Targeted run 47667251704](https://github.com/wicksense/nextcloud-desktop-arm64/actions/runs/47667251704)
+compiled, linked and executed the corrected test successfully: **67 passed,
+0 failed / skipped / blacklisted**, zero expected failures, exit 0 (1,544 ms).
+All 13 original rows, 53 regressions and one synthetic diagnostic were confirmed
+against the complete QtTest log. Artifact **15995622028**, SHA-256
+`d67fe95543da3f860b8b8270f30d73ff3507fb54a1b7d3c8e5108d9b88193ed3`,
+and the full job log are preserved. [The receipt](encryption-native-47667251704.json)
+records all row names and evidence hashes. All 39 packages and 79 source archives
+restored; six unchanged seals, generated compiler/linker/resource policy, native
+unwinding and probe/helper PE metadata checks passed.
+
+The targeted gate is satisfied. Next is the existing complete All candidate,
+including 66 encryption rows (the diagnostic-only synthetic slot is absent),
 all 104 upstream suites, MSI install/startup/uninstall verification, complete
 SBOM/source/licensing bundle, checksums/provenance and separate final attestation.
-No workspace checkpoint is created. The replacement MSI does not exist yet.
+No workspace checkpoint is created. The replacement MSI does not exist yet;
+independent review and physical-device testing remain required.
 
 ## Supported trust-root verification
 

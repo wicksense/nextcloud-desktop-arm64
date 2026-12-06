@@ -31,8 +31,8 @@
     "publicOpenSslCppApiCompileLinkRun": "passed; 24 keys match independent Python hashlib; Linux only"
   },
   "nativeQtTestExpected": 67,
-  "nativeQtTestObserved": null,
-  "fullCandidateGate": "Do not dispatch until targeted native compilation, linkage and all 67 QtTest rows pass without skips/expected failures.",
+  "nativeQtTestObserved": 67,
+  "fullCandidateGate": "Satisfied: native compilation/linkage and all 67 QtTest rows passed with zero skips/expected failures. Existing All candidate may proceed.",
   "files": {
     ".work/kdf-test-fix-47663461284/run.log": "73a080515472cc08cc9e6cef909bc9b3bfa686d9e889d014f673d538ddb5a57b",
     ".work/kdf-test-fix-47663461284/patch-application.log": "afea96b1fab7f0ddcd7ff7908c6ce014d70953edf748588611ab82b1508a20d4",
@@ -57,5 +57,7 @@
       "gitBlob": "5a3d4d1834c715b3a3363a20d069a41ef0bb9541",
       "officialSha256": "3f563114aa8ec4ad351c36eb8a7d4d95b86e929563ffbebaf61373c082d6da51"
     }
-  }
+  },
+  "targetedRun": 47667251704,
+  "targetedVerification": "encryption-native-47667251704.json"
 }
