@@ -110,8 +110,9 @@ class CandidateWorkflowTests(unittest.TestCase):
         self.assertIn('Assert-ProbeEnvironment $initial', test)
         self.assertIn('Changed compiler identity was not rejected.', test)
         self.assertNotIn("'--build',\"$WorkDir/client-build", test)
-        self.assertIn('NativeCfgProbe', test)
-        self.assertIn('native-module-hardening.json', test)
+        self.assertIn('test-compiler-configuration.ps1', test)
+        compiler = (ROOT / 'scripts/test-compiler-configuration.ps1').read_text()
+        self.assertIn('compiler-probe-pe.json', compiler)
         self.assertNotIn('checkpoint.py', test)
 
     def test_fixture_normalizes_path_before_writing_compilation_metadata(self):
@@ -141,9 +142,10 @@ class CandidateWorkflowTests(unittest.TestCase):
     def test_cfg_is_linked_for_executable_shared_and_module_targets(self):
         build = (ROOT / 'scripts/build-arm64.ps1').read_text()
         for family in ('EXE', 'SHARED', 'MODULE'):
-            self.assertIn('-DCMAKE_' + family + '_LINKER_FLAGS=/guard:cf', build)
-        self.assertIn('-DCMAKE_C_FLAGS=/guard:cf', build)
-        self.assertIn('-DCMAKE_CXX_FLAGS=/guard:cf', build)
+            self.assertIn('-DCMAKE_' + family + '_LINKER_FLAGS_INIT=/guard:cf', build)
+        self.assertIn('-DCMAKE_C_FLAGS_INIT=/guard:cf', build)
+        self.assertIn('-DCMAKE_CXX_FLAGS_INIT=/guard:cf', build)
+        self.assertNotRegex(build, r'-DCMAKE_(?:C|CXX|EXE_LINKER|SHARED_LINKER|MODULE_LINKER)_FLAGS=')
 
     def test_translation_presence_and_package_identity_are_mandatory(self):
         package = (ROOT / 'scripts/package.ps1').read_text()

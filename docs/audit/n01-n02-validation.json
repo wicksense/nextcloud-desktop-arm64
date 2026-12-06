@@ -1,0 +1,195 @@
+{
+  "schema": 1,
+  "date": "2026-12-06",
+  "independentRereviewSha256": "9db0bececb5ea7e9c19b1c1b598f3bccf4688389b8aceb8137fc673366918937",
+  "status": "local regressions passed; targeted native validation pending; no replacement installer yet",
+  "dependencyNamespace": "102b94f44d3aa4dbbd1d06fd",
+  "dependenciesRebuilt": false,
+  "officialCli": "2.106.1",
+  "officialTufVerified": [
+    "https://tuf-repo-cdn.sigstore.dev",
+    "https://tuf-repo.github.com"
+  ],
+  "dependencySealsOfficiallyReverified": 6,
+  "portableTests": 88,
+  "independentLocalParserAeadChecks": 15350,
+  "nativeQtTestExpected": 67,
+  "nativeQtTestObserved": null,
+  "applicationPatchSha256": "3c4dc4d9572a521c1510b3ffb3e087c851f20e6e38bee5f75115ddbc591bab05",
+  "compilerCacheComparison": {
+    "CMAKE_CXX_FLAGS": "/DWIN32 /D_WINDOWS /GR /EHsc",
+    "CMAKE_CXX_FLAGS_DEBUG": "/Zi /Ob0 /Od /RTC1",
+    "CMAKE_CXX_FLAGS_MINSIZEREL": "/O1 /Ob1 /DNDEBUG",
+    "CMAKE_CXX_FLAGS_RELEASE": "/O2 /Ob2 /DNDEBUG",
+    "CMAKE_CXX_FLAGS_RELWITHDEBINFO": "/Zi /O2 /Ob1 /DNDEBUG",
+    "CMAKE_C_FLAGS": "/DWIN32 /D_WINDOWS",
+    "CMAKE_C_FLAGS_DEBUG": "/Zi /Ob0 /Od /RTC1",
+    "CMAKE_C_FLAGS_MINSIZEREL": "/O1 /Ob1 /DNDEBUG",
+    "CMAKE_C_FLAGS_RELEASE": "/O2 /Ob2 /DNDEBUG",
+    "CMAKE_C_FLAGS_RELWITHDEBINFO": "/Zi /O2 /Ob1 /DNDEBUG",
+    "CMAKE_EXE_LINKER_FLAGS": "/machine:ARM64",
+    "CMAKE_EXE_LINKER_FLAGS_DEBUG": "/debug /INCREMENTAL",
+    "CMAKE_EXE_LINKER_FLAGS_MINSIZEREL": "/INCREMENTAL:NO",
+    "CMAKE_EXE_LINKER_FLAGS_RELEASE": "/INCREMENTAL:NO",
+    "CMAKE_EXE_LINKER_FLAGS_RELWITHDEBINFO": "/debug /INCREMENTAL",
+    "CMAKE_MODULE_LINKER_FLAGS": "/machine:ARM64",
+    "CMAKE_MODULE_LINKER_FLAGS_DEBUG": "/debug /INCREMENTAL",
+    "CMAKE_MODULE_LINKER_FLAGS_MINSIZEREL": "/INCREMENTAL:NO",
+    "CMAKE_MODULE_LINKER_FLAGS_RELEASE": "/INCREMENTAL:NO",
+    "CMAKE_MODULE_LINKER_FLAGS_RELWITHDEBINFO": "/debug /INCREMENTAL",
+    "CMAKE_RC_FLAGS": "-DWIN32",
+    "CMAKE_RC_FLAGS_DEBUG": "-D_DEBUG",
+    "CMAKE_RC_FLAGS_MINSIZEREL": "",
+    "CMAKE_RC_FLAGS_RELEASE": "",
+    "CMAKE_RC_FLAGS_RELWITHDEBINFO": "",
+    "CMAKE_SHARED_LINKER_FLAGS": "/machine:ARM64",
+    "CMAKE_SHARED_LINKER_FLAGS_DEBUG": "/debug /INCREMENTAL",
+    "CMAKE_SHARED_LINKER_FLAGS_MINSIZEREL": "/INCREMENTAL:NO",
+    "CMAKE_SHARED_LINKER_FLAGS_RELEASE": "/INCREMENTAL:NO",
+    "CMAKE_SHARED_LINKER_FLAGS_RELWITHDEBINFO": "/debug /INCREMENTAL",
+    "CMAKE_STATIC_LINKER_FLAGS": "/machine:ARM64",
+    "CMAKE_STATIC_LINKER_FLAGS_DEBUG": "",
+    "CMAKE_STATIC_LINKER_FLAGS_MINSIZEREL": "",
+    "CMAKE_STATIC_LINKER_FLAGS_RELEASE": "",
+    "CMAKE_STATIC_LINKER_FLAGS_RELWITHDEBINFO": ""
+  },
+  "exceptionMetadataComparison": {
+    "baseline": {
+      "nextcloudsync.dll": {
+        "functionRecords": 10490,
+        "languageHandlerRecords": 2193,
+        "cxxHandlerRecords": 1650
+      },
+      "Qt6Core.dll": {
+        "functionRecords": 14388,
+        "languageHandlerRecords": 4033,
+        "cxxHandlerRecords": 3328
+      },
+      "nextcloud_csync.dll": {
+        "functionRecords": 1707,
+        "languageHandlerRecords": 454,
+        "cxxHandlerRecords": 338
+      },
+      "NCOverlays.dll": {
+        "functionRecords": 293,
+        "languageHandlerRecords": 49,
+        "cxxHandlerRecords": 21
+      },
+      "nextcloud.exe": {
+        "functionRecords": 14701,
+        "languageHandlerRecords": 2911,
+        "cxxHandlerRecords": 2402
+      },
+      "NCContextMenu.dll": {
+        "functionRecords": 195,
+        "languageHandlerRecords": 46,
+        "cxxHandlerRecords": 8
+      },
+      "CfApiShellExtensions.dll": {
+        "functionRecords": 482,
+        "languageHandlerRecords": 110,
+        "cxxHandlerRecords": 92
+      }
+    },
+    "candidate": {
+      "nextcloudsync.dll": {
+        "functionRecords": 5882,
+        "languageHandlerRecords": 925,
+        "cxxHandlerRecords": 44
+      },
+      "Qt6Core.dll": {
+        "functionRecords": 14404,
+        "languageHandlerRecords": 4037,
+        "cxxHandlerRecords": 3332
+      },
+      "nextcloud_csync.dll": {
+        "functionRecords": 1264,
+        "languageHandlerRecords": 227,
+        "cxxHandlerRecords": 27
+      },
+      "NCOverlays.dll": {
+        "functionRecords": 236,
+        "languageHandlerRecords": 59,
+        "cxxHandlerRecords": 7
+      },
+      "nextcloud.exe": {
+        "functionRecords": 9971,
+        "languageHandlerRecords": 1275,
+        "cxxHandlerRecords": 9
+      },
+      "NCContextMenu.dll": {
+        "functionRecords": 182,
+        "languageHandlerRecords": 67,
+        "cxxHandlerRecords": 5
+      },
+      "CfApiShellExtensions.dll": {
+        "functionRecords": 416,
+        "languageHandlerRecords": 102,
+        "cxxHandlerRecords": 60
+      }
+    }
+  },
+  "supersededCandidate": {
+    "run": 47613580097,
+    "attestation": 77017565,
+    "bundleSha256": "f529ac9346f305ed6738e6ceb351bd222b9a8cf4b3d05bf3a53c1aca819f3281",
+    "msiSha256": "ca3ca17e5d5efd5aec9c200520c1066229b4b86af08c5f2147dd0aa67fc69db8",
+    "preserved": true,
+    "productionApproved": false
+  },
+  "remaining": [
+    "targeted native compiler/encryption evidence",
+    "complete All candidate with full upstream tests/MSI/SBOM/source/provenance/final attestation",
+    "runtime advisory follow-up and independent re-review",
+    "physical-device validation of new MSI"
+  ],
+  "localEvidence": {
+    "actionlint.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "actual-patch-application.log": "4744b53e0c47e9942d8c8851bf7270ca486c325421d6f9228d67e8debfde6df8",
+    "android-stable-3.3.0.contents.json": "d1db5b71c243fe04c1c74dfbf1671d40a42a6443afdbe7e8976dc629f0f57b90",
+    "baseline/msi-inventory.json": "a56729f6777f21b0c7d47abf9ead277ca9a32ecd16c28387027936b9fea5309c",
+    "baseline-flags.json": "34156d41ce6550932411c34990ce770f7862a940489f2cf54a95489f63bef0ea",
+    "candidate/all-pe-extended-audit.json": "ebf820a39209e1711ab5e72aa2ac619977efadbc5207f1843d3673f7f396ff71",
+    "candidate/msi-inventory.json": "bc46d3deccc144166b0dbd73e561023044575200f60fcb6850b0c0198d4bb884",
+    "candidate-CMakeCache.txt": "fac939946efa1ebfce80964671793e27251180de8bf3b88198c062d5bccc83ec",
+    "candidate-flags.json": "b2a49187eb8d3419f4c80b66fb90dcadb135aa7e14547d7880055619303f0277",
+    "exception-metadata-comparison.json": "72ac762c22b40c614df830d5b74e8aedfd2ce5dd538ef75f1e559b6558867647",
+    "harfbuzz-advisory.json": "c13974393d14c0814639e3d61647b153735f52c38165fafa7241171a11e8f490",
+    "historical-vectors.json": "4f3558a580e3b83f8ca92ce961bbc6ae460faac05e3be04663724d74653818d4",
+    "ios-ac004.contents.json": "69a68662a1c7d9e0973d5b41d27706fe4ffe61bddcb5e6e864493e4714f13e57",
+    "karchive-kcompressiondevice.contents.json": "fbf9c85f67af0280716f282b195d90680d823692a936826e8e8a8bb447bb5dfd",
+    "karchive-kzip.contents.json": "ca42aa74a9d76beb44c9d601c7f961547530da8f5d7e9eba2abcd11d308ab0d2",
+    "make-compiler-fixture.py": "3c9532cc32f13976dde8e0038f1e919516cad2afb935d0cdeda5372ad64291cb",
+    "parser-callers.txt": "44e27268c46b517f93a21bb6bc7c4565cefb5dc1c37169c8ab3fc89dbbbad57a",
+    "parser-validation.json": "d78217c48abb0ad4d39af46350840d699ea4b9d0a229a5f1fc96dab69a752e04",
+    "patch-before.log": "db17789f2ec86b573c04c33df144e23eff3a334119172508ea13682089be5caf",
+    "portable-initial.log": "1d6f51308abf407f59a1271d4ea10560897dd412b05e283cafaa3cd15b99827d",
+    "portable.log": "3a3a86c50a303121955441cfd70c035ae1ac12c57c03f6058670e7f05e90d03a",
+    "powershell-validation.log": "7369da60515b485566d08b5bd8600a4c34fc8da6a98a5a9508b94e1dde683b71",
+    "read-baseline-ninja.py": "289a96100cea057cbe5f89b00a381be36b278f0130faa862cf5028c64b773093",
+    "runs-before-targeted.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "source-checkout.log": "6b4a613f7888d0431b123cda003aa3d7435f36a5665cd1a8118d51fcb6a71caf",
+    "trust/candidate-online-verification.json": "a5ef08ba0642790771908b48183290df22cdc1dd2f6b29094689b6a9c185db99",
+    "trust/candidate-online-verification.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "trust/dependency-47542542734-foundation.verification.json": "432f3201d70a078644e05aeea4f5c7c1a7852ad59cb2625013964c876a22f239",
+    "trust/dependency-47542542734-foundation.verification.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "trust/dependency-47543426472-base.verification.json": "65f2faea76ec178f83e20c9b9d68b716e78238a42d68577b23739cd1f4689c67",
+    "trust/dependency-47543426472-base.verification.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "trust/dependency-47561503685-base.verification.json": "c1a81e5e37870a2ab37eb683674fdd0d3345e940c7ae94be52b5af6ed70d910e",
+    "trust/dependency-47561503685-base.verification.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "trust/dependency-47561503685-full.verification.json": "c62db358f45c8a1d7b16d2b14ac724ee31dfbdd96de1bcbcacd55c96beb1b0bd",
+    "trust/dependency-47561503685-full.verification.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "trust/dependency-47561503685-icons.verification.json": "c481d9054db9c9ec522c297bca14c89bb6481a542527fbff0a8c1f7a1a2d1502",
+    "trust/dependency-47561503685-icons.verification.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "trust/dependency-47561503685-qml.verification.json": "b65479fdfd0cd626f1df54c0dd9cd157908d73e6ae99433d1d167f433866410d",
+    "trust/dependency-47561503685-qml.verification.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "trust/tuf-verification.log": "5d4e18943cb1be5adaf9a3735b1bfa98baf199ef770e1ac3bbedccaa38b984ec",
+    "trust/verified-trusted-root.jsonl": "65ca537f6ed8a47fd0e560c421baa1f6c1efb8b25fc200d8c5c02c0e92eb2b9c",
+    "update-parser.py": "dd9fcf54325483fd9517b42ec3ddd32c7af9bd3c864c0746d5654ca76db6ace9",
+    "upstream-master-encryption.contents.json": "299890957110fc1288beff2469f2ff6ec5e28e862403769746e82f8ade7e7ee2",
+    "upstream-master.txt": "4cb25165b52b7cdd5b5760c5f660dd4e4bc072292f054ec88312aeb64a27c2db",
+    "upstream-report-before.md": "10227893ec60ad8b93de81286ab4b4caa2bb7cee4dfe6328bad47ceb739fab1f",
+    "validate-parser.py": "515ca9dfd9c225bb8eb944032c39721d5f77ebf17f79ddf972fa0bc2eb34428b",
+    "xz-encoder-advisory.json": "dfe55e1e611eb1e42bba05f9e06b765ec120e49a1ae20522d994de595b587cf6"
+  }
+}

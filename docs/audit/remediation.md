@@ -5,6 +5,32 @@ against the implementation, original checkpoint contents, GitHub job metadata an
 Qt's current advisories on 2026-12-05. This is a working evidence register, not
 production approval. No installer publication is authorized.
 
+## Re-review: N-01 / N-02 production blockers, 2026-12-06
+
+The complete [independent re-review](independent-rereview-58ad69c.md) was read and
+both findings independently reproduced. [The current remediation handoff](n01-n02-remediation.md)
+records the exact fixes, original/new flag comparisons, authentic iOS source,
+88 portable tests, 15,350 local format/AEAD checks, supported TUF verification and
+pending targeted native validation. **47613580097 is superseded as the proposed
+production candidate; preserve it unchanged as comparison evidence.** Neither
+installer is approved for production. Re-review and physical-device tests must
+use the replacement MSI's digest after the next complete build succeeds.
+
+The 39 attested dependencies remain pinned and intact. No dependency, workflow
+architecture or cryptographic algorithm changed. Existing diagnostic CI will
+validate compiler unwinding plus encryption first; complete All compilation,
+104 upstream suites, MSI isolation, SBOM/source/provenance and final attestation
+remain outstanding. The [runtime advisory assessment](runtime-advisories-20261206.md)
+records newly disclosed liblzma issues and their current applicability; they are
+not silently marked fixed. Publication remains blocked by both approval flags.
+Distribution-only licensing, trademark and immutable-release work is deferred.
+
+This section supersedes older frozen/ready-for-device wording below. Historical
+104/104 results describe the old bytes, not validation of the current changes.
+Two of its 18 QTest skips were caused by repository PATH filtering of checksum
+tools; the original skip sites were upstream, but their cause was not solely
+upstream platform behavior. No skips or failures are newly waived.
+
 ## Frozen candidate 47613580097 — verified handoff, 2026-12-06
 
 **Implementation is frozen at `58ad69c7e4fdbf6aca0075c1b596b1135c36c3f8`.**

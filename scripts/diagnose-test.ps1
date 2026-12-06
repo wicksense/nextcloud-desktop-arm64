@@ -14,9 +14,14 @@ $helpers = @(Get-ChildItem "$WorkDir/client-build" -Recurse -Filter 'NCMsiHelper
 if ($helpers.Count -ne 1) { throw 'Expected one compiled native MSI helper.' }
 New-Item -ItemType Directory -Force "$logs/installer-helper" | Out-Null
 Copy-Item $helpers[0].FullName "$logs/installer-helper/"
-Invoke-Checked python @("$PSScriptRoot/pe_audit.py","$logs/installer-helper",'--system-dir',"$env:SystemRoot/System32",
+Invoke-Checked python @("$PSScriptRoot/pe_audit.py","$logs/installer-helper",'--system-dir',"$env:SystemRoot/System32",'--require-mitigations',
     '--output',"$logs/installer-helper-audit.json")
 Assert-StandaloneInstallerRuntime -AuditPath "$logs/installer-helper-audit.json"
+$helperAudit = @(Get-Content "$logs/installer-helper-audit.json" -Raw | ConvertFrom-Json)
+if ($helperAudit.Count -ne 1 -or $helperAudit[0].exceptions.languageHandlerRecords -lt 1 -or
+    !$helperAudit[0].cfgMetadata.instrumented -or !$helperAudit[0].cfgMetadata.checkPointerPresent) {
+    throw 'Installer helper lacks exception or CFG instrumentation metadata.'
+}
 
 $bin = "$WorkDir/client-build/bin"
 $env:PATH = "$bin;$env:PATH"

@@ -23,7 +23,12 @@ POLICY_INPUTS = ('config/installer.json', 'config/arm64-native.cmake', 'config/q
     'scripts/prepare-qt-overlays.py', 'scripts/checkpoint.py', 'scripts/dependency-cache.py',
     'scripts/stage-provenance.py', 'scripts/run-build-stage.ps1', 'scripts/deploy-runtime.py',
     'scripts/record-suppliers.ps1', 'scripts/package.ps1', 'scripts/transform-wix.py',
-    'scripts/pe_audit.py', 'scripts/verify-build.ps1', 'scripts/build_inventory.py',
+    'scripts/pe_audit.py', 'scripts/compiler_configuration.py', 'scripts/test-compiler-configuration.ps1',
+    'tests/fixtures/compiler-baseline-flags.json', 'tests/fixtures/compiler-generated-baseline.json',
+    'scripts/deploy-qt-translations.ps1',
+    'tools/compiler-probe/CMakeLists.txt', 'tools/compiler-probe/probe.h',
+    'tools/compiler-probe/main.cpp', 'tools/compiler-probe/module.cpp', 'tools/compiler-probe/shared.cpp',
+    'scripts/verify-build.ps1', 'scripts/build_inventory.py',
     'scripts/make-evidence.py', 'scripts/validate-evidence.ps1', '.github/workflows/build-arm64.yml')
 REQUIRED_VERIFICATION = ('architecture', 'imports', 'version', 'cabinet', 'install', 'startupOffscreen', 'uninstall')
 

@@ -50,7 +50,13 @@ foreach ($dll in Get-ChildItem $payload -File -Filter '*.dll') {
     }
 }
 Invoke-Checked python (@("$PSScriptRoot/pe_audit.py",$payload,'--system-dir',"$env:SystemRoot/System32",
-    '--require-mitigations','--output',"$output/pe-audit.json") + $arm64x)
+    '--require-mitigations','--require-cxx-unwind','nextcloud.exe',
+    '--require-cxx-unwind','nextcloudsync.dll','--require-cxx-unwind','nextcloud_csync.dll',
+    '--require-cxx-unwind','NCContextMenu.dll','--require-cxx-unwind','NCOverlays.dll',
+    '--require-cxx-unwind','CfApiShellExtensions.dll','--output',"$output/pe-audit.json") + $arm64x)
+Copy-Item "$WorkDir/logs/application-compiler-configuration.json", "$WorkDir/logs/icon-tool-compiler-configuration.json",
+    "$WorkDir/logs/compiler-probe-configuration.json", "$WorkDir/logs/compiler-probe-pe.json",
+    "$WorkDir/logs/compiler-unwinding.log" $output
 $version = [Diagnostics.FileVersionInfo]::GetVersionInfo("$payload/nextcloud.exe").ProductVersion
 if ($version -notmatch "^$([regex]::Escape($source.version))(\D|$)") { throw "Unexpected executable version: $version" }
 
@@ -94,6 +100,13 @@ try {
     # before app-local runtimes are deployed and must follow upstream's static
     # CRT intent rather than accidentally relying on the build runner's CRT.
     Assert-StandaloneInstallerRuntime -AuditPath "$output/msi-binary-audit.json"
+    $helperAudit = @(Get-Content "$output/msi-binary-audit.json" -Raw | ConvertFrom-Json | Where-Object {
+        $_.path -ceq 'NCMsiHelper.bin.dll'
+    })
+    if ($helperAudit.Count -ne 1 -or $helperAudit[0].exceptions.languageHandlerRecords -lt 1 -or
+        !$helperAudit[0].cfgMetadata.instrumented -or !$helperAudit[0].cfgMetadata.checkPointerPresent) {
+        throw 'Embedded installer helper lacks exception or CFG instrumentation metadata.'
+    }
     $properties | ConvertTo-Json | Set-Content "$output/msi-properties.json"
 } finally { $db.Dispose() }
 
