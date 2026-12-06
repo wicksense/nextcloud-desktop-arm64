@@ -2,7 +2,7 @@
   "schema": 1,
   "date": "2026-12-06",
   "independentRereviewSha256": "9db0bececb5ea7e9c19b1c1b598f3bccf4688389b8aceb8137fc673366918937",
-  "status": "native unwinding/CFG probe passed; RC verifier corrected locally; replacement All candidate pending",
+  "status": "native compiler probe and complete generated command checks passed; test-only KDF linkage corrected locally; targeted native encryption validation pending",
   "dependencyNamespace": "102b94f44d3aa4dbbd1d06fd",
   "dependenciesRebuilt": false,
   "officialCli": "2.106.1",
@@ -15,7 +15,7 @@
   "independentLocalParserAeadChecks": 15350,
   "nativeQtTestExpected": 67,
   "nativeQtTestObserved": null,
-  "applicationPatchSha256": "3c4dc4d9572a521c1510b3ffb3e087c851f20e6e38bee5f75115ddbc591bab05",
+  "applicationPatchSha256": "78a0045cc52de649cf7b335b96d86b622dcb7c9ccf5aaa156625c1a26c9f3bd0",
   "compilerCacheComparison": {
     "CMAKE_CXX_FLAGS": "/DWIN32 /D_WINDOWS /GR /EHsc",
     "CMAKE_CXX_FLAGS_DEBUG": "/Zi /Ob0 /Od /RTC1",
@@ -195,5 +195,8 @@
   "targetedRun": 47659284577,
   "targetedRunOutcome": "39 dependencies restored; native unwinding passed; stopped before application compilation/encryption at unsupported .rc verifier branch",
   "rcVerifierEvidence": "rc-verifier-47659284577.json",
-  "currentPortableTestsPassed": 94
+  "currentPortableTestsPassed": 94,
+  "candidateRun": 47663461284,
+  "candidateRunOutcome": "generated command checks passed; compilation failed at test-only references to undeclared/non-exported KDF helpers",
+  "kdfCorrectionEvidence": "kdf-test-linkage-47663461284.json"
 }

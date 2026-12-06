@@ -85,8 +85,14 @@ class LegacyFormatTests(unittest.TestCase):
 
     def test_authentication_and_derivation_assertions_remain_in_native_tests(self):
         patch = (ROOT / 'patches/nextcloud/0005-legacy-cipher-boundaries.patch').read_text()
-        for name in ('wrongPassphraseKey', 'wrongSaltKey', 'encrypted.size()', 'iv.size()', 'deprecatedSha1GeneratePassword', 'deprecatedGeneratePassword'):
+        for name in ('wrongPassphraseKey', 'wrongSaltKey', 'encrypted.size()', 'iv.size()', 'PKCS5_PBKDF2_HMAC', 'EVP_sha256()', 'EVP_sha1()',
+                     'kdf == 2 ? 1024 : 600000', 'QCOMPARE(key.size(), 32)',
+                     'QCOMPARE(wrongPassphraseKey.size(), 32)', 'QCOMPARE(wrongSaltKey.size(), 32)'):
             self.assertIn(name, patch)
+        test_changes = patch.split('--- a/test/', 1)[1]
+        self.assertIn('+#include <openssl/evp.h>', test_changes)
+        self.assertNotRegex(test_changes, r'EncryptionHelper::(?:deprecatedSha1GeneratePassword|deprecatedGeneratePassword|generatePassword)\(')
+        self.assertNotRegex(patch, r'(?m)^--- a/.*clientsideencryption\.h$')
         implementation = patch.split('--- a/test/', 1)[0]
         # Crypto remains in upstream; no changed OpenSSL/KDF/tag operation.
         self.assertNotRegex(implementation, r'(?m)^[+-][^+-].*(?:EVP_|PKCS5_|generateRandom\()')

@@ -28,7 +28,7 @@
     },
     {
       "path": "patches/nextcloud/0005-legacy-cipher-boundaries.patch",
-      "sha256": "3c4dc4d9572a521c1510b3ffb3e087c851f20e6e38bee5f75115ddbc591bab05",
+      "sha256": "78a0045cc52de649cf7b335b96d86b622dcb7c9ccf5aaa156625c1a26c9f3bd0",
       "target": "nextcloud"
     },
     {

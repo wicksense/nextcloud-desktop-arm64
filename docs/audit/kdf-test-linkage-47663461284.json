@@ -1,0 +1,61 @@
+{
+  "failedRun": 47663461284,
+  "sourceCommit": "ef3a1c4338bb56e6b732f238f21c23833fc66f5d",
+  "diagnosticArtifact": 15994581752,
+  "diagnosticArtifactSha256": "b3138436f219f8968d32f41db22ebaa860dd8b17dbe6bfdce203fe7c42c994c2",
+  "officialUpstreamCommit": "ff17eae15133515d7bf9031f47cc6be271b140ca",
+  "findings": {
+    "historicalHelpers": "defined in clientsideencryption.cpp only; not declared in header or exported from DLL",
+    "generatePassword": "declared in header without OWNCLOUDSYNC_EXPORT; avoid potential later Windows linkage failure too",
+    "testCorrection": "derive all three fixture KDFs via already linked public OpenSSL PKCS5_PBKDF2_HMAC; check success and all 3 output lengths",
+    "productionSourceUnchanged": true,
+    "productionHeaderUnchanged": true,
+    "allTestRowsAndExistingAssertionsPreserved": true
+  },
+  "patchSha256": "78a0045cc52de649cf7b335b96d86b622dcb7c9ccf5aaa156625c1a26c9f3bd0",
+  "productionSourceSha256": "fa7ea63b8438e3327f456cacd4ac5556fc6542f050f6a5e1b5b7770a5b933dda",
+  "correctedTestSourceSha256": "929d089c48598130c699b1c2f92c6a012b6390b688c8b609462b4c66df6c9446",
+  "dependencyNamespace": "102b94f44d3aa4dbbd1d06fd",
+  "dependenciesRebuilt": false,
+  "actualCompilerReplay": {
+    "result": "passed",
+    "compilationCommands": 610,
+    "linkCommands": 117,
+    "resourceCommands": 14
+  },
+  "localValidation": {
+    "portableTests": 94,
+    "powershell": "passed",
+    "actionlint": "passed",
+    "actualPowershellPatchApplication": "passed",
+    "publicOpenSslCppApiCompileLinkRun": "passed; 24 keys match independent Python hashlib; Linux only"
+  },
+  "nativeQtTestExpected": 67,
+  "nativeQtTestObserved": null,
+  "fullCandidateGate": "Do not dispatch until targeted native compilation, linkage and all 67 QtTest rows pass without skips/expected failures.",
+  "files": {
+    ".work/kdf-test-fix-47663461284/run.log": "73a080515472cc08cc9e6cef909bc9b3bfa686d9e889d014f673d538ddb5a57b",
+    ".work/kdf-test-fix-47663461284/patch-application.log": "afea96b1fab7f0ddcd7ff7908c6ce014d70953edf748588611ab82b1508a20d4",
+    ".work/kdf-test-fix-47663461284/kdf-api-probe.json": "a636334615efd5d3a9ae97ffa0089fbcce07a99ec4a2b2b5c1fa318b700e3a3c",
+    ".work/kdf-test-fix-47663461284/portable.log": "e9df0efc2c04b9213f4c99b37ad02de77561f43158ba80a30b170677b8ae982c",
+    ".work/kdf-test-fix-47663461284/powershell.log": "2b916ebf56e4c3d90f20a58f8f7fe6d1c42c6ac530628570092c6f63c8bcc371",
+    ".work/kdf-test-fix-47663461284/actionlint.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    ".work/kdf-test-fix-47663461284/compiler-replay/verification.json": "a7830dfc5fd458cc429cb53a3675e4726c2fe466a8fb5227a8beddb29377c6cb"
+  },
+  "restoredPackages": 39,
+  "restoredSourceArchives": 79,
+  "sourceProvenance": {
+    "src/libsync/clientsideencryption.cpp": {
+      "gitBlob": "73a10d4eb2f5338dc6c4126173d46c01074c9761",
+      "officialSha256": "759b14bacf239e4cbc3c2062d1f64081f2eb3cf7358deed079c8252ae32985bb"
+    },
+    "src/libsync/clientsideencryption.h": {
+      "gitBlob": "191c1055279160ab23463027f271c09ae099aadb",
+      "officialSha256": "ecdb8b4c9cb8b1c481d4c7f7dfb61a48dd9fb9494b27347baf73ca134c6da0d1"
+    },
+    "test/nextcloud_add_test.cmake": {
+      "gitBlob": "5a3d4d1834c715b3a3363a20d069a41ef0bb9541",
+      "officialSha256": "3f563114aa8ec4ad351c36eb8a7d4d95b86e929563ffbebaf61373c082d6da51"
+    }
+  }
+}
