@@ -573,5 +573,28 @@
       }
     ],
     "validation": "Complete verbose logs inspected; original 13 PASS row names preserved; corrected run adds 26 valid and 18 malformed rows plus one synthetic probe. No skipped, blacklisted, expected-failure or suppressed-failure outcomes. Corrected process exit 0. Instrumented test source matches reviewed patch plus existing diagnostic fixture. Cache-only restore reports all 39 packages and retains six signature verification records."
+  },
+  "nativeStageEnvironment": {
+    "run": 47608185381,
+    "commit": "ac0cfbce28599aa2385313e2a5a91a4bee4448f2",
+    "artifact": 15970680634,
+    "outerSha256": "d3dd917927df0b18efe3969971a0207a5b513db782397c59ae5eb89be931d01b",
+    "location": ".work/research/environment-path-native-47608185381.zip",
+    "classification": "native stage/environment/identity regression evidence; not final installer validation or attestation",
+    "reusedStageCalls": 10,
+    "mixedSeparatorStageCalls": 5,
+    "standaloneStageCalls": 2,
+    "restoredEnvironmentBoundaries": 14,
+    "negativeCases": "Payload failure propagated and real compiler fingerprint mismatch rejected; original guard remains mandatory.",
+    "nextcloudCompiled": false,
+    "packagesRebuilt": 0,
+    "files": {
+      ".work/research/environment-path-native-47608185381/logs/environment-probe-result.json": "30029b749142a0e917bd0c087ad2b0b775abc8a2380585af560aaf02fc7509d0",
+      ".work/research/environment-path-native-47608185381/logs/stage-environment.jsonl": "380c7a90b574617603bf500472712ee4e5b365d60e4cc5c496e879ddb252050c",
+      ".work/research/environment-path-native-47608185381/logs/repeated-stage-environment.jsonl": "f169ff98faf055e49e8100116e35125c4df698554c731c8f24e0eb7bfdf7d4e5",
+      ".work/research/environment-path-native-47608185381/logs/fixture/compiled-checkpoint.json": "069a3fd9b750413889a739877bee8466dde5b38729b481495d049f170859acf6",
+      ".work/research/environment-path-native-47608185381-job.log": "c2d2a86f696754ec35983cab7f2f45e368580b4dff3e70e75357f2551e06ed6f"
+    },
+    "retention": "Local copies do not expire with hosted artifacts; independent offline copy recommended."
   }
 }
