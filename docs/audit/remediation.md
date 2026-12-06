@@ -5,7 +5,7 @@ against the implementation, original checkpoint contents, GitHub job metadata an
 Qt's current advisories on 2026-12-05. This is a working evidence register, not
 production approval. No installer publication is authorized.
 
-## Candidate 47594434018 — environment fix; fixture-path correction pending native validation
+## Candidate 47594434018 — environment and fixture-path corrections validated
 
 [Complete candidate 47594434018](https://github.com/wicksense/nextcloud-desktop-arm64/actions/runs/47594434018)
 compiled natively using the 39 attested packages and passed **104/104 CTest suites**
@@ -85,10 +85,34 @@ six fields still fails its corresponding check. Windows-only fixtures exercise
 three mixed/forward/backslash producer spellings; the native repeated-stage probe
 also supplies forward-slash arguments for one complete stage cycle while retaining
 normalized metadata. The rerun preserves fixture identity records and transcripts
-on failure. Native correction remains pending; no complete candidate retry is
-permitted until it passes. Dispatch IDs and status are retained in the session/local
-handoff. The 39 verified packages and cache namespace remain unchanged. No release
-is authorized.
+on failure.
+
+[Corrected native probe 47608185381](https://github.com/wicksense/nextcloud-desktop-arm64/actions/runs/47608185381)
+passed at `ac0cfbce28599aa2385313e2a5a91a4bee4448f2`. Complete job logs and the
+hash-verified artifact confirm 10 reused-toolchain stage calls (all five branches
+twice, five forward-slash argument calls), two standalone calls, an intentional
+payload failure propagated, and altered real compiler fingerprints rejected.
+All 14 success/failure boundaries restored their entry environment. Reused entry
+PATH stayed at 4,053 characters; active PATH was 4,064 (ordinary stages) or 4,103
+(test binary prefix). INCLUDE/LIB/LIBPATH stayed at 663/386/471 characters, with
+no cumulative growth. Windows producer-normalization and all six field guard
+regressions also passed; all **73 portable tests** and existing PowerShell checks
+passed on that native runner. The legacy repeat probe again failed on invocation
+four, confirming the behavior differs from the corrected stage path.
+
+Artifact `15970680634`, SHA-256
+`d3dd917927df0b18efe3969971a0207a5b513db782397c59ae5eb89be931d01b`, is preserved
+at ignored `.work/research/environment-path-native-47608185381.zip`, with complete
+extraction and job log alongside it. The [preservation register](baseline-preservation.json)
+records its identity and individual evidence hashes. This is environment validation
+using explicit harmless payload fixtures, not an MSI test or application rebuild.
+No source/compiler/dependency versions or candidate architecture changed.
+
+The complete candidate is now eligible for the existing All phase, all 39 verified
+cache-only packages, full upstream suite, MSI and isolation verification, mandatory
+SBOM/source/licensing/checksum/provenance evidence, and separate final attestation.
+Dispatch ID/status are recorded in the session/local handoff. The complete candidate
+is not yet claimed successful. No release is authorized.
 
 ## Legacy parser correction — native targeted validation passed
 
