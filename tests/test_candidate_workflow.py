@@ -81,6 +81,36 @@ class CandidateWorkflowTests(unittest.TestCase):
         self.assertIn("throw 'Upstream test gate has not passed.'", stages)
         self.assertIn('make-evidence.py', stages)
 
+    def test_all_initializes_toolchain_once_and_stages_restore_environment(self):
+        build = (ROOT / 'scripts/build-arm64.ps1').read_text()
+        stages = (ROOT / 'scripts/run-build-stage.ps1').read_text()
+        self.assertEqual(build.count('    Enter-NativeToolchain'), 1)
+        self.assertIn('-Stage $stage -ReuseToolchain', build)
+        self.assertIn('} else { Enter-NativeToolchain }', stages)
+        self.assertIn('Get-ToolchainIdentity | ConvertTo-Json', stages)
+        self.assertIn('--compare-toolchains', stages)
+        self.assertIn("::ProcessArchitecture -ne 'Arm64'", stages)
+        self.assertIn("$env:VSCMD_ARG_TGT_ARCH -ne 'arm64'", stages)
+        self.assertIn('HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)', stages)
+        self.assertIn("$savedEnvironment = [Environment]::GetEnvironmentVariables('Process')", stages)
+        self.assertIn('if (!$savedEnvironment.Contains($key))', stages)
+        self.assertIn('[Environment]::SetEnvironmentVariable($key, $savedEnvironment[$key]', stages)
+        self.assertIn("@('PATH','INCLUDE','LIB','LIBPATH')", stages)
+        self.assertNotIn('ConvertTo-Json $savedEnvironment', stages)
+
+    def test_environment_probe_never_compiles_application_or_restores_checkpoint(self):
+        workflow = (ROOT / '.github/workflows/diagnose-test.yml').read_text()
+        probe = workflow.split('      - name: Validate repeated native toolchain', 1)[1].split('      - name:', 1)[0]
+        self.assertIn('test-stage-environment.ps1 -Native', probe)
+        self.assertNotIn('GH_TOKEN', probe)
+        test = (ROOT / 'scripts/test-stage-environment.ps1').read_text()
+        self.assertIn('Copy-Item "$PSScriptRoot/run-build-stage.ps1"', test)
+        self.assertIn('Assert-ProbeEnvironment $ready', test)
+        self.assertIn('Assert-ProbeEnvironment $initial', test)
+        self.assertIn('Changed compiler identity was not rejected.', test)
+        self.assertNotIn('cmake @(', test)
+        self.assertNotIn('checkpoint.py', test)
+
     def test_installer_isolation_remains_enabled_in_same_job(self):
         script = (ROOT / 'scripts/verify-build.ps1').read_text()
         self.assertIn('Move-Item "$WorkDir/deps" "$WorkDir/deps-unavailable-during-smoke"', script)
