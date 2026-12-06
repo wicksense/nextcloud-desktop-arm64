@@ -2,9 +2,27 @@
 
 ## What has actually run
 
-The development host is Linux x64. Historical native results below used the old
-Qt 6.11.2 build; they do not validate the pending Qt 6.11.3 candidate. Current
-audit remediation and targeted run status are in [audit/remediation.md](audit/remediation.md).
+The development host is Linux x64. The frozen Qt 6.11.3 candidate from
+[run 47613580097](https://github.com/wicksense/nextcloud-desktop-arm64/actions/runs/47613580097)
+passed native compilation, all 104 CTest executables, MSI/runtime/installer
+verification, combined SBOM/source/provenance generation and separate final
+attestation 77017565. The [exact handoff](audit/final-candidate-47613580097.md) and
+[receipt](audit/candidate-47613580097.json) identify the only MSI intended for
+forthcoming physical evaluation, with all hashes and verification limits.
+
+Complete raw output records 1,623 passing QtTest rows, 18 upstream internal skips
+and 34 upstream expected-failure records, with no failed/blacklisted rows or XPASS;
+two CMocka executables add 10 passing tests. The legacy cipher suite passes all
+13 original plus 44 regression rows without skips/expected failures. Two JUnit
+outputs exceed 10 MiB; the complete preserved diagnostic LastTest.log retains
+their missing outcomes. Physical-device and live-server tests remain unperformed.
+All 75 current portable regressions passed locally during handoff. No production
+or release approval follows from these results; implementation is frozen.
+
+### Historical Qt 6.11.2 development evidence
+
+The following table records earlier development runs, not the frozen candidate.
+Current finding status is in [audit/remediation.md](audit/remediation.md).
 
 | Check | Result |
 | --- | --- |
@@ -84,8 +102,8 @@ Individual stages can still be invoked in a matching live compilation workspace:
 ./scripts/run-build-stage.ps1 -WorkDir D:/a/_temp/nc -Stage Verify
 ```
 
-Complete SBOM/source/provenance validation and final attestation remain mandatory
-and await a successful end-to-end run for the new candidate. New dependency and
+Complete SBOM/source/provenance validation and final attestation passed in frozen
+candidate 47613580097 and remain mandatory for any future candidate. Dependency and
 candidate artifacts retain 90 days; retention is not a permanent backup or source
 offer.
 
@@ -123,8 +141,9 @@ because a Qt startup error dialog can also leave a process alive.
 
 Run the Windows build/verifier only on a disposable VM or runner: it installs and
 uninstalls this product. The revised MSI has a distinct unofficial upgrade
-identity and blocks detected official/legacy clients; these revised checks still
-need native execution. The historical MSI used upstream's upgrade identity.
+identity and blocks detected official/legacy clients; final MSI authoring and hosted
+installation checks passed. Blocking with a real official client still needs
+physical evaluation. The historical MSI used upstream's upgrade identity.
 Do not run automated install/uninstall tests on a daily-use laptop with an
 existing account. No tests are marked optional just to
 obtain an artifact. Diagnostics are uploaded even on failure.

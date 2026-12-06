@@ -1,0 +1,1640 @@
+{
+  "schema": 1,
+  "classification": "frozen evaluation candidate; not approved for production or release",
+  "verifiedOn": "2026-12-06",
+  "implementationFrozen": true,
+  "run": 47613580097,
+  "attempt": 1,
+  "repository": "wicksense/nextcloud-desktop-arm64",
+  "workflow": ".github/workflows/build-arm64.yml",
+  "ref": "refs/heads/main",
+  "orchestrationCommit": "58ad69c7e4fdbf6aca0075c1b596b1135c36c3f8",
+  "commitSignatureVerified": true,
+  "buildJob": 145968544670,
+  "buildRunner": "windows-11-arm",
+  "attestationJob": 145976990317,
+  "attestation": 77017565,
+  "artifacts": [
+    {
+      "id": 15973731530,
+      "name": "arm64-diagnostics",
+      "size_in_bytes": 18868159,
+      "digest": "sha256:8b55141a795d80822c2844a883c283f55e0cde22d5bee70c122e90f91011c4ee",
+      "expires_at": "2027-03-06T05:32:38Z"
+    },
+    {
+      "id": 15973074440,
+      "name": "native-arm64-installer",
+      "size_in_bytes": 856360696,
+      "digest": "sha256:a32eeeb4b0690f0ca7d7aa29fcd88e430a1ba55bb48a876698dcd15a3e9cf1f5",
+      "expires_at": "2027-03-06T05:32:38Z"
+    }
+  ],
+  "localDirectory": ".work/output/candidate-47613580097",
+  "files": {
+    "verified-build.zip": {
+      "bytes": 856360546,
+      "sha256": "f529ac9346f305ed6738e6ceb351bd222b9a8cf4b3d05bf3a53c1aca819f3281"
+    },
+    "Nextcloud-35.0.5-Unofficial-arm64.msi": {
+      "bytes": 59183796,
+      "sha256": "ca3ca17e5d5efd5aec9c200520c1066229b4b86af08c5f2147dd0aa67fc69db8"
+    },
+    "attestation-77017565.sigstore.json": {
+      "bytes": 12057,
+      "sha256": "a21c8c01304c9c1889a93b10fcf12181701dc03ddc13c0913fc6263a4d6a5b9b"
+    },
+    "attestation-77017565.sigstore.jsonl": {
+      "bytes": 11402,
+      "sha256": "e4be018571fec3f0e7f08bd307e3e178bcc72a99d2e8b6406c4d9cf2ce0cefe4"
+    },
+    "trusted-root.jsonl": {
+      "bytes": 34634,
+      "sha256": "65ca537f6ed8a47fd0e560c421baa1f6c1efb8b25fc200d8c5c02c0e92eb2b9c"
+    }
+  },
+  "identityVerification": {
+    "online": "passed",
+    "savedBundleAndTrustedRoot": "passed",
+    "repositoryId": 1483395943,
+    "ownerId": 260285560,
+    "oidcIssuer": "https://token.actions.githubusercontent.com",
+    "runnerEnvironment": "github-hosted",
+    "invocation": "https://github.com/wicksense/nextcloud-desktop-arm64/actions/runs/47613580097/attempts/1"
+  },
+  "internalBundleFileSha256": {
+    "applied-nextcloud.patch": "7be108c97df2d2c774f2077dbe5bcb4bffef98fcf920f9684cd6f87d474fa482",
+    "build-evidence/build.log": "13f781b52be1d6c1049ce0e956d9d6cce0ddc4e1482d0bde4fecb4cc6e1329b1",
+    "build-evidence/cache-restore.json": "1d14957a5395586d801bc20871e02726d65a3ee47b9963bacd398e5ff69469ec",
+    "build-evidence/compiled-checkpoint.json": "4cb5afbd17fd3d91b3f0bfdd7f37f2cc40317aec03ae3cf2f05cde4cdf1f197d",
+    "build-evidence/crt-selection.json": "af882f0c4a1ee1bec2a1dd569ff472191fe5734521dd642abe04256dd535d5a4",
+    "build-evidence/ctest-complete.log": "1313bc663bc47a6c231cc6f52f323705893b33badce684c53c0b26544009b305",
+    "build-evidence/ctest.xml": "9e01c5b153df85590a8e8fb33cf79579f5589697a8fcb6552cef7a46eb7dfd21",
+    "build-evidence/current-toolchain-identity.json": "13b51eef6cbe3eb880eaa8b2fa8fc1b17adf622301ebb4a6ad8f7893cd194d01",
+    "build-evidence/dependency-47542542734-foundation.json": "28b4f39f30cd281744498e4b654ff239c23b0b429cdc46c7a00ff538be99a02b",
+    "build-evidence/dependency-47542542734-foundation.sigstore.json": "c8256357022d533053976ef991bc2b824215e0fde35e62478fab63b74f78ccac",
+    "build-evidence/dependency-47542542734-foundation.verification.json": "5bc1409ad3e8455ae4440abbba32c4ac78bb64362ab337fc9ff59d2b60a565af",
+    "build-evidence/dependency-47543426472-base.json": "e0ac29264c9b53db4c83edfd26d2c0287b051079d77808d67667f06315ffbf61",
+    "build-evidence/dependency-47543426472-base.sigstore.json": "549c0529c03d33a537c92f91432c6aea8b64c1e95ad8a40dbd501c0a5e430ad9",
+    "build-evidence/dependency-47543426472-base.verification.json": "763019a82b99ee294c65c78fe32db3b79a3f20b9eae9aa2c6913941d7ee0936e",
+    "build-evidence/dependency-47561503685-base.json": "244eeee87202c3dfcfd18d2fb5a6ac145e105ae7416d83bf0a9153445a800751",
+    "build-evidence/dependency-47561503685-base.sigstore.json": "ab54775cbe96059b31dfc0a8dff951c91dc5a5f6866af1e03a1fe69e673d88d9",
+    "build-evidence/dependency-47561503685-base.verification.json": "81f5a38972108fe2551859753c1675b23de9d912e876263164b4ff10c8374be7",
+    "build-evidence/dependency-47561503685-full.json": "3aaa9f17b9024fa708cd5f1e90f37622c29090a86a187f3c45c1722a11ac2a70",
+    "build-evidence/dependency-47561503685-full.sigstore.json": "faa76ac6585641bead71a3aef3c59c6a3c9f902a671205533ced9f3331dbe4ac",
+    "build-evidence/dependency-47561503685-full.verification.json": "30ffe91bebb8f5ef83ba32fb59f3292f777b6d5eefeea43bfb8dfbf3216f63f8",
+    "build-evidence/dependency-47561503685-icons.json": "74b0814ab78f8f75a2138b479753557129e6c4beff218d77ce257deed35a94c7",
+    "build-evidence/dependency-47561503685-icons.sigstore.json": "946d72710bae607f131eee15570cae247261581cc5c6c78dbda733a2e691635d",
+    "build-evidence/dependency-47561503685-icons.verification.json": "bf1b4e17598310f40abdcc9565bc321b6c38728072d4c61ad6f824daa3aec0ed",
+    "build-evidence/dependency-47561503685-qml.json": "c8b767b8a76375a042a519e30175e5a8cfa7849a3c42e38955f73472aa684aa4",
+    "build-evidence/dependency-47561503685-qml.sigstore.json": "bbd2468c87d1f9b31699e1bb7114ae0e669dc289fce81d6452c5ada2990a3848",
+    "build-evidence/dependency-47561503685-qml.verification.json": "15ab7bf76e3938fac087bfa3fe79bbc89c1147ba0c67d7239748e4a1ded7c6e7",
+    "build-evidence/dependency-timing.json": "47672b139373e444d2af46b912148d7b93e95a6db80b2c1ca86cb223cdd335a0",
+    "build-evidence/Evidence.log": "a3db0a1c0e34ba52c7d965f52d4fcaaead3e9d272016c663735b35d7c622fb93",
+    "build-evidence/InstallToStage.log": "f28eb96db021d7a747881b9d2ed8d22f06d97612a49e907380ac2d849d30c186",
+    "build-evidence/microsoft-suppliers.json": "6b6ff3065719e5be9d963cf35657e0b0bfdfea76bee94918786b595d57840931",
+    "build-evidence/msi-extract.log": "b749a32f5228d56ff8fdc4deb6d8b51b767538a1eec44e730b149fd5ec041d97",
+    "build-evidence/msi-install.log": "ada692563a13b9e9185d66c2ff2accc4ee37a31b95943c1f780d65a4b8b6a83d",
+    "build-evidence/msi-uninstall.log": "06d42c7bd905d3d43b7df8bcf4d93c61bce6fb4b77bf5bd60aa8fecea97f9e66",
+    "build-evidence/Package.log": "7760d47edfbe1570659f5d86d6a0e98eaafd7df49706312376be5483ae1146e2",
+    "build-evidence/qt-translation-deployment.json": "d8a66bb7dcdfda7539ad05fadc0c33151aace017576da51f2f25a5e57153eda6",
+    "build-evidence/quit-stderr.log": "28f141ad45fac12fe070ec0e6d44d809d4d3890ba04b651b6dff4933f3e51ef7",
+    "build-evidence/quit-stdout.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "build-evidence/runner-resources.json": "36bb1386fe840fc4289c94dda7a74d97a39b087fb61fb94e2afa3ce7eb3a0fdb",
+    "build-evidence/runtime-deployment.json": "6bca9a5e039b4d57582d521e0c858111d691b537ffa2961044d09ce476105bb3",
+    "build-evidence/sbom-offline.schema.json": "aaca5c53ea9602e9ada5510831eeeabd3df9de1e8c9309f3bb28d0742d33c7c6",
+    "build-evidence/stage-environment.jsonl": "698be09952718090dd13db6d0df70310818d1d71a8ea0ce232fd4f32e084cc16",
+    "build-evidence/startup-stderr.log": "ed113df1bb061184cfd2c8df2608bda6c2d5fe43c61800b79fd3825715099cff",
+    "build-evidence/startup-stdout.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "build-evidence/startup.log": "c77e86819356a21ab01d786afdc248c10e815301a6d4a8e900e36feb403ccbbc",
+    "build-evidence/svg-render.stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "build-evidence/svg-render.stdout.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "build-evidence/toolchain-identity.json": "13b51eef6cbe3eb880eaa8b2fa8fc1b17adf622301ebb4a6ad8f7893cd194d01",
+    "build-evidence/toolchain-info.json": "96f742f65b4f124820703cb01413cdd61a778d9478da221fff8606eed0f8ba0e",
+    "build-evidence/upstream-tests-passed.json": "256da633ddc5f7aeae30edcb73b29ffe4b0e091c1dc456f22d62f9dbd1d77f5f",
+    "build-evidence/UpstreamTests.log": "85085b7b2ce51775b2dcd5bd057e6df5624017aa957c730a3b7bd0ad25f2c88e",
+    "build-evidence/Verify.log": "a40771b1983457bc0b385648857db5a22298dba671fcb5d66fe95c650bf66dcd",
+    "build-evidence/version-error.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "build-evidence/version.txt": "6f01acf680d018862f772ec9917827ffac20d25b0250a47e82d7a01bb69c0f42",
+    "build-status.json": "af7821b55395ce5a17bcea70c5b427ae7fd4a9df024b54b6e1b753ad2d619605",
+    "cache-restore.json": "1d14957a5395586d801bc20871e02726d65a3ee47b9963bacd398e5ff69469ec",
+    "corresponding-source.tar.gz": "ef5d8a3ed23b669ba40786049bd31c3414917687c068c1168c117ca994181108",
+    "ctest.xml": "9e01c5b153df85590a8e8fb33cf79579f5589697a8fcb6552cef7a46eb7dfd21",
+    "dependency-sboms/brotli.spdx.json": "6f1e1fa2036a942045b104b5202ba3dcadb00afa0a9c815577f22df4a74c7dc1",
+    "dependency-sboms/bzip2.spdx.json": "ee20d8945b86fc2a97a9b681993a9505c94785ce2001512a3ef7ef576d8dff33",
+    "dependency-sboms/cmocka.spdx.json": "8f08e3a130741df5f7ea300ad62c9ea268e3576479cc0858769b4810f3354b95",
+    "dependency-sboms/double-conversion.spdx.json": "716b8e1752521c857098c8c553813f52869465e03e413104174bb922bc0bebad",
+    "dependency-sboms/ECM.spdx.json": "2f92985c2c705d49f2bb21a4e86a32afe6e463e88d21609a263cd0d6dd610616",
+    "dependency-sboms/egl-registry.spdx.json": "f374839ba1f06618d67302d11b45d05e1a49bf7cc320ab29e2bf29351024f734",
+    "dependency-sboms/freetype.spdx.json": "7a5643effa60e6fce934131f3c33e3deb851d2ff824e236641ff3c8420f6c0dc",
+    "dependency-sboms/harfbuzz.spdx.json": "e3c5226bf66663b14460d0a190f369fb6eb5da0c89b31950c2e72696f55cfa1a",
+    "dependency-sboms/icu.spdx.json": "49641d39e063a05e38ef3df18b2a85b4df0bd187efb1fbd668cc9243fd631650",
+    "dependency-sboms/karchive.spdx.json": "853ef6f72b71560ffcd3c10ac3ff7a2b7e3146531698a615279f52926bbcd151",
+    "dependency-sboms/kdsingleapplication.spdx.json": "ef42b405c79ffcab7ad3762a081d0a2e2c8e003b2917f3bcd989e6ec0bd79eb6",
+    "dependency-sboms/libjpeg-turbo.spdx.json": "e899f0a77b960404cbb963c682641eddc4c6e0e94b2da608da2e451ddcfed08b",
+    "dependency-sboms/liblzma.spdx.json": "0be6fedf85802912d30f98bdefee3a80b4aef09beb50d1a91873725893926ec8",
+    "dependency-sboms/libpng.spdx.json": "8d5402aa6f0f4a6f271b48dd11234a639fffdb24654da6e0bdebf16d00a53956",
+    "dependency-sboms/md4c.spdx.json": "44664643cce1a20cb111a93be6f64d7e90e32f03dff2b6aa5ab7963ea10556d7",
+    "dependency-sboms/opengl-registry.spdx.json": "88fd648080ea290cc8cec5e2cc9353f18606e1dd9bbf4f23ab7d16f4dc8867e7",
+    "dependency-sboms/opengl.spdx.json": "3546a235922469d7c90d281e11c10871f7d431a234f2460bd593c37e824089d8",
+    "dependency-sboms/openssl.spdx.json": "4dcdda410b039a8dfb2ebcb22b6db58817ecb2fd431a9096771302bc4f0b5112",
+    "dependency-sboms/pcre2.spdx.json": "319780332fd01fde5e6d449372bd2c2b5e1199bddc5164da6a32a6624ab9a294",
+    "dependency-sboms/pkgconf.spdx.json": "214657c73819b29ec2c7877c92af7dc5603f214ecf015067a5f4b3662bd60a77",
+    "dependency-sboms/qt-native/sbom/qt5compat-6.11.3.spdx": "72c8d52482ab0023b08b4e5c69777cac3b06e330a173918ea4daa2a8ac9ed14f",
+    "dependency-sboms/qt-native/sbom/qtbase-6.11.3.spdx": "2c8e9e81a635a5c53955c90599f05865e19966253ac3ae92e0d46efbfed7f268",
+    "dependency-sboms/qt-native/sbom/qtdeclarative-6.11.3.spdx": "e48c2fd7984fe1e85e77f40de8eff0c28e1785a8e6d95e2aa3ae290211c93d81",
+    "dependency-sboms/qt-native/sbom/qthttpserver-6.11.3.spdx": "80407c9c2df6bf4f91171f619207278973eb8d6e8e6acf1e05d67216fcc97ddb",
+    "dependency-sboms/qt-native/sbom/qtlanguageserver-6.11.3.spdx": "5745816a0ad8cac78e1a0bc7928820fe71c0aa32215127ea8c04bc2bf6e2ce8e",
+    "dependency-sboms/qt-native/sbom/qtshadertools-6.11.3.spdx": "d8fe4ee64006677fbb81356d3c0c4788cbd3c04698431b1ee3a1cba5360afc3f",
+    "dependency-sboms/qt-native/sbom/qtsvg-6.11.3.spdx": "a2def3a93c21d1270b3b765228d73e618a4bd8a0c6b1c09a1852fc198928ed55",
+    "dependency-sboms/qt-native/sbom/qttools-6.11.3.spdx": "4510a0af7e8f01fd6d2f6aee69049ce38a5cb1d7f7820c24339891aa150322e1",
+    "dependency-sboms/qt-native/sbom/qttranslations-6.11.3.spdx": "861ca538d9503c3eda6fe484a00fbea297220355d9307ea3e4fe5c5b38d0a6e9",
+    "dependency-sboms/qt-native/sbom/qtwebsockets-6.11.3.spdx": "262d760eb8587da831c4e9fa3e084b30de2fdc1522f189879e5a50b87e427186",
+    "dependency-sboms/qt5compat.spdx.json": "80e0872870220fac3272de02267202e28d70b2bb062bb4ea6e578086993f10f3",
+    "dependency-sboms/qtbase.spdx.json": "cf70508d6c203efbce81708229f02cb8275c44248c4d1690118e553908645b0e",
+    "dependency-sboms/qtdeclarative.spdx.json": "6142ac9b59ba56509ce081b73baa99fa8c464e5cadf1aaceee8ffb93a985e16b",
+    "dependency-sboms/qthttpserver.spdx.json": "de2930d6afc63165a83040035b15bb9f857321ea46eee718fd5057ca2a919713",
+    "dependency-sboms/qtkeychain-qt6.spdx.json": "1208106754b096a84619ddc5213a85567b5c475a9dfdb72b22353937fe003f02",
+    "dependency-sboms/qtlanguageserver.spdx.json": "6ab84b40e91f0d0af4a7bf73ef26c93fcdc9eb93f8b3514d4b224ccfc7f17bc7",
+    "dependency-sboms/qtshadertools.spdx.json": "9533ead69b4ef43b072595f2f8c1e28a7ac1459b4c4749fcd0bdb8166d7eaa5c",
+    "dependency-sboms/qtsvg.spdx.json": "0ea069d7d8eac51431abd76d4bdd9fb20d8c5d56a468334243cb41299a085695",
+    "dependency-sboms/qttools.spdx.json": "3c4311842bfc02cabad44f2774619a49ac1355d656eb427f95259a456ddc17e7",
+    "dependency-sboms/qttranslations.spdx.json": "b38a29254d0680cbe7ecab72c96b88c1c113c3cf3a50a1de98dafcafc7f6e733",
+    "dependency-sboms/qtwebsockets.spdx.json": "ba992ab352e5247e9ef2ecb1b29eaf303ff7abdc5302d7e882a0385fc06e9ca1",
+    "dependency-sboms/sqlite3.spdx.json": "ad5b3ad909807bb200d8243b5c89dbc073a0f71a3ec754c156bd971689abfe92",
+    "dependency-sboms/vcpkg-cmake-config.spdx.json": "426d6bc8ba4654028caf3c0cfa7b3258fe4b6a9213b4d6e2ac8b2d9007a29b8e",
+    "dependency-sboms/vcpkg-cmake-get-vars.spdx.json": "673df9d9e68ac5e185e2f1f7715fd5f840735c4472f9cda83a897fa454993403",
+    "dependency-sboms/vcpkg-cmake.spdx.json": "d0a5eee5ed987e4c6606241a32a4d1b02525beacfe2bcae1055ce7aca8549769",
+    "dependency-sboms/vcpkg-make.spdx.json": "d956b969ea192edf55c20e2bc2cc291d7ed93d6d08163abf57169d2ba02d173f",
+    "dependency-sboms/vcpkg-tool-meson.spdx.json": "a090943a1180e4293556b8c031da29d4c4ec77e49b712a6959df0f0e50b8371a",
+    "dependency-sboms/zlib.spdx.json": "0f54caf80dbc7547013519bbc40139f7b881e7c6bcb88d9f952eac02ab406e45",
+    "dependency-sboms/zstd.spdx.json": "d8140e513eac47d3204351616c77e254038c7b298f8f7b07bfc4df8ad28065d9",
+    "dependency-timing.json": "47672b139373e444d2af46b912148d7b93e95a6db80b2c1ca86cb223cdd335a0",
+    "installer-authoring/collect.wxs": "cd3631d7224dd10f7862578d6e87cfdd1ed9b5347d8f5dc7251f25447689d454",
+    "installer-authoring/EnsureACL.js": "c933279d7a9cb9e085224d4d22572573a2208e771681ee7e37722f668495f296",
+    "installer-authoring/NCMsiHelper.wxs": "1649afa79e6af89b6c6342d2c18ebf4b60949e40c68f953d5fbc0d8209426b1c",
+    "installer-authoring/Nextcloud.wxs": "2dd45207796b5bcb736430f9d5f6fe6921f117d1d0bb9aa311c7869de5d2f11a",
+    "installer-authoring/OEM.wxi": "819057649850c9195ba21c10d8e2aa923f0d56415cb5fceffc4d0c83b3acf614",
+    "installer-authoring/Platform.wxi": "aa3d010599af667415ac0fb202bb90fa22db75e0148c3818c34371dc34a0e44b",
+    "installer-authoring/RegistryCleanup.vbs": "f8d27f0a22a8beebe03a070221d8db3c801055099ee836687538a2b530b672fd",
+    "installer-authoring/RegistryCleanupCustomAction.wxs": "0fb773252e32ac17836d160557a6f983cb93d8a4fd0a9de64569d9d68f53c8d3",
+    "installer-authoring/WinShellExt.wxs": "bd3df5e5bdf207a0ad43c5d9bc25a5181e956a92834d32830509e1431a4d489b",
+    "msi-binary-audit.json": "71ad6081dc337aad46a85836576c9dcdc5e55f21c84c25a76844fe3bfacd2bee",
+    "msi-properties.json": "6147c78c7fbf21ac366922f4ef885ebe9d300c0cba7be3d5d70debcab0cf6411",
+    "msi-upgrade-policy.json": "de412173f1099ef81f321c2780784b498c44a4da07338995213330c2d4bd8748",
+    "Nextcloud-35.0.5-Unofficial-arm64.msi": "ca3ca17e5d5efd5aec9c200520c1066229b4b86af08c5f2147dd0aa67fc69db8",
+    "Nextcloud-35.0.5-Unofficial-arm64.wixpdb": "2f9d88b89c702be3b675223cd62be9974093f119feadba12623530728088fc39",
+    "patch-manifest.json": "5b9b0717235e921a2ef14d69543d780d2060fe3660e342de9d1ddcd282ed0fd5",
+    "pe-audit.json": "5ab713ec30508a053c0088eb08e81e8d3400c27e6451300733a2564dd1b45b86",
+    "provenance.json": "0db6fca282dd7243426d1465907dc11369019534863b44e425452f6cb3d2bd7b",
+    "qt-translations-verification.json": "66b87899e75154457302a1bc94dead41e1b4340fec6294d96600afa02678548d",
+    "qt-version.json": "182499ba20f9b1da95e10ca7104304232fd9f548cb348cf1f01f9a55e947cdb5",
+    "runtime-ownership.json": "b7cb37c6cb65f672827787d9857d36595fa8988e1d2304f0e5f93a11ec072752",
+    "sbom-validation.json": "33a06f3fdd4c95bac67120f801514899a8b9e3608132287c24458edaceb9ca4d",
+    "sbom.cdx.json": "800e1f1105f62d1e9b9dd5692697901878b1f51687e290ecf9617108ac105630",
+    "source-inventory.json": "6413c6a1de8a856556107c9a8ddfed70f00b01fa1a0b0e9d484476e9901edbe1",
+    "source-lock.json": "594175d7ef6c66f30e3465428066ed12d7de26ac40dffbd439955c4e65af6c1a",
+    "source-materials.json": "180e67efc6bcd7c610cceff6670347ec9a93894c87b733001fb0ae97f059647d",
+    "toolchain-info.json": "96f742f65b4f124820703cb01413cdd61a778d9478da221fff8606eed0f8ba0e",
+    "toolchain-lock.json": "0d959971daf7fe320322d7d65768f21f13a20dda143e47835878317611be45ec",
+    "vcpkg-status.txt": "a6255578a357e74a263c8c00fbce5517799ec7571ae9e28a38347b5838123334",
+    "verification.json": "3319123cc8da0a58e566d308bcf164fad8004854d7db5fc428c39b0fb9f2cff5"
+  },
+  "bundleChecks": {
+    "members": 137,
+    "checkedFiles": 136,
+    "sha256": "f529ac9346f305ed6738e6ceb351bd222b9a8cf4b3d05bf3a53c1aca819f3281"
+  },
+  "provenanceChecks": {
+    "subjectHashes": 135,
+    "run": {
+      "builder": {
+        "id": "https://github.com/wicksense/nextcloud-desktop-arm64/actions"
+      },
+      "metadata": {
+        "invocationId": "47613580097",
+        "finishedOn": "2026-12-06T06:05:42.446355+00:00"
+      },
+      "byproducts": [
+        {
+          "name": "orchestration-commit",
+          "value": "58ad69c7e4fdbf6aca0075c1b596b1135c36c3f8"
+        }
+      ]
+    },
+    "exactCandidatePolicyInputs": "passed",
+    "signedInvocation": "passed"
+  },
+  "upstream": {
+    "candidate": false,
+    "commit": "ff17eae15133515d7bf9031f47cc6be271b140ca",
+    "repository": "https://github.com/nextcloud/desktop.git",
+    "tag": "v35.0.5",
+    "version": "35.0.5"
+  },
+  "toolchain": {
+    "host": "ARM64",
+    "configuration": "Release",
+    "msvc": "14.52.37025",
+    "windowsSdk": "10.0.26100.0",
+    "image": "20261127.230.1",
+    "qt": "6.11.3",
+    "vcpkg": "a7ec8170916d8c01ce1efc151de2b36aec45702b",
+    "qtRecipeCommit": "4caebdfcae001b8edc7c09b52cd89a46ae3b617a"
+  },
+  "dependencies": {
+    "binaryPackages": 39,
+    "sourceArchives": 79,
+    "sealedStages": [
+      {
+        "run": 47561503685,
+        "commit": "ffe2d33f834151e9afaea692d646ab881917f29f",
+        "stage": "full",
+        "statementSha256": "3aaa9f17b9024fa708cd5f1e90f37622c29090a86a187f3c45c1722a11ac2a70",
+        "artifact": 15950513347,
+        "artifactSha256": "7d4da91886ee4986c1b88ce5e5a93f42ba1342a86621971ea9528178fd3c2f14"
+      },
+      {
+        "run": 47561503685,
+        "commit": "ffe2d33f834151e9afaea692d646ab881917f29f",
+        "stage": "qml",
+        "statementSha256": "c8b767b8a76375a042a519e30175e5a8cfa7849a3c42e38955f73472aa684aa4",
+        "artifact": 15952322398,
+        "artifactSha256": "b4b66476da8dee84e0a2fe4176652d1ec5e8767bddb3b60e56aa876712452241"
+      },
+      {
+        "run": 47561503685,
+        "commit": "ffe2d33f834151e9afaea692d646ab881917f29f",
+        "stage": "icons",
+        "statementSha256": "74b0814ab78f8f75a2138b479753557129e6c4beff218d77ce257deed35a94c7",
+        "artifact": 15949519870,
+        "artifactSha256": "3a635220399e909a744214153cfd48cef8389e9082dc721502dc72958e158759"
+      },
+      {
+        "run": 47561503685,
+        "commit": "ffe2d33f834151e9afaea692d646ab881917f29f",
+        "stage": "base",
+        "statementSha256": "244eeee87202c3dfcfd18d2fb5a6ac145e105ae7416d83bf0a9153445a800751",
+        "artifact": 15950196445,
+        "artifactSha256": "ec3cd8a89a066a466d7019fce5e23d58f6c555279759d04cbac33dd24a7c7a02"
+      },
+      {
+        "run": 47543426472,
+        "commit": "91f47a6718d9bd3c7069e8d7bc0a7d3912571124",
+        "stage": "base",
+        "statementSha256": "e0ac29264c9b53db4c83edfd26d2c0287b051079d77808d67667f06315ffbf61",
+        "artifact": 15942674750,
+        "artifactSha256": "b506c33b59142e164a2a6a5b7ee7357de0a616067eb0e3c2aa2f9601f38d52d2"
+      },
+      {
+        "run": 47542542734,
+        "commit": "bd5f23202b6d2f0d9625476dddcd1ed6ecadbc90",
+        "stage": "foundation",
+        "statementSha256": "28b4f39f30cd281744498e4b654ff239c23b0b429cdc46c7a00ff538be99a02b",
+        "artifact": 15941963426,
+        "artifactSha256": "5a9463973e60a8566ff106bc5dd50d0116406f8640b5e007c64e6594acffe415"
+      }
+    ]
+  },
+  "sourceChecks": {
+    "regularFilesHashed": 6944,
+    "inspectedRelativeLinks": [
+      {
+        "name": "desktop/src/gui/macOS/AppProtocol.h",
+        "target": "..\\..\\..\\shell_integration\\MacOSX\\NextcloudIntegration\\FileProviderExt\\Services\\AppProtocol.h",
+        "normalizedTarget": "desktop/shell_integration/MacOSX/NextcloudIntegration/FileProviderExt/Services/AppProtocol.h",
+        "windowsSeparators": true,
+        "targetPresent": false
+      },
+      {
+        "name": "desktop/src/gui/macOS/ClientCommunicationProtocol.h",
+        "target": "..\\..\\..\\shell_integration\\MacOSX\\NextcloudIntegration\\FileProviderExt\\Services\\ClientCommunicationProtocol.h",
+        "normalizedTarget": "desktop/shell_integration/MacOSX/NextcloudIntegration/FileProviderExt/Services/ClientCommunicationProtocol.h",
+        "windowsSeparators": true,
+        "targetPresent": false
+      },
+      {
+        "name": "desktop/theme/colored/com.nextcloud.desktopclient.nextcloud-icon.svg",
+        "target": "Nextcloud-icon.svg",
+        "normalizedTarget": "desktop/theme/colored/Nextcloud-icon.svg",
+        "windowsSeparators": false,
+        "targetPresent": true
+      }
+    ],
+    "supplierMaterialsVerified": 17,
+    "vcpkgDownloadFiles": 79,
+    "noticeFiles": 116,
+    "topLevelTrees": [
+      "desktop",
+      "downloads",
+      "orchestration",
+      "overlay",
+      "recipes",
+      "registry-recipes.tar",
+      "toolchain-lock.json",
+      "wix"
+    ]
+  },
+  "upstreamSourceComparison": {
+    "upstreamCommit": "ff17eae15133515d7bf9031f47cc6be271b140ca",
+    "appliedTree": "23bb2e4e1d59c877b057c560d205375d41edadf8",
+    "regularFilesMatched": 2275,
+    "exactBlobBytes": 284,
+    "windowsCrLfCheckoutFiles": 1991,
+    "symlinks": {
+      "src/gui/macOS/AppProtocol.h": "e8b5897d932a9e6f473ceeb7846f24766a1392aa",
+      "src/gui/macOS/ClientCommunicationProtocol.h": "bc406ebc7f8bf7cf4075b005a6233ee9d2f76cc6",
+      "theme/colored/com.nextcloud.desktopclient.nextcloud-icon.svg": "072bbe6cde9cc6ebdb75e014f9e777c2e7672d6f"
+    },
+    "result": "passed: pinned Git tree plus bundled application patch; text checkout CRLF accounted for"
+  },
+  "sbomChecks": {
+    "schema": "CycloneDX 1.6",
+    "independentPythonSchemaValidation": "passed",
+    "components": 2057,
+    "payloadFiles": 1653,
+    "ownedImages": 122,
+    "vcpkgSupplierSboms": 39,
+    "qtNativeSboms": 10,
+    "unattributedDataNoticeFiles": 50,
+    "offlinePowerShellSchemaValidation": "passed",
+    "licenseMetadata": "not a legal clearance; normalized component licenses incomplete; supplier originals/notices retained"
+  },
+  "msiIndependentChecks": {
+    "payloadFilesMatchedToSbomHashes": 1653,
+    "nativeImages": 122,
+    "embeddedNativeImages": [
+      {
+        "name": "Wix4UtilCA_A64",
+        "sha256": "7dfd7025efe11cea6b5eeea54f34c8b712492e2b7b689affab292e58adc1950e",
+        "machine": "aa64",
+        "dllCharacteristics": "0x4160"
+      },
+      {
+        "name": "NCMsiHelper",
+        "sha256": "f8d90cbe00267bac797f70cc13bb9677c1bd50a07414167d9f45742e647a7210",
+        "machine": "aa64",
+        "dllCharacteristics": "0x4160"
+      },
+      {
+        "name": "WixUiCa_A64",
+        "sha256": "34d484c7e3db9ee946e1ebd3bfc5cce80f36e543a5fce32763f7631a16df0ec9",
+        "machine": "aa64",
+        "dllCharacteristics": "0x4160"
+      }
+    ],
+    "msiTemplate": "b'Arm64;1033'",
+    "minimumInstaller": 500,
+    "licenseNoticeFiles": 67,
+    "translationCatalogs": 66,
+    "baseCatalogs": 33,
+    "mergedQtCatalogs": 33,
+    "unsignedMsi": true,
+    "excludedDevelopmentPayload": []
+  },
+  "hostedVerification": {
+    "imports": "passed",
+    "architecture": "passed",
+    "explicitMigrationPolicy": "passed",
+    "physicalDevice": "not performed",
+    "defaultProgramFilesInstall": "passed",
+    "cabinet": "passed",
+    "liveSync": "not performed",
+    "startupOffscreen": "passed",
+    "startupEvidence": "startup log plus graceful IPC quit",
+    "install": "passed",
+    "uninstall": "passed",
+    "version": "passed"
+  },
+  "tests": {
+    "ctestExecutables": 104,
+    "junitSuiteAttributes": [
+      {
+        "name": "Win32-ninja",
+        "tests": "104",
+        "failures": "0",
+        "disabled": "0",
+        "skipped": "0",
+        "hostname": "runnervmxcptv",
+        "time": "532",
+        "timestamp": "2026-12-05T21:54:16"
+      }
+    ],
+    "qtTestTotals": [
+      {
+        "suite": "TestNextcloudPropagator",
+        "executable": "NextcloudPropagatorTest",
+        "passed": 8,
+        "failed": 0,
+        "skipped": 0,
+        "blacklisted": 0
+      },
+      {
+        "suite": "TestNetrcParser",
+        "executable": "NetrcParserTest",
+        "passed": 6,
+        "failed": 0,
+        "skipped": 0,
+        "blacklisted": 0
+      },
+      {
+        "suite": "TestOwnSql",
+        "executable": "OwnSqlTest",
+        "passed": 13,
+        "failed": 0,
+        "skipped": 0,
+        "blacklisted": 0
+      },
+      {
+        "suite": "TestSyncJournalDB",
+        "executable": "SyncJournalDBTest",
+        "passed": 18,
+        "failed": 0,
+        "skipped": 0,
+        "blacklisted": 0
+      },
+      {
+        "suite": "TestSyncFileItem",
+        "executable": "SyncFileItemTest",
+        "passed": 8,
+        "failed": 0,
+        "skipped": 0,
+        "blacklisted": 0
+      },
+      {
+        "suite": "TestProgressDispatcher",
+        "executable": "ProgressDispatcherTest",
+        "passed": 15,
+        "failed": 0,
+        "skipped": 0,
+        "blacklisted": 0
+      },
+      {
+        "suite": "TestConcatUrl",
+        "executable": "ConcatUrlTest",
+        "passed": 17,
+        "failed": 0,
+        "skipped": 0,
+        "blacklisted": 0
+      },
+      {
+        "suite": "TestCookies",
+        "executable": "CookiesTest",
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0,
+        "blacklisted": 0
+      },
+      {
+        "suite": "TestXmlParse",
+        "executable": "XmlParseTest",
+        "passed": 12,
+        "failed": 0,
+        "skipped": 0,
+        "blacklisted": 0
+      },
+      {
+        "suite": "TestChecksumValidator",
+        "executable": "ChecksumValidatorTest",
+        "passed": 6,
+        "failed": 0,
+        "skipped": 2,
+        "blacklisted": 0
+      },
+      {
+        "suite": "TestClientSideEncryption",
+        "executable": "ClientSideEncryptionTest",
+        "passed": 57,
+        "failed": 0,
+        "skipped": 0,
+        "blacklisted": 0
+      },
+      {
+        "suite": "TestClientSideEncryptionV2",
+        "executable": "ClientSideEncryptionV2Test",
+        "passed": 29,
+        "failed": 0,
+        "skipped": 0,
+        "blacklisted": 0
+      },
+      {
+        "suite": "TestExcludedFiles",
+        "executable": "ExcludedFilesTest",
+        "passed": 25,
+        "failed": 0,
+        "skipped": 0,
+        "blacklisted": 0
+      },
+      {
+        "suite": "TestUtility",
+        "executable": "UtilityTest",
+        "passed": 31,
+        "failed": 0,
+        "skipped": 0,
+        "blacklisted": 0
+      },
+      {
+        "suite": "TestSyncEngine",
+        "executable": "SyncEngineTest",
+        "passed": 61,
+        "failed": 0,
+        "skipped": 6,
+        "blacklisted": 0
+      },
+      {
+        "suite": "TestSyncVirtualFiles",
+        "executable": "SyncVirtualFilesTest",
+        "passed": 35,
+        "failed": 0,
+        "skipped": 0,
+        "blacklisted": 0
+      },
+      {
+        "suite": "TestSyncMove",
+        "executable": "SyncMoveTest",
+        "passed": 35,
+        "failed": 0,
+        "skipped": 0,
+        "blacklisted": 0
+      },
+      {
+        "suite": "TestSyncDelete",
+        "executable": "SyncDeleteTest",
+        "passed": 4,
+        "failed": 0,
+        "skipped": 0,
+        "blacklisted": 0
+      },
+      {
+        "suite": "TestSyncConflict",
+        "executable": "SyncConflictTest",
+        "passed": 34,
+        "failed": 0,
+        "skipped": 0,
+        "blacklisted": 0
+      },
+      {
+        "suite": "TestSyncFileStatusTracker",
+        "executable": "SyncFileStatusTrackerTest",
+        "passed": 15,
+        "failed": 0,
+        "skipped": 0,
+        "blacklisted": 0
+      },
+      {
+        "suite": "TestDownload",
+        "executable": "DownloadTest",
+        "passed": 6,
+        "failed": 0,
+        "skipped": 1,
+        "blacklisted": 0
+      },
+      {
+        "suite": "TestChunkingNG",
+        "executable": "ChunkingNgTest",
+        "passed": 20,
+        "failed": 0,
+        "skipped": 0,
+        "blacklisted": 0
+      },
+      {
+        "suite": "TestAsyncOp",
+        "executable": "AsyncOpTest",
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0,
+        "blacklisted": 0
+      },
+      {
+        "suite": "TestUploadReset",
+        "executable": "UploadResetTest",
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0,
+        "blacklisted": 0
+      },
+      {
+        "suite": "TestAllFilesDeleted",
+        "executable": "AllFilesDeletedTest",
+        "passed": 12,
+        "failed": 0,
+        "skipped": 0,
+        "blacklisted": 0
+      },
+      {
+        "suite": "TestBlacklist",
+        "executable": "BlacklistTest",
+        "passed": 4,
+        "failed": 0,
+        "skipped": 0,
+        "blacklisted": 0
+      },
+      {
+        "suite": "TestLocalDiscovery",
+        "executable": "LocalDiscoveryTest",
+        "passed": 42,
+        "failed": 0,
+        "skipped": 1,
+        "blacklisted": 0
+      },
+      {
+        "suite": "TestRemoteDiscovery",
+        "executable": "RemoteDiscoveryTest",
+        "passed": 36,
+        "failed": 0,
+        "skipped": 0,
+        "blacklisted": 0
+      },
+      {
+        "suite": "TestGovernance",
+        "executable": "GovernanceTest",
+        "passed": 12,
+        "failed": 0,
+        "skipped": 0,
+        "blacklisted": 0
+      },
+      {
+        "suite": "TestPermissions",
+        "executable": "PermissionsTest",
+        "passed": 48,
+        "failed": 0,
+        "skipped": 0,
+        "blacklisted": 0
+      },
+      {
+        "suite": "TestSelectiveSync",
+        "executable": "SelectiveSyncTest",
+        "passed": 4,
+        "failed": 0,
+        "skipped": 0,
+        "blacklisted": 0
+      },
+      {
+        "suite": "TestDatabaseError",
+        "executable": "DatabaseErrorTest",
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0,
+        "blacklisted": 0
+      },
+      {
+        "suite": "TestLockedFiles",
+        "executable": "LockedFilesTest",
+        "passed": 9,
+        "failed": 0,
+        "skipped": 0,
+        "blacklisted": 0
+      },
+      {
+        "suite": "TestFolderWatcherChangeDetection",
+        "executable": "FolderWatcherChangeDetectionTest",
+        "passed": 4,
+        "failed": 0,
+        "skipped": 2,
+        "blacklisted": 0
+      },
+      {
+        "suite": "TestInvalidFilenameDialog",
+        "executable": "InvalidFilenameDialogTest",
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0,
+        "blacklisted": 0
+      },
+      {
+        "suite": "TestCapabilities",
+        "executable": "CapabilitiesTest",
+        "passed": 28,
+        "failed": 0,
+        "skipped": 0,
+        "blacklisted": 0
+      },
+      {
+        "suite": "TestUnifiedSharing",
+        "executable": "UnifiedSharingTest",
+        "passed": 42,
+        "failed": 0,
+        "skipped": 0,
+        "blacklisted": 0
+      },
+      {
+        "suite": "TestPermissionModel",
+        "executable": "PermissionModelTest",
+        "passed": 8,
+        "failed": 0,
+        "skipped": 0,
+        "blacklisted": 0
+      },
+      {
+        "suite": "TestRecipientModel",
+        "executable": "RecipientModelTest",
+        "passed": 5,
+        "failed": 0,
+        "skipped": 0,
+        "blacklisted": 0
+      },
+      {
+        "suite": "TestSharingDialog",
+        "executable": "SharingDialogTest",
+        "passed": 15,
+        "failed": 0,
+        "skipped": 0,
+        "blacklisted": 0
+      },
+      {
+        "suite": "TestPushNotifications",
+        "executable": "PushNotificationsTest",
+        "passed": 16,
+        "failed": 0,
+        "skipped": 0,
+        "blacklisted": 0
+      },
+      {
+        "suite": "TestTheme",
+        "executable": "ThemeTest",
+        "passed": 29,
+        "failed": 0,
+        "skipped": 0,
+        "blacklisted": 0
+      },
+      {
+        "suite": "TestSettingsDialog",
+        "executable": "SettingsDialogTest",
+        "passed": 7,
+        "failed": 0,
+        "skipped": 0,
+        "blacklisted": 0
+      },
+      {
+        "suite": "TestAdvancedSettings",
+        "executable": "AdvancedSettingsTest",
+        "passed": 6,
+        "failed": 0,
+        "skipped": 1,
+        "blacklisted": 0
+      },
+      {
+        "suite": "TestIconUtils",
+        "executable": "IconUtilsTest",
+        "passed": 6,
+        "failed": 0,
+        "skipped": 0,
+        "blacklisted": 0
+      },
+      {
+        "suite": "TestCustomStateIcons",
+        "executable": "CustomStateIconsTest",
+        "passed": 22,
+        "failed": 0,
+        "skipped": 0,
+        "blacklisted": 0
+      },
+      {
+        "suite": "TestNotificationSoundPlayer",
+        "executable": "NotificationSoundPlayerTest",
+        "passed": 14,
+        "failed": 0,
+        "skipped": 0,
+        "blacklisted": 0
+      },
+      {
+        "suite": "TestSetUserStatusDialog",
+        "executable": "SetUserStatusDialogTest",
+        "passed": 37,
+        "failed": 0,
+        "skipped": 0,
+        "blacklisted": 0
+      },
+      {
+        "suite": "TestTrayAccountMenuPolicy",
+        "executable": "TrayAccountMenuPolicyTest",
+        "passed": 6,
+        "failed": 0,
+        "skipped": 0,
+        "blacklisted": 0
+      },
+      {
+        "suite": "TestTrayAccountMenuQt",
+        "executable": "TrayAccountMenuQtTest",
+        "passed": 10,
+        "failed": 0,
+        "skipped": 0,
+        "blacklisted": 0
+      },
+      {
+        "suite": "TestTrayActivationPolicy",
+        "executable": "TrayActivationPolicyTest",
+        "passed": 6,
+        "failed": 0,
+        "skipped": 0,
+        "blacklisted": 0
+      },
+      {
+        "suite": "TestNavigationPaneEntryPolicy",
+        "executable": "NavigationPaneEntryPolicyTest",
+        "passed": 17,
+        "failed": 0,
+        "skipped": 0,
+        "blacklisted": 0
+      },
+      {
+        "suite": "TestTrayAccountPopupPresentation",
+        "executable": "TrayAccountPopupPresentationTest",
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0,
+        "blacklisted": 0
+      },
+      {
+        "suite": "TestUserModel",
+        "executable": "UserModelTest",
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0,
+        "blacklisted": 0
+      },
+      {
+        "suite": "TestSystraySyncControlQt",
+        "executable": "SystraySyncControlQtTest",
+        "passed": 8,
+        "failed": 0,
+        "skipped": 0,
+        "blacklisted": 0
+      },
+      {
+        "suite": "TestUnifiedSearchListmodel",
+        "executable": "UnifiedSearchListmodelTest",
+        "passed": 25,
+        "failed": 0,
+        "skipped": 0,
+        "blacklisted": 0
+      },
+      {
+        "suite": "TestAssistantController",
+        "executable": "AssistantControllerTest",
+        "passed": 17,
+        "failed": 0,
+        "skipped": 0,
+        "blacklisted": 0
+      },
+      {
+        "suite": "TestAssistantModels",
+        "executable": "AssistantModelsTest",
+        "passed": 6,
+        "failed": 0,
+        "skipped": 0,
+        "blacklisted": 0
+      },
+      {
+        "suite": "assistant",
+        "executable": "AssistantQmlTest",
+        "passed": 20,
+        "failed": 0,
+        "skipped": 0,
+        "blacklisted": 0
+      },
+      {
+        "suite": "windowclose",
+        "executable": "WindowCloseQmlTest",
+        "passed": 5,
+        "failed": 0,
+        "skipped": 0,
+        "blacklisted": 0
+      },
+      {
+        "suite": "TestUnifiedSearchPeopleModel",
+        "executable": "UnifiedSearchPeopleModelTest",
+        "passed": 9,
+        "failed": 0,
+        "skipped": 0,
+        "blacklisted": 0
+      },
+      {
+        "suite": "TestActivityListModel",
+        "executable": "ActivityListModelTest",
+        "passed": 20,
+        "failed": 0,
+        "skipped": 0,
+        "blacklisted": 0
+      },
+      {
+        "suite": "TestSortedActivityListModel",
+        "executable": "SortedActivityListModelTest",
+        "passed": 5,
+        "failed": 0,
+        "skipped": 0,
+        "blacklisted": 0
+      },
+      {
+        "suite": "TestActivityData",
+        "executable": "ActivityDataTest",
+        "passed": 11,
+        "failed": 0,
+        "skipped": 0,
+        "blacklisted": 0
+      },
+      {
+        "suite": "activitieswindow",
+        "executable": "ActivitiesWindowQmlTest",
+        "passed": 5,
+        "failed": 0,
+        "skipped": 1,
+        "blacklisted": 0
+      },
+      {
+        "suite": "qmltestrunner",
+        "executable": "ActivityFileMenuQmlTest",
+        "passed": 6,
+        "failed": 0,
+        "skipped": 0,
+        "blacklisted": 0
+      },
+      {
+        "suite": "qmltestrunner",
+        "executable": "AccountWizardWindowQmlTest",
+        "passed": 15,
+        "failed": 0,
+        "skipped": 1,
+        "blacklisted": 0
+      },
+      {
+        "suite": "search",
+        "executable": "SearchQmlTest",
+        "passed": 40,
+        "failed": 0,
+        "skipped": 0,
+        "blacklisted": 0
+      },
+      {
+        "suite": "TestTalkReply",
+        "executable": "TalkReplyTest",
+        "passed": 4,
+        "failed": 0,
+        "skipped": 0,
+        "blacklisted": 0
+      },
+      {
+        "suite": "TestLockFile",
+        "executable": "LockFileTest",
+        "passed": 29,
+        "failed": 0,
+        "skipped": 0,
+        "blacklisted": 0
+      },
+      {
+        "suite": "TestShareModel",
+        "executable": "ShareModelTest",
+        "passed": 22,
+        "failed": 0,
+        "skipped": 0,
+        "blacklisted": 0
+      },
+      {
+        "suite": "TestShareeModel",
+        "executable": "ShareeModelTest",
+        "passed": 9,
+        "failed": 0,
+        "skipped": 0,
+        "blacklisted": 0
+      },
+      {
+        "suite": "TestSortedShareModel",
+        "executable": "SortedShareModelTest",
+        "passed": 4,
+        "failed": 0,
+        "skipped": 0,
+        "blacklisted": 0
+      },
+      {
+        "suite": "TestSecureFileDrop",
+        "executable": "SecureFileDropTest",
+        "passed": 18,
+        "failed": 0,
+        "skipped": 0,
+        "blacklisted": 0
+      },
+      {
+        "suite": "TestFileTagModel",
+        "executable": "FileTagModelTest",
+        "passed": 5,
+        "failed": 0,
+        "skipped": 0,
+        "blacklisted": 0
+      },
+      {
+        "suite": "TestSyncConflictsModel",
+        "executable": "SyncConflictsModelTest",
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0,
+        "blacklisted": 0
+      },
+      {
+        "suite": "TestDateFieldBackend",
+        "executable": "DateFieldBackendTest",
+        "passed": 5,
+        "failed": 0,
+        "skipped": 0,
+        "blacklisted": 0
+      },
+      {
+        "suite": "TestClientStatusReporting",
+        "executable": "ClientStatusReportingTest",
+        "passed": 4,
+        "failed": 0,
+        "skipped": 0,
+        "blacklisted": 0
+      },
+      {
+        "suite": "TestFileSystem",
+        "executable": "FileSystemTest",
+        "passed": 19,
+        "failed": 0,
+        "skipped": 0,
+        "blacklisted": 0
+      },
+      {
+        "suite": "TestFolderStatusModel",
+        "executable": "FolderStatusModelTest",
+        "passed": 2,
+        "failed": 0,
+        "skipped": 1,
+        "blacklisted": 0
+      },
+      {
+        "suite": "TestNextcloudCmdProvisioning",
+        "executable": "NextcloudCmdProvisioningTest",
+        "passed": 11,
+        "failed": 0,
+        "skipped": 0,
+        "blacklisted": 0
+      },
+      {
+        "suite": "TestSyncCfApi",
+        "executable": "SyncCfApiTest",
+        "passed": 50,
+        "failed": 0,
+        "skipped": 2,
+        "blacklisted": 0
+      },
+      {
+        "suite": "TestCfApiShellExtensionsIPC",
+        "executable": "CfApiShellExtensionsIPCTest",
+        "passed": 4,
+        "failed": 0,
+        "skipped": 0,
+        "blacklisted": 0
+      },
+      {
+        "suite": "TestLongWindowsPath",
+        "executable": "LongPathTest",
+        "passed": 8,
+        "failed": 0,
+        "skipped": 0,
+        "blacklisted": 0
+      },
+      {
+        "suite": "TestAccount",
+        "executable": "AccountTest",
+        "passed": 34,
+        "failed": 0,
+        "skipped": 0,
+        "blacklisted": 0
+      },
+      {
+        "suite": "TestAccountManager",
+        "executable": "AccountManagerTest",
+        "passed": 16,
+        "failed": 0,
+        "skipped": 0,
+        "blacklisted": 0
+      },
+      {
+        "suite": "TestAccountState",
+        "executable": "AccountStateTest",
+        "passed": 6,
+        "failed": 0,
+        "skipped": 0,
+        "blacklisted": 0
+      },
+      {
+        "suite": "TestAccountWizardController",
+        "executable": "AccountWizardControllerTest",
+        "passed": 56,
+        "failed": 0,
+        "skipped": 0,
+        "blacklisted": 0
+      },
+      {
+        "suite": "TestBrowserReAuthController",
+        "executable": "BrowserReAuthControllerTest",
+        "passed": 8,
+        "failed": 0,
+        "skipped": 0,
+        "blacklisted": 0
+      },
+      {
+        "suite": "TestConnectionValidator",
+        "executable": "ConnectionValidatorTest",
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0,
+        "blacklisted": 0
+      },
+      {
+        "suite": "TestFolder",
+        "executable": "FolderTest",
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0,
+        "blacklisted": 0
+      },
+      {
+        "suite": "TestFolderMan",
+        "executable": "FolderManTest",
+        "passed": 10,
+        "failed": 0,
+        "skipped": 0,
+        "blacklisted": 0
+      },
+      {
+        "suite": "TestFolderWizard",
+        "executable": "FolderWizardTest",
+        "passed": 5,
+        "failed": 0,
+        "skipped": 0,
+        "blacklisted": 0
+      },
+      {
+        "suite": "TestForceSyncNow",
+        "executable": "ForceSyncNowTest",
+        "passed": 4,
+        "failed": 0,
+        "skipped": 0,
+        "blacklisted": 0
+      },
+      {
+        "suite": "TestRemoteWipe",
+        "executable": "RemoteWipeTest",
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0,
+        "blacklisted": 0
+      },
+      {
+        "suite": "TestMigration",
+        "executable": "MigrationTest",
+        "passed": 21,
+        "failed": 0,
+        "skipped": 0,
+        "blacklisted": 0
+      },
+      {
+        "suite": "TestManagedSettings",
+        "executable": "ManagedSettingsTest",
+        "passed": 95,
+        "failed": 0,
+        "skipped": 0,
+        "blacklisted": 0
+      },
+      {
+        "suite": "TestAccountSettings",
+        "executable": "AccountSettingsTest",
+        "passed": 11,
+        "failed": 0,
+        "skipped": 0,
+        "blacklisted": 0
+      },
+      {
+        "suite": "TestNetworkSettings",
+        "executable": "NetworkSettingsTest",
+        "passed": 7,
+        "failed": 0,
+        "skipped": 0,
+        "blacklisted": 0
+      },
+      {
+        "suite": "TestUpdateChannel",
+        "executable": "UpdateChannelTest",
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0,
+        "blacklisted": 0
+      },
+      {
+        "suite": "TestFileActionsModel",
+        "executable": "FileActionsModelTest",
+        "passed": 10,
+        "failed": 0,
+        "skipped": 0,
+        "blacklisted": 0
+      },
+      {
+        "suite": "TestUriSchemeHandler",
+        "executable": "UriSchemeHandlerTest",
+        "passed": 18,
+        "failed": 0,
+        "skipped": 0,
+        "blacklisted": 0
+      }
+    ],
+    "qtTestInternalSkips": [
+      {
+        "suite": "TestChecksumValidator",
+        "executable": "ChecksumValidatorTest",
+        "line": "SKIP   : TestChecksumValidator::testMd5Calc() Couldn't execute md5sum to calculate checksum, executable missing?",
+        "followingLine": "D:\\a\\_temp\\nc\\desktop\\test\\testchecksumvalidator.cpp(104) : failure location"
+      },
+      {
+        "suite": "TestChecksumValidator",
+        "executable": "ChecksumValidatorTest",
+        "line": "SKIP   : TestChecksumValidator::testSha1Calc() Couldn't execute sha1sum to calculate checksum, executable missing?",
+        "followingLine": "D:\\a\\_temp\\nc\\desktop\\test\\testchecksumvalidator.cpp(124) : failure location"
+      },
+      {
+        "suite": "TestSyncEngine",
+        "executable": "SyncEngineTest",
+        "line": "SKIP   : TestSyncEngine::testDirUploadWithDelayedAlgorithm() bulk upload is disabled",
+        "followingLine": "D:\\a\\_temp\\nc\\desktop\\test\\testsyncengine.cpp(163) : failure location"
+      },
+      {
+        "suite": "TestSyncEngine",
+        "executable": "SyncEngineTest",
+        "line": "SKIP   : TestSyncEngine::testDirUploadWithDelayedAlgorithmWithNewChecksum() bulk upload is disabled",
+        "followingLine": "D:\\a\\_temp\\nc\\desktop\\test\\testsyncengine.cpp(196) : failure location"
+      },
+      {
+        "suite": "TestSyncEngine",
+        "executable": "SyncEngineTest",
+        "line": "SKIP   : TestSyncEngine::testErrorsWithBulkUpload() bulk upload is disabled",
+        "followingLine": "D:\\a\\_temp\\nc\\desktop\\test\\testsyncengine.cpp(1008) : failure location"
+      },
+      {
+        "suite": "TestSyncEngine",
+        "executable": "SyncEngineTest",
+        "line": "SKIP   : TestSyncEngine::testNetworkErrorsWithBulkUpload() bulk upload is disabled",
+        "followingLine": "D:\\a\\_temp\\nc\\desktop\\test\\testsyncengine.cpp(1105) : failure location"
+      },
+      {
+        "suite": "TestSyncEngine",
+        "executable": "SyncEngineTest",
+        "line": "SKIP   : TestSyncEngine::testNetworkErrorsWithSmallerBatchSizes() bulk upload is disabled",
+        "followingLine": "D:\\a\\_temp\\nc\\desktop\\test\\testsyncengine.cpp(1155) : failure location"
+      },
+      {
+        "suite": "TestSyncEngine",
+        "executable": "SyncEngineTest",
+        "line": "SKIP   : TestSyncEngine::testLocalInvalidMtimeCorrectionBulkUpload() bulk upload is disabled",
+        "followingLine": "D:\\a\\_temp\\nc\\desktop\\test\\testsyncengine.cpp(1482) : failure location"
+      },
+      {
+        "suite": "TestDownload",
+        "executable": "DownloadTest",
+        "line": "SKIP   : TestDownload::testMoveFailsInAConflict() Not run on windows because permission on directory does not do what is expected",
+        "followingLine": "D:\\a\\_temp\\nc\\desktop\\test\\testdownload.cpp(164) : failure location"
+      },
+      {
+        "suite": "TestLocalDiscovery",
+        "executable": "LocalDiscoveryTest",
+        "line": "SKIP   : TestLocalDiscovery::testFolderReplacedBySymlinkDuringDownload() Windows does not allow moving a folder while the download keeps a file in it open",
+        "followingLine": "D:\\a\\_temp\\nc\\desktop\\test\\testlocaldiscovery.cpp(1398) : failure location"
+      },
+      {
+        "suite": "TestFolderWatcherChangeDetection",
+        "executable": "FolderWatcherChangeDetectionTest",
+        "line": "SKIP   : TestFolderWatcherChangeDetection::testChangeDetected_directoryWithSymlinkToParent_symlinkNotTraversed() Creating symlinks requires extra privileges on Windows",
+        "followingLine": "D:\\a\\_temp\\nc\\desktop\\test\\testfolderwatcherchangedetection.cpp(72) : failure location"
+      },
+      {
+        "suite": "TestFolderWatcherChangeDetection",
+        "executable": "FolderWatcherChangeDetectionTest",
+        "line": "SKIP   : TestFolderWatcherChangeDetection::testChangeDetected_symlinkToDirectory_onlyReportsTheSymlink() Creating symlinks requires extra privileges on Windows",
+        "followingLine": "D:\\a\\_temp\\nc\\desktop\\test\\testfolderwatcherchangedetection.cpp(89) : failure location"
+      },
+      {
+        "suite": "TestAdvancedSettings",
+        "executable": "AdvancedSettingsTest",
+        "line": "SKIP   : TestAdvancedSettings::archiveIsWrittenWhenOnlyTheChosenFileIsWritable() Directory permissions are not enforced here, for example on Windows or as root.",
+        "followingLine": "D:\\a\\_temp\\nc\\desktop\\test\\testadvancedsettings.cpp(114) : failure location"
+      },
+      {
+        "suite": "activitieswindow",
+        "executable": "ActivitiesWindowQmlTest",
+        "line": "SKIP   : activitieswindow::ActivitiesWindow::test_activationResetsViewport() The test platform does not transfer activation between windows",
+        "followingLine": "D:\\a\\_temp\\nc\\desktop\\test\\qml\\activitieswindow\\tst_activitieswindow.qml(122) : failure location"
+      },
+      {
+        "suite": "qmltestrunner",
+        "executable": "AccountWizardWindowQmlTest",
+        "line": "SKIP   : qmltestrunner::AccountWizardWindow::test_syncOptionsFooterFitsGermanLabels() Style.accountWizardWidth was measured with the macOS system font",
+        "followingLine": "D:\\a\\_temp\\nc\\desktop\\test\\qml\\accountwizard\\tst_accountwizardwindow.qml(139) : failure location"
+      },
+      {
+        "suite": "TestFolderStatusModel",
+        "executable": "FolderStatusModelTest",
+        "line": "SKIP   : TestFolderStatusModel::startModel() Initial test implementation is known to be broken",
+        "followingLine": "D:\\a\\_temp\\nc\\desktop\\test\\testfolderstatusmodel.cpp(64) : failure location"
+      },
+      {
+        "suite": "TestSyncCfApi",
+        "executable": "SyncCfApiTest",
+        "line": "SKIP   : TestSyncCfApi::testIncompatiblePins() folders on-demand breaks existing tests",
+        "followingLine": "D:\\a\\_temp\\nc\\desktop\\test\\testsynccfapi.cpp(1230) : failure location"
+      },
+      {
+        "suite": "TestSyncCfApi",
+        "executable": "SyncCfApiTest",
+        "line": "SKIP   : TestSyncCfApi::testSyncFolderNewDeleteConflictExpectDeletion() folders on-demand breaks existing tests",
+        "followingLine": "D:\\a\\_temp\\nc\\desktop\\test\\testsynccfapi.cpp(1761) : failure location"
+      }
+    ],
+    "sums": {
+      "passed": 1623,
+      "failed": 0,
+      "skipped": 18,
+      "blacklisted": 0
+    },
+    "failureOrUnexpectedPassLines": [],
+    "upstreamExpectedFailures": [
+      {
+        "suite": "TestNetrcParser",
+        "executable": "NetrcParserTest",
+        "line": "XFAIL  : TestNetrcParser::testValidNetrc() Current implementation do not support spaces in username or password"
+      },
+      {
+        "suite": "TestClientSideEncryptionV2",
+        "executable": "ClientSideEncryptionV2Test",
+        "line": "XFAIL  : TestClientSideEncryptionV2::testInitializeNewRootFolderMetadataThenEncryptAndDecrypt() to be fixed later or removed entirely"
+      },
+      {
+        "suite": "TestClientSideEncryptionV2",
+        "executable": "ClientSideEncryptionV2Test",
+        "line": "XFAIL  : TestClientSideEncryptionV2::testInitializeNewRootFolderMetadataThenEncryptAndDecrypt() to be fixed later or removed entirely"
+      },
+      {
+        "suite": "TestClientSideEncryptionV2",
+        "executable": "ClientSideEncryptionV2Test",
+        "line": "XFAIL  : TestClientSideEncryptionV2::testE2EeFolderMetadataSharing() to be fixed later or removed entirely"
+      },
+      {
+        "suite": "TestSyncFileStatusTracker",
+        "executable": "SyncFileStatusTrackerTest",
+        "line": "XFAIL  : TestSyncFileStatusTracker::warningStatusForExcludedFile() csync will stop at ignored directories without traversing children, so we don't currently push the status for newly ignored children of an ignored directory."
+      },
+      {
+        "suite": "TestSyncFileStatusTracker",
+        "executable": "SyncFileStatusTrackerTest",
+        "line": "XFAIL  : TestSyncFileStatusTracker::warningStatusForExcludedFile() csync will stop at ignored directories without traversing children, so we don't currently push the status for newly ignored children of an ignored directory."
+      },
+      {
+        "suite": "TestSyncFileStatusTracker",
+        "executable": "SyncFileStatusTrackerTest",
+        "line": "XFAIL  : TestSyncFileStatusTracker::warningStatusForExcludedFile() csync will stop at ignored directories without traversing children, so we don't currently push the status for newly ignored children of an ignored directory."
+      },
+      {
+        "suite": "TestSyncFileStatusTracker",
+        "executable": "SyncFileStatusTrackerTest",
+        "line": "XFAIL  : TestSyncFileStatusTracker::sharedStatus() We currently only know if a new file is shared on the second sync, after a PROPFIND."
+      },
+      {
+        "suite": "TestLocalDiscovery",
+        "executable": "LocalDiscoveryTest",
+        "line": "XFAIL  : TestLocalDiscovery::testLocalDiscoveryDecision() There is a possibility of false positives if the set contains a path which is a prefix, and that prefix is followed by a character less than '/'"
+      },
+      {
+        "suite": "TestSecureFileDrop",
+        "executable": "SecureFileDropTest",
+        "line": "XFAIL  : TestSecureFileDrop::initTestCase() to be fixed later or removed entirely"
+      },
+      {
+        "suite": "TestSecureFileDrop",
+        "executable": "SecureFileDropTest",
+        "line": "XFAIL  : TestSecureFileDrop::testMoveFileDropMetadata() to be fixed later or removed entirely"
+      },
+      {
+        "suite": "TestSyncCfApi",
+        "executable": "SyncCfApiTest",
+        "line": "XFAIL  : TestSyncCfApi::testVirtualFileLifecycle(full local discovery) folders on-demand breaks existing tests"
+      },
+      {
+        "suite": "TestSyncCfApi",
+        "executable": "SyncCfApiTest",
+        "line": "XFAIL  : TestSyncCfApi::testVirtualFileLifecycle(skip local discovery) folders on-demand breaks existing tests"
+      },
+      {
+        "suite": "TestSyncCfApi",
+        "executable": "SyncCfApiTest",
+        "line": "XFAIL  : TestSyncCfApi::testVirtualFileConflict() folders on-demand breaks existing tests"
+      },
+      {
+        "suite": "TestSyncCfApi",
+        "executable": "SyncCfApiTest",
+        "line": "XFAIL  : TestSyncCfApi::testVirtualFileDownload() folders on-demand breaks existing tests"
+      },
+      {
+        "suite": "TestSyncCfApi",
+        "executable": "SyncCfApiTest",
+        "line": "XFAIL  : TestSyncCfApi::testVirtualFileDownloadResume() folders on-demand breaks existing tests"
+      },
+      {
+        "suite": "TestSyncCfApi",
+        "executable": "SyncCfApiTest",
+        "line": "XFAIL  : TestSyncCfApi::testNewFilesNotVirtual() folders on-demand breaks existing tests"
+      },
+      {
+        "suite": "TestSyncCfApi",
+        "executable": "SyncCfApiTest",
+        "line": "XFAIL  : TestSyncCfApi::testDownloadRecursive() folders on-demand breaks existing tests"
+      },
+      {
+        "suite": "TestSyncCfApi",
+        "executable": "SyncCfApiTest",
+        "line": "XFAIL  : TestSyncCfApi::testNewVirtuals() folders on-demand breaks existing tests"
+      },
+      {
+        "suite": "TestSyncCfApi",
+        "executable": "SyncCfApiTest",
+        "line": "XFAIL  : TestSyncCfApi::testAvailability() folders on-demand breaks existing tests"
+      },
+      {
+        "suite": "TestSyncCfApi",
+        "executable": "SyncCfApiTest",
+        "line": "XFAIL  : TestSyncCfApi::testPinStateLocals() folders on-demand breaks existing tests"
+      },
+      {
+        "suite": "TestSyncCfApi",
+        "executable": "SyncCfApiTest",
+        "line": "XFAIL  : TestSyncCfApi::testOpeningOnlineFileTriggersDownload(no error) folders on-demand breaks existing tests"
+      },
+      {
+        "suite": "TestSyncCfApi",
+        "executable": "SyncCfApiTest",
+        "line": "XFAIL  : TestSyncCfApi::testOpeningOnlineFileTriggersDownload(400) folders on-demand breaks existing tests"
+      },
+      {
+        "suite": "TestSyncCfApi",
+        "executable": "SyncCfApiTest",
+        "line": "XFAIL  : TestSyncCfApi::testOpeningOnlineFileTriggersDownload(401) folders on-demand breaks existing tests"
+      },
+      {
+        "suite": "TestSyncCfApi",
+        "executable": "SyncCfApiTest",
+        "line": "XFAIL  : TestSyncCfApi::testOpeningOnlineFileTriggersDownload(403) folders on-demand breaks existing tests"
+      },
+      {
+        "suite": "TestSyncCfApi",
+        "executable": "SyncCfApiTest",
+        "line": "XFAIL  : TestSyncCfApi::testOpeningOnlineFileTriggersDownload(404) folders on-demand breaks existing tests"
+      },
+      {
+        "suite": "TestSyncCfApi",
+        "executable": "SyncCfApiTest",
+        "line": "XFAIL  : TestSyncCfApi::testOpeningOnlineFileTriggersDownload(500) folders on-demand breaks existing tests"
+      },
+      {
+        "suite": "TestSyncCfApi",
+        "executable": "SyncCfApiTest",
+        "line": "XFAIL  : TestSyncCfApi::testOpeningOnlineFileTriggersDownload(503) folders on-demand breaks existing tests"
+      },
+      {
+        "suite": "TestSyncCfApi",
+        "executable": "SyncCfApiTest",
+        "line": "XFAIL  : TestSyncCfApi::testOpeningOnlineFileTriggersDownload(Timeout) folders on-demand breaks existing tests"
+      },
+      {
+        "suite": "TestSyncCfApi",
+        "executable": "SyncCfApiTest",
+        "line": "XFAIL  : TestSyncCfApi::testDataFingerPrint() folders on-demand breaks existing tests"
+      },
+      {
+        "suite": "TestSyncCfApi",
+        "executable": "SyncCfApiTest",
+        "line": "XFAIL  : TestSyncCfApi::testLockFile_lockedFileReadOnly_afterSync() folders on-demand breaks existing tests"
+      },
+      {
+        "suite": "TestSyncCfApi",
+        "executable": "SyncCfApiTest",
+        "line": "XFAIL  : TestSyncCfApi::testRemoteTypeChangeExistingLocalMustGetRemoved() folders on-demand breaks existing tests"
+      },
+      {
+        "suite": "TestSyncCfApi",
+        "executable": "SyncCfApiTest",
+        "line": "XFAIL  : TestSyncCfApi::createFolderAndFiles() windows VFS breaks comparison using currentLocalState()"
+      },
+      {
+        "suite": "TestCfApiShellExtensionsIPC",
+        "executable": "CfApiShellExtensionsIPCTest",
+        "line": "XFAIL  : TestCfApiShellExtensionsIPC::testRequestCustomStates()"
+      }
+    ],
+    "cmockaExecutables": [
+      "check_std_c_jhash",
+      "check_vio_ext"
+    ],
+    "junitTruncatedOutputs": [
+      "SyncEngineTest",
+      "DatabaseErrorTest"
+    ],
+    "diagnosticLastTest": "complete; all 102 QtTest totals retained",
+    "diagnosticLastTestCrossCheck": "all 100 available signed JUnit QtTest totals match",
+    "elapsedSeconds": 532.96,
+    "cmockaPassed": 10,
+    "legacyCipherSuite": {
+      "passed": 57,
+      "failed": 0,
+      "skipped": 0,
+      "blacklisted": 0,
+      "originalRows": 13,
+      "newRegressionRows": 44
+    },
+    "portableTestsLocal": 75
+  },
+  "diagnosticFiles": {
+    "logs/UpstreamTests.log": {
+      "sha256": "85085b7b2ce51775b2dcd5bd057e6df5624017aa957c730a3b7bd0ad25f2c88e",
+      "bytes": 1310
+    },
+    "logs/ctest-complete.log": {
+      "sha256": "1313bc663bc47a6c231cc6f52f323705893b33badce684c53c0b26544009b305",
+      "bytes": 12327
+    },
+    "logs/ctest.xml": {
+      "sha256": "9e01c5b153df85590a8e8fb33cf79579f5589697a8fcb6552cef7a46eb7dfd21",
+      "bytes": 92363919
+    },
+    "client-build/Testing/Temporary/LastTest.log": {
+      "sha256": "8aabf21d511967f5d7983d923d7236d1ece5388b70accf4b4cbea9cd11d3c334",
+      "bytes": 128098807
+    }
+  },
+  "protections": {
+    "mainRuleset": 28819201,
+    "mainTagRuleset": 28819204,
+    "releaseTagsRuleset": 28819205,
+    "mainRequiredApprovals": 0,
+    "mainRequiredCheck": "portable",
+    "mainRequiresPr": true,
+    "mainRequiresSignedCommits": true,
+    "bypassActors": [],
+    "actions": "GitHub-owned only; full SHA required",
+    "releaseRequiredReviewer": "wicksense",
+    "preventSelfReview": false,
+    "canAdminsBypass": false,
+    "releaseBranches": [
+      "main"
+    ],
+    "paidUpgradeNeeded": false,
+    "account2fa": "not independently verified"
+  },
+  "approval": {
+    "releaseApproved": false,
+    "exactCandidateApproval": false,
+    "physicalDevice": "not performed",
+    "liveServerSync": "not performed",
+    "independentReReview": "pending",
+    "publishedReleases": 0
+  },
+  "limitations": [
+    "Two signed JUnit outputs exceed 10 MiB; all QtTest outcomes retained in the complete diagnostics LastTest.log, which has API digest/local preservation but no separate Sigstore attestation.",
+    "Two macOS-only upstream symlinks are dangling and use Windows separators in the source archive; do not blindly extract links.",
+    "Fifty data/notice files have no supplier owner; every PE has owners and all payload files are hashed.",
+    "SBOM license expressions/embedded-component versions are not fully normalized; notices and supplier originals require reviewer assessment.",
+    "No bit-for-bit reproducibility or compiler-to-source verification.",
+    "No permanent public source offer or independent offline backup has been established.",
+    "Required PR approvals are zero and release self-approval is permitted for the sole maintainer.",
+    "Physical-device, live-server, migration, credential persistence and live E2EE interoperability remain untested."
+  ],
+  "sbomSemanticChecks": {
+    "payloadFileComponentHashes": 1653,
+    "embeddedImageComponentHashes": 3,
+    "uniqueBomRefs": 2057,
+    "dependencyRecords": 46,
+    "danglingComponentRefs": 0,
+    "result": "passed"
+  },
+  "dependencyPreservation": {
+    "binaryPackages": 39,
+    "sourceArchives": 79,
+    "outerAndInnerHashes": "passed",
+    "record": ".work/output/candidate-47613580097/preserved-dependencies-reverified.json"
+  },
+  "localVerificationRecords": {
+    "local-review-verification.json": "411d4a0d567493f227b4c414464ca45d1f68e09fe0aa16a3cf5e7c80f375b01e",
+    "msi-local-verification.json": "d7ef03463f4d5d2c6c10a396cea4917c182116f8ea363d2127c76fc42863d53d",
+    "upstream-source-comparison.json": "ee4ca51d038532c17d5f0fe391d3ad500e756d6eebb585e9c861dad8fcfa71a4",
+    "sbom-semantic-verification.json": "8326cdf34df2c96852fd8d29b735d8fe03ba2f69f71b195f9481947bd5edb547",
+    "preserved-dependencies-reverified.json": "8787f4176782a2bea90381c47bb69cecb809168a3088711c080998b67c3303b2",
+    "attestation-verification.online.json": "a5ef08ba0642790771908b48183290df22cdc1dd2f6b29094689b6a9c185db99",
+    "attestation-verification.offline.json": "a5ef08ba0642790771908b48183290df22cdc1dd2f6b29094689b6a9c185db99",
+    "diagnostic-file-hashes.json": "e54f55ec1647b4d2c4baafcfbbba34a3bd525cf5f3733c6831136abd1b29c069",
+    "verify-preserved.py": "16a2a61ac551a044be42d221ce8d1ed2e98e15a045296869bc337c92397c51ad",
+    "portable-tests.local.log": "8c0a6dce1b7e3875b09a6a1e95a1d6f4ebaeef0453f23a75746fba47fc125dc4",
+    "upstream-original-expectations.txt": "bac88a23cd9e8d778ce9d9aa59ee777583534c2412f68d9982b20f23abe2fa49",
+    "dependency-47542542734-foundation.local-crypto-verification.json": "432f3201d70a078644e05aeea4f5c7c1a7852ad59cb2625013964c876a22f239",
+    "dependency-47543426472-base.local-crypto-verification.json": "65f2faea76ec178f83e20c9b9d68b716e78238a42d68577b23739cd1f4689c67",
+    "dependency-47561503685-base.local-crypto-verification.json": "c1a81e5e37870a2ab37eb683674fdd0d3345e940c7ae94be52b5af6ed70d910e",
+    "dependency-47561503685-full.local-crypto-verification.json": "c62db358f45c8a1d7b16d2b14ac724ee31dfbdd96de1bcbcacd55c96beb1b0bd",
+    "dependency-47561503685-icons.local-crypto-verification.json": "c481d9054db9c9ec522c297bca14c89bb6481a542527fbff0a8c1f7a1a2d1502",
+    "dependency-47561503685-qml.local-crypto-verification.json": "b65479fdfd0cd626f1df54c0dd9cd157908d73e6ae99433d1d167f433866410d"
+  }
+}

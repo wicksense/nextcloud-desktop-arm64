@@ -643,5 +643,53 @@
       },
       "remaining": "Full candidate DLL mitigation audit, complete MSI verification/evidence/final attestation, independent re-review and device validation."
     }
+  },
+  "frozenCandidate": {
+    "run": 47613580097,
+    "commit": "58ad69c7e4fdbf6aca0075c1b596b1135c36c3f8",
+    "attempt": 1,
+    "attestation": 77017565,
+    "artifacts": [
+      {
+        "id": 15973731530,
+        "name": "arm64-diagnostics",
+        "size_in_bytes": 18868159,
+        "digest": "sha256:8b55141a795d80822c2844a883c283f55e0cde22d5bee70c122e90f91011c4ee",
+        "expires_at": "2027-03-06T05:32:38Z"
+      },
+      {
+        "id": 15973074440,
+        "name": "native-arm64-installer",
+        "size_in_bytes": 856360696,
+        "digest": "sha256:a32eeeb4b0690f0ca7d7aa29fcd88e430a1ba55bb48a876698dcd15a3e9cf1f5",
+        "expires_at": "2027-03-06T05:32:38Z"
+      }
+    ],
+    "files": {
+      "verified-build.zip": {
+        "bytes": 856360546,
+        "sha256": "f529ac9346f305ed6738e6ceb351bd222b9a8cf4b3d05bf3a53c1aca819f3281"
+      },
+      "Nextcloud-35.0.5-Unofficial-arm64.msi": {
+        "bytes": 59183796,
+        "sha256": "ca3ca17e5d5efd5aec9c200520c1066229b4b86af08c5f2147dd0aa67fc69db8"
+      },
+      "attestation-77017565.sigstore.json": {
+        "bytes": 12057,
+        "sha256": "a21c8c01304c9c1889a93b10fcf12181701dc03ddc13c0913fc6263a4d6a5b9b"
+      },
+      "attestation-77017565.sigstore.jsonl": {
+        "bytes": 11402,
+        "sha256": "e4be018571fec3f0e7f08bd307e3e178bcc72a99d2e8b6406c4d9cf2ce0cefe4"
+      },
+      "trusted-root.jsonl": {
+        "bytes": 34634,
+        "sha256": "65ca537f6ed8a47fd0e560c421baa1f6c1efb8b25fc200d8c5c02c0e92eb2b9c"
+      }
+    },
+    "receipt": "docs/audit/candidate-47613580097.json",
+    "handoff": "docs/audit/final-candidate-47613580097.md",
+    "location": ".work/output/candidate-47613580097",
+    "status": "Complete successful candidate and diagnostic ZIPs preserved; final and six dependency signatures verified; all internal hashes, source inventory, SBOM and MSI payload verified. Independent re-review and device/live-server validation pending. Implementation frozen; no new build or release authorized."
   }
 }
