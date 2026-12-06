@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 """Guard the candidate's mandatory gates and signing permission boundary."""
 import pathlib
+import ntpath
 import re
 import unittest
 
@@ -110,6 +111,30 @@ class CandidateWorkflowTests(unittest.TestCase):
         self.assertIn('Changed compiler identity was not rejected.', test)
         self.assertNotIn('cmake @(', test)
         self.assertNotIn('checkpoint.py', test)
+
+    def test_fixture_normalizes_path_before_writing_compilation_metadata(self):
+        probe = (ROOT / 'scripts/test-stage-environment.ps1').read_text()
+        normalized = probe.index('$fixture = [IO.Path]::GetFullPath("$WorkDir/fixture")')
+        metadata = probe.index('$metadata = @{ workPath = $fixture;')
+        self.assertLess(normalized, metadata)
+        self.assertIn("$fixture.Replace('\\','/')", probe)
+        expected = r'D:\a\_temp\nc\fixture'
+        for base in (r'D:\a\_temp\nc', 'D:/a/_temp/nc', r'D:\a/_temp\nc'):
+            self.assertEqual(ntpath.normpath(base + '/fixture'), expected)
+        self.assertNotEqual(r'D:\a\_temp\nc/fixture', expected)
+
+    def test_compilation_identity_keeps_all_fields_and_digest_guards(self):
+        stage = (ROOT / 'scripts/run-build-stage.ps1').read_text()
+        for name in ('workPath', 'compilationInputsHash', 'patchesSha256',
+                     'vcToolsVersion', 'windowsSdkVersion', 'imageVersion'):
+            self.assertIn("{ '" + name + "' }", stage)
+        self.assertIn('$compilation.toolchainIdentitySha256', stage)
+        self.assertIn('$compilation.dependencyRestoreSha256', stage)
+        self.assertIn('Get-ToolchainIdentity | ConvertTo-Json', stage)
+        self.assertIn('--compare-toolchains', stage)
+        self.assertIn('Run-local compilation identity mismatch:', stage)
+        self.assertIn('not an archived workspace', stage)
+        self.assertNotIn('checkpoint.py', stage)
 
     def test_installer_isolation_remains_enabled_in_same_job(self):
         script = (ROOT / 'scripts/verify-build.ps1').read_text()

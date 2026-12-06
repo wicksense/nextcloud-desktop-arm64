@@ -5,7 +5,7 @@ against the implementation, original checkpoint contents, GitHub job metadata an
 Qt's current advisories on 2026-12-05. This is a working evidence register, not
 production approval. No installer publication is authorized.
 
-## Candidate 47594434018 — packaging environment repair, native probe pending
+## Candidate 47594434018 — environment fix; fixture-path correction pending native validation
 
 [Complete candidate 47594434018](https://github.com/wicksense/nextcloud-desktop-arm64/actions/runs/47594434018)
 compiled natively using the 39 attested packages and passed **104/104 CTest suites**
@@ -19,9 +19,15 @@ No MSI or final candidate attestation was produced by that run.
 
 The previous All loop re-entered `vcvarsall` at every stage and repeatedly
 prepended dependency/test paths in the same PowerShell process. The Package
-entry was its fourth initialization. Historical logs contain no environment size
-measurements, so exact growth is measured by the targeted native probe rather
-than inferred from that artifact. Environment values/secrets are never logged.
+entry was its fourth initialization. Native probe
+[47607532512](https://github.com/wicksense/nextcloud-desktop-arm64/actions/runs/47607532512)
+confirmed the growth: after initializations 1/2/3, PATH lengths were
+4,053 / 5,893 / 7,733; INCLUDE 663 / 1,327 / 1,991; LIB 386 / 773 / 1,160;
+LIBPATH 471 / 943 / 1,415 characters. Initialization four reproduced the command
+line limit. Only lengths/counts were recorded; environment values/secrets were
+never logged. Its hash-verified artifact `15969083862` is preserved locally at
+`.work/research/environment-probe-47607532512.zip`, SHA-256
+`e49bf223555b092f9f51700e15e5fb2ab28ba12d54be50330a9497ff625337c0`.
 
 The minimal correction retains the shared dependency compiler initializer
 byte-for-byte, preserving cache namespace `102b94f44d3aa4dbbd1d06fd`. All invokes
@@ -51,9 +57,38 @@ repeated initialization, exercise all five real stage-wrapper branches twice wit
 harmless payload fixtures and real compiler hashing/provenance comparison, reject
 changed compiler fingerprints and propagated payload failures, and check two
 standalone entries. This probe performs no Nextcloud/dependency compilation and
-makes no installer correctness claim. Native results are pending; only after
-verified success may the unchanged complete All build be dispatched. Dispatch IDs
-and status are retained in the session/local handoff. No release is authorized.
+makes no installer correctness claim.
+
+That probe then failed its first fixture stage at the **workPath** comparison:
+its producer recorded `D:\a\_temp\nc/fixture`, while the real stage normalized
+its argument to `D:\a\_temp\nc\fixture`. The first `-ine` condition was true,
+so the previous combined `-or` guard short-circuited before comparing the other
+fields. No fixture stage payload or Python compiler comparison ran. This is a
+synthetic metadata bug, not evidence that a dependency/compiler check is faulty.
+The producer now calls the same `[IO.Path]::GetFullPath` before generating metadata.
+The guard continues to compare the stored path strictly (case-insensitive as before),
+without normalizing away bad producer metadata or skipping any other comparison.
+It names failing fields without exposing their values.
+
+The retained filename `logs/compiled-checkpoint.json` contains **run-local
+compilation identity metadata** used by consecutive stages, including the normal
+All path. It is not an archived workspace or permission to restore one. The old
+filename remains solely for evidence/debug-tool compatibility; optional archive
+restoration still requires its independent signature/digest/extraction checks and
+is absent from the candidate path. All six compilation fields, dependency receipt
+and compiler identity digests, and actual compiler fingerprint comparison remain
+mandatory.
+
+Local executable PowerShell regressions confirm that the old mixed spelling fails
+only workPath, normalized metadata passes, and independently altering each of the
+six fields still fails its corresponding check. Windows-only fixtures exercise
+three mixed/forward/backslash producer spellings; the native repeated-stage probe
+also supplies forward-slash arguments for one complete stage cycle while retaining
+normalized metadata. The rerun preserves fixture identity records and transcripts
+on failure. Native correction remains pending; no complete candidate retry is
+permitted until it passes. Dispatch IDs and status are retained in the session/local
+handoff. The 39 verified packages and cache namespace remain unchanged. No release
+is authorized.
 
 ## Legacy parser correction — native targeted validation passed
 

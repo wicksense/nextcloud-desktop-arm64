@@ -32,19 +32,26 @@ try {
         }
     } else { Enter-NativeToolchain }
     Write-StageEnvironmentMetrics 'toolchain-ready'
-    $checkpoint = Get-Content "$WorkDir/logs/compiled-checkpoint.json" -Raw | ConvertFrom-Json
-    if ($checkpoint.workPath -ine $WorkDir -or
-        $checkpoint.compilationInputsHash -cne (Get-CompilationInputHash -SourceCommit $checkpoint.upstreamCommit) -or
-        $checkpoint.patchesSha256 -cne (Get-FileHash "$script:ProjectRoot/patches/manifest.json").Hash -or
-        $checkpoint.vcToolsVersion -cne $env:VCToolsVersion -or
-        $checkpoint.windowsSdkVersion -cne $env:WindowsSDKVersion -or
-        $checkpoint.imageVersion -cne $env:ImageVersion) {
-        throw 'Compiled checkpoint compilation inputs, paths or toolchain differ; do not reuse it on this runner.'
+    # Legacy filename retained for evidence/debug-tool compatibility. This is
+    # run-local compilation identity metadata, not an archived workspace or an
+    # authorization to restore one; archive restoration has separate signatures.
+    $compilation = Get-Content "$WorkDir/logs/compiled-checkpoint.json" -Raw | ConvertFrom-Json
+    $identityMismatches = @(
+        if ($compilation.workPath -ine $WorkDir) { 'workPath' }
+        if ($compilation.compilationInputsHash -cne (Get-CompilationInputHash -SourceCommit $compilation.upstreamCommit)) { 'compilationInputsHash' }
+        if ($compilation.patchesSha256 -cne (Get-FileHash "$script:ProjectRoot/patches/manifest.json").Hash) { 'patchesSha256' }
+        if ($compilation.vcToolsVersion -cne $env:VCToolsVersion) { 'vcToolsVersion' }
+        if ($compilation.windowsSdkVersion -cne $env:WindowsSDKVersion) { 'windowsSdkVersion' }
+        if ($compilation.imageVersion -cne $env:ImageVersion) { 'imageVersion' }
+    )
+    if ($identityMismatches.Count) {
+        # Field names only; do not emit environment values in error messages.
+        throw "Run-local compilation identity mismatch: $($identityMismatches -join ', ')."
     }
-    if ((Get-FileHash "$WorkDir/logs/toolchain-identity.json" -Algorithm SHA256).Hash.ToLowerInvariant() -cne $checkpoint.toolchainIdentitySha256 -or
-        ($checkpoint.dependencyRestoreSha256 -and
-         (Get-FileHash "$WorkDir/logs/cache-restore.json" -Algorithm SHA256).Hash.ToLowerInvariant() -cne $checkpoint.dependencyRestoreSha256)) {
-        throw 'Checkpoint dependency or toolchain evidence changed.'
+    if ((Get-FileHash "$WorkDir/logs/toolchain-identity.json" -Algorithm SHA256).Hash.ToLowerInvariant() -cne $compilation.toolchainIdentitySha256 -or
+        ($compilation.dependencyRestoreSha256 -and
+         (Get-FileHash "$WorkDir/logs/cache-restore.json" -Algorithm SHA256).Hash.ToLowerInvariant() -cne $compilation.dependencyRestoreSha256)) {
+        throw 'Run-local compilation dependency or toolchain evidence changed.'
     }
     Get-ToolchainIdentity | ConvertTo-Json -Depth 6 | Set-Content "$WorkDir/logs/current-toolchain-identity.json"
     Invoke-Checked python @("$PSScriptRoot/stage-provenance.py",'--compare-toolchains',"$WorkDir/logs/toolchain-identity.json","$WorkDir/logs/current-toolchain-identity.json")
