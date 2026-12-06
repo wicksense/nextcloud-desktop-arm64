@@ -1,6 +1,6 @@
 # Architecture
 
-This repository contains orchestration, four Nextcloud patches, a Qt dependency
+This repository contains orchestration, five Nextcloud patches, a Qt dependency
 patch and verification tools. It does not mirror Nextcloud Desktop. A clean work directory owns all source,
 dependency, installation and package output. Scripts reject reused source clones
 so old build products cannot accidentally enter a fresh candidate.

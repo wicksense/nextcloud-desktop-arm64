@@ -27,6 +27,11 @@
       "target": "nextcloud"
     },
     {
+      "path": "patches/nextcloud/0005-legacy-cipher-boundaries.patch",
+      "sha256": "8552cc987913b495ea3950a384d43351b2d9a70892bb79a065d0b95f86038c44",
+      "target": "nextcloud"
+    },
+    {
       "path": "patches/dependencies/CVE-2026-116337-qtbase-6.11-0001.patch",
       "sha256": "2a5cc5a016bd41b8487555d68ccbbd808a9a418bc457486e9c779d217cb7e31a",
       "target": "qtbase",
