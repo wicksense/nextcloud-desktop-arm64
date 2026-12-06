@@ -109,7 +109,9 @@ class CandidateWorkflowTests(unittest.TestCase):
         self.assertIn('Assert-ProbeEnvironment $ready', test)
         self.assertIn('Assert-ProbeEnvironment $initial', test)
         self.assertIn('Changed compiler identity was not rejected.', test)
-        self.assertNotIn('cmake @(', test)
+        self.assertNotIn("'--build',\"$WorkDir/client-build", test)
+        self.assertIn('NativeCfgProbe', test)
+        self.assertIn('native-module-hardening.json', test)
         self.assertNotIn('checkpoint.py', test)
 
     def test_fixture_normalizes_path_before_writing_compilation_metadata(self):
@@ -135,6 +137,27 @@ class CandidateWorkflowTests(unittest.TestCase):
         self.assertIn('Run-local compilation identity mismatch:', stage)
         self.assertIn('not an archived workspace', stage)
         self.assertNotIn('checkpoint.py', stage)
+
+    def test_cfg_is_linked_for_executable_shared_and_module_targets(self):
+        build = (ROOT / 'scripts/build-arm64.ps1').read_text()
+        for family in ('EXE', 'SHARED', 'MODULE'):
+            self.assertIn('-DCMAKE_' + family + '_LINKER_FLAGS=/guard:cf', build)
+        self.assertIn('-DCMAKE_C_FLAGS=/guard:cf', build)
+        self.assertIn('-DCMAKE_CXX_FLAGS=/guard:cf', build)
+
+    def test_translation_presence_and_package_identity_are_mandatory(self):
+        package = (ROOT / 'scripts/package.ps1').read_text()
+        verify = (ROOT / 'scripts/verify-build.ps1').read_text()
+        helper = (ROOT / 'scripts/deploy-qt-translations.ps1').read_text()
+        self.assertLess(package.index('windeployqt.exe'), package.index('deploy-qt-translations.ps1'))
+        self.assertIn('translations/qtbase_de.qm', verify)
+        self.assertIn('deploy-qt-translations.ps1" -WorkDir $WorkDir -Verify', verify)
+        self.assertIn('deps/arm64-native/translations/Qt6', helper)
+        self.assertIn("-Filter 'qtbase_*.qm'", helper)
+        self.assertIn('Qt translation deployment receipt mismatch.', helper)
+        self.assertIn('Assert-QtCatalog $merged', helper)
+        self.assertIn('-Algorithm SHA256', helper)
+        self.assertNotIn('Invoke-WebRequest', helper)
 
     def test_installer_isolation_remains_enabled_in_same_job(self):
         script = (ROOT / 'scripts/verify-build.ps1').read_text()

@@ -38,6 +38,9 @@ $qtBin = "$prefix/tools/Qt6/bin"
 Copy-Item "$prefix/bin/qt6keychain.dll" "$qtBin/qt6keychain.dll"
 Invoke-Checked "$qtBin/windeployqt.exe" @('--release','--no-compiler-runtime','--no-patchqt','--skip-plugin-types','qmltooling,designer','--qmldir',"$WorkDir/desktop/src",
     "$payload/nextcloud.exe","$payload/nextcloudcmd.exe","$payload/CfApiShellExtensions.dll")
+# Retain the merged catalogs windeployqt creates, and explicitly deploy original
+# Base catalogs for Nextcloud's qtbase_<locale> fallback and mandatory checks.
+& "$PSScriptRoot/deploy-qt-translations.ps1" -WorkDir $WorkDir
 # windeployqt intentionally deploys only qwindows by default. The installed
 # client smoke test uses offscreen rendering, so deploy that source-built backend
 # explicitly too; normal desktop startup continues to use qwindows.

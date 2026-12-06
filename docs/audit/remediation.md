@@ -5,6 +5,40 @@ against the implementation, original checkpoint contents, GitHub job metadata an
 Qt's current advisories on 2026-12-05. This is a working evidence register, not
 production approval. No installer publication is authorized.
 
+## Candidate 47608512457 — translation deployment and MODULE hardening
+
+[Run 47608512457](https://github.com/wicksense/nextcloud-desktop-arm64/actions/runs/47608512457)
+restored the 39 packages, compiled and passed 104/104 suites, then generated an MSI
+and failed verification on missing `translations/qtbase_de.qm`. Both retained
+artifacts are downloaded, hash-verified and preserved locally. This MSI remains
+unverified; installation/evidence/attestation did not run.
+
+[Full packaging review](packaging-47608512457.md) and the
+[complete catalog comparison](translation-inventory-47608512457.json) confirm that
+Qt translations 6.11.3 are already in the sealed cache. Official windeployqt emits
+33 merged catalogs, but leaves raw Base filenames out. Explicitly deploy all 33
+Base catalogs from the existing verified package, retain all 33 merged catalogs
+and strengthen verification with per-locale coverage, source-byte hashes and a
+deployment receipt. The original German-file check remains mandatory. No package
+is rebuilt or added; all dependency identities and namespace remain unchanged.
+
+The review also found CFG absent on three application MODULE shell DLLs and the
+embedded MODULE MSI helper. The application CMake arguments omitted the MODULE
+linker flag family. Add the missing `/guard:cf` linker flag; keep all mitigation
+checks unchanged. No application logic or source patch changes. The existing
+native environment probe gains a tiny isolated MODULE smoke fixture using the
+actual application compiler/linker arguments and production PE auditor; it does
+not compile Nextcloud or any dependency. Native validation is pending before the
+complete candidate retry. All 75 portable tests, actual deployment/verification
+of the retained catalogs, eight negative translation cases, existing PowerShell
+security checks and actionlint pass locally.
+
+VBScript deprecation is documented separately in the review. It did not prevent
+MSI creation; installation with/without that engine is not yet validated. No
+unrelated installer change or automatic engine installation is introduced. All
+MSI isolation, SBOM/source/licensing/checksum/provenance and separate final
+attestation gates remain mandatory. Publication remains disabled.
+
 ## Candidate 47594434018 — environment and fixture-path corrections validated
 
 [Complete candidate 47594434018](https://github.com/wicksense/nextcloud-desktop-arm64/actions/runs/47594434018)

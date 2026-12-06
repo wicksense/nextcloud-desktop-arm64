@@ -15,6 +15,7 @@ foreach ($path in @('nextcloud.exe','nextcloudcmd.exe','nextcloudsync.dll','next
     if (!(Test-Path "$payload/$path")) { throw "Missing runtime component: $path" }
 }
 if (!(Get-ChildItem $payload -Recurse -Filter '*sync_vfs_cfapi.dll')) { throw 'CfApi VFS plugin missing.' }
+& "$PSScriptRoot/deploy-qt-translations.ps1" -WorkDir $WorkDir -Verify
 $config = Get-Content "$WorkDir/client-build/CMakeCache.txt" -Raw
 foreach ($pattern in @('BUILD_UPDATER:[^=]+=OFF','BUILD_SHELL_INTEGRATION:BOOL=ON','BUILD_TESTING:BOOL=ON','TOKEN_AUTH_ONLY:BOOL=OFF')) {
     if ($config -notmatch $pattern) { throw "Required build policy missing: $pattern" }

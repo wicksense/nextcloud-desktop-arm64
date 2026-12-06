@@ -170,3 +170,51 @@ Write-Host 'Opt-in legacy diagnostic preserves original tests, restores source b
 
 # Actual stage environment setup/restoration, independent of native compilation.
 & "$PSScriptRoot/test-stage-environment.ps1" -WorkDir (Join-Path ([IO.Path]::GetTempPath()) ('nc-env-test-' + [Guid]::NewGuid().ToString('N')))
+# Translation deployment must cover every locale and bind both raw Base and
+# generated merged catalogs to a receipt; a German sentinel alone is insufficient.
+$translationFixture = Join-Path ([IO.Path]::GetTempPath()) ('nc-translation-test-' + [Guid]::NewGuid().ToString('N'))
+try {
+    $catalogRoot = "$translationFixture/deps/arm64-native/translations/Qt6"
+    New-Item -ItemType Directory -Force $catalogRoot, "$translationFixture/payload/translations", "$translationFixture/logs", "$translationFixture/output" | Out-Null
+    $magic = [Convert]::FromHexString('3cb86418caef9c95cd211cbf60a1bddd')
+    foreach ($locale in @('de','fr')) {
+        [IO.File]::WriteAllBytes("$catalogRoot/qtbase_$locale.qm", ($magic + [Text.Encoding]::UTF8.GetBytes("base-$locale")))
+        [IO.File]::WriteAllBytes("$translationFixture/payload/translations/qt_$locale.qm", ($magic + [Text.Encoding]::UTF8.GetBytes("merged-$locale")))
+    }
+    $mergedBefore = (Get-FileHash "$translationFixture/payload/translations/qt_de.qm").Hash
+    & "$PSScriptRoot/deploy-qt-translations.ps1" -WorkDir $translationFixture
+    & "$PSScriptRoot/deploy-qt-translations.ps1" -WorkDir $translationFixture -Verify
+    $report = Get-Content "$translationFixture/output/qt-translations-verification.json" -Raw | ConvertFrom-Json
+    if ($report.baseCatalogs -ne 2 -or $report.mergedCatalogs -ne 2 -or
+        (Get-FileHash "$translationFixture/payload/translations/qt_de.qm").Hash -cne $mergedBefore) {
+        throw 'Translation deployer omitted a locale or changed a merged Qt catalog.'
+    }
+    foreach ($case in @('missing-german-source','missing-french-base','missing-french-merged','changed-base','changed-merged','invalid-source','invalid-merged','changed-receipt')) {
+        $path = $null; $restoreBytes = $null
+        switch ($case) {
+            'missing-german-source' { $path = "$catalogRoot/qtbase_de.qm" }
+            'missing-french-base' { $path = "$translationFixture/payload/translations/qtbase_fr.qm" }
+            'missing-french-merged' { $path = "$translationFixture/payload/translations/qt_fr.qm" }
+            'changed-base' { $path = "$translationFixture/payload/translations/qtbase_de.qm" }
+            'changed-merged' { $path = "$translationFixture/payload/translations/qt_fr.qm" }
+            'invalid-source' { $path = "$catalogRoot/qtbase_fr.qm" }
+            'invalid-merged' { $path = "$translationFixture/payload/translations/qt_fr.qm" }
+            'changed-receipt' { $path = "$translationFixture/logs/qt-translation-deployment.json" }
+        }
+        $restoreBytes = [IO.File]::ReadAllBytes($path)
+        try {
+            if ($case.StartsWith('missing-')) { Remove-Item -LiteralPath $path }
+            elseif ($case.StartsWith('invalid-')) { [IO.File]::WriteAllBytes($path,[byte[]]::new(16)) }
+            elseif ($case -eq 'changed-receipt') { '[]' | Set-Content $path }
+            else { [IO.File]::WriteAllBytes($path, ($restoreBytes + [byte]1)) }
+            $failure = $null
+            try { & "$PSScriptRoot/deploy-qt-translations.ps1" -WorkDir $translationFixture -Verify }
+            catch { $failure = $_.Exception.Message }
+            if (!$failure) { throw "Translation verification accepted $case." }
+        } finally { [IO.File]::WriteAllBytes($path,$restoreBytes) }
+    }
+    & "$PSScriptRoot/deploy-qt-translations.ps1" -WorkDir $translationFixture -Verify
+    Write-Host 'Actual Qt translation deployer preserves merged catalogs, covers every locale and rejects eight missing/corrupt/tampered cases.'
+} finally {
+    Remove-Item -LiteralPath $translationFixture -Recurse -Force -ErrorAction SilentlyContinue
+}

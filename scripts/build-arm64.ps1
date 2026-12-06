@@ -95,7 +95,7 @@ try {
     # binary image-converter distribution. No application image assets are changed.
     $toolchain = "$vcpkg/scripts/buildsystems/vcpkg.cmake"
     $baseArgs = @('-G','Ninja','-DCMAKE_BUILD_TYPE=Release','-DCMAKE_C_FLAGS=/guard:cf','-DCMAKE_CXX_FLAGS=/guard:cf',
-        '-DCMAKE_EXE_LINKER_FLAGS=/guard:cf','-DCMAKE_SHARED_LINKER_FLAGS=/guard:cf', "-DCMAKE_TOOLCHAIN_FILE=$toolchain",
+        '-DCMAKE_EXE_LINKER_FLAGS=/guard:cf','-DCMAKE_SHARED_LINKER_FLAGS=/guard:cf','-DCMAKE_MODULE_LINKER_FLAGS=/guard:cf', "-DCMAKE_TOOLCHAIN_FILE=$toolchain",
         '-DVCPKG_MANIFEST_MODE=OFF', '-DVCPKG_TARGET_TRIPLET=arm64-native', "-DVCPKG_INSTALLED_DIR=$WorkDir/deps")
     Invoke-Checked cmake (@('-S',"$script:ProjectRoot/tools/icon-tools",'-B',"$WorkDir/icon-tools") + $baseArgs)
     Invoke-Checked cmake @('--build',"$WorkDir/icon-tools",'--parallel',$env:CMAKE_BUILD_PARALLEL_LEVEL)
