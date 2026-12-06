@@ -596,5 +596,28 @@
       ".work/research/environment-path-native-47608185381-job.log": "c2d2a86f696754ec35983cab7f2f45e368580b4dff3e70e75357f2551e06ed6f"
     },
     "retention": "Local copies do not expire with hosted artifacts; independent offline copy recommended."
+  },
+  "candidate47608512457": {
+    "classification": "unverified MSI; no installation/evidence/final attestation approval",
+    "msiArtifact": 15971317106,
+    "msiArtifactSha256": "77906d21fbdba7b250dbae7be9c727d0ff311b01b4a4cc3e83624ede355786e8",
+    "diagnosticsArtifact": 15971257249,
+    "diagnosticsArtifactSha256": "e7d62165febfc52aef07a9b196f38ed5745da943388b2002f65390fa8ea53d16",
+    "msiLocation": ".work/research/translations-47608512457-msi/Nextcloud-35.0.5-Unofficial-arm64.msi",
+    "msiSha256": "74f9d41d033e89c5fd050f140636ca204b51c800360ee2fb46e967d59511d0cb",
+    "localZipPrefix": ".work/research/translations-47608512457-",
+    "hostedMsiExpiresAt": "2026-12-13T05:01:55Z",
+    "localRetention": "No Actions expiration; independent offline backup recommended.",
+    "ctestSuitesPassed": 104,
+    "packagedFiles": 1620,
+    "payloadArm64Images": 122,
+    "baseCatalogs": 0,
+    "mergedCatalogs": 33,
+    "applicationCatalogs": 64,
+    "remainingBlockers": [
+      "Missing raw Qt Base catalogs in payload",
+      "Application MODULE linker CFG flag omitted, including MSI helper"
+    ],
+    "publicationApproved": false
   }
 }

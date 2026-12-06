@@ -1,0 +1,1000 @@
+{
+  "classification": "Read-only MSI File-table inventory; historical baseline is not candidate approval",
+  "msis": {
+    "baseline": [
+      {
+        "path": "i18n/client_af.qm",
+        "bytes": 21939
+      },
+      {
+        "path": "i18n/client_ar.qm",
+        "bytes": 148909
+      },
+      {
+        "path": "i18n/client_bg.qm",
+        "bytes": 122783
+      },
+      {
+        "path": "i18n/client_br.qm",
+        "bytes": 62289
+      },
+      {
+        "path": "i18n/client_ca.qm",
+        "bytes": 83657
+      },
+      {
+        "path": "i18n/client_cs.qm",
+        "bytes": 202076
+      },
+      {
+        "path": "i18n/client_da.qm",
+        "bytes": 253375
+      },
+      {
+        "path": "i18n/client_de.qm",
+        "bytes": 278680
+      },
+      {
+        "path": "i18n/client_el.qm",
+        "bytes": 247056
+      },
+      {
+        "path": "i18n/client_en.qm",
+        "bytes": 4908
+      },
+      {
+        "path": "i18n/client_en_GB.qm",
+        "bytes": 245016
+      },
+      {
+        "path": "i18n/client_eo.qm",
+        "bytes": 53243
+      },
+      {
+        "path": "i18n/client_es.qm",
+        "bytes": 246284
+      },
+      {
+        "path": "i18n/client_es_AR.qm",
+        "bytes": 40783
+      },
+      {
+        "path": "i18n/client_es_CL.qm",
+        "bytes": 52060
+      },
+      {
+        "path": "i18n/client_es_CO.qm",
+        "bytes": 52313
+      },
+      {
+        "path": "i18n/client_es_CR.qm",
+        "bytes": 52060
+      },
+      {
+        "path": "i18n/client_es_DO.qm",
+        "bytes": 52060
+      },
+      {
+        "path": "i18n/client_es_EC.qm",
+        "bytes": 130644
+      },
+      {
+        "path": "i18n/client_es_GT.qm",
+        "bytes": 54698
+      },
+      {
+        "path": "i18n/client_es_HN.qm",
+        "bytes": 52060
+      },
+      {
+        "path": "i18n/client_es_MX.qm",
+        "bytes": 147188
+      },
+      {
+        "path": "i18n/client_es_SV.qm",
+        "bytes": 52060
+      },
+      {
+        "path": "i18n/client_et.qm",
+        "bytes": 261528
+      },
+      {
+        "path": "i18n/client_eu.qm",
+        "bytes": 151314
+      },
+      {
+        "path": "i18n/client_fa.qm",
+        "bytes": 205140
+      },
+      {
+        "path": "i18n/client_fi.qm",
+        "bytes": 88945
+      },
+      {
+        "path": "i18n/client_fr.qm",
+        "bytes": 281099
+      },
+      {
+        "path": "i18n/client_ga.qm",
+        "bytes": 273190
+      },
+      {
+        "path": "i18n/client_gl.qm",
+        "bytes": 227952
+      },
+      {
+        "path": "i18n/client_he.qm",
+        "bytes": 52548
+      },
+      {
+        "path": "i18n/client_hr.qm",
+        "bytes": 193146
+      },
+      {
+        "path": "i18n/client_hu.qm",
+        "bytes": 206132
+      },
+      {
+        "path": "i18n/client_id.qm",
+        "bytes": 252904
+      },
+      {
+        "path": "i18n/client_is.qm",
+        "bytes": 94892
+      },
+      {
+        "path": "i18n/client_it.qm",
+        "bytes": 201199
+      },
+      {
+        "path": "i18n/client_ja.qm",
+        "bytes": 192993
+      },
+      {
+        "path": "i18n/client_kab.qm",
+        "bytes": 152835
+      },
+      {
+        "path": "i18n/client_ko.qm",
+        "bytes": 113365
+      },
+      {
+        "path": "i18n/client_lo.qm",
+        "bytes": 162387
+      },
+      {
+        "path": "i18n/client_lt_LT.qm",
+        "bytes": 235722
+      },
+      {
+        "path": "i18n/client_lv.qm",
+        "bytes": 84604
+      },
+      {
+        "path": "i18n/client_mk.qm",
+        "bytes": 69076
+      },
+      {
+        "path": "i18n/client_nb_NO.qm",
+        "bytes": 137428
+      },
+      {
+        "path": "i18n/client_nl.qm",
+        "bytes": 145810
+      },
+      {
+        "path": "i18n/client_oc.qm",
+        "bytes": 46733
+      },
+      {
+        "path": "i18n/client_pl.qm",
+        "bytes": 196500
+      },
+      {
+        "path": "i18n/client_pt.qm",
+        "bytes": 212966
+      },
+      {
+        "path": "i18n/client_pt_BR.qm",
+        "bytes": 269540
+      },
+      {
+        "path": "i18n/client_ro.qm",
+        "bytes": 262456
+      },
+      {
+        "path": "i18n/client_ru.qm",
+        "bytes": 261350
+      },
+      {
+        "path": "i18n/client_sc.qm",
+        "bytes": 90113
+      },
+      {
+        "path": "i18n/client_sk.qm",
+        "bytes": 260992
+      },
+      {
+        "path": "i18n/client_sl.qm",
+        "bytes": 126449
+      },
+      {
+        "path": "i18n/client_sr.qm",
+        "bytes": 181603
+      },
+      {
+        "path": "i18n/client_sv.qm",
+        "bytes": 251583
+      },
+      {
+        "path": "i18n/client_sw.qm",
+        "bytes": 185331
+      },
+      {
+        "path": "i18n/client_th.qm",
+        "bytes": 52294
+      },
+      {
+        "path": "i18n/client_tr.qm",
+        "bytes": 251640
+      },
+      {
+        "path": "i18n/client_ug.qm",
+        "bytes": 184573
+      },
+      {
+        "path": "i18n/client_uk.qm",
+        "bytes": 246284
+      },
+      {
+        "path": "i18n/client_zh_CN.qm",
+        "bytes": 169915
+      },
+      {
+        "path": "i18n/client_zh_HK.qm",
+        "bytes": 170837
+      },
+      {
+        "path": "i18n/client_zh_TW.qm",
+        "bytes": 171129
+      },
+      {
+        "path": "licenses/dependencies/locale/ar/LC_MESSAGES/karchive6_qt.qm",
+        "bytes": 12718
+      },
+      {
+        "path": "licenses/dependencies/locale/ast/LC_MESSAGES/karchive6_qt.qm",
+        "bytes": 141
+      },
+      {
+        "path": "licenses/dependencies/locale/bg/LC_MESSAGES/karchive6_qt.qm",
+        "bytes": 14517
+      },
+      {
+        "path": "licenses/dependencies/locale/ca/LC_MESSAGES/karchive6_qt.qm",
+        "bytes": 15459
+      },
+      {
+        "path": "licenses/dependencies/locale/ca@valencia/LC_MESSAGES/karchive6_qt.qm",
+        "bytes": 16179
+      },
+      {
+        "path": "licenses/dependencies/locale/cs/LC_MESSAGES/karchive6_qt.qm",
+        "bytes": 14163
+      },
+      {
+        "path": "licenses/dependencies/locale/de/LC_MESSAGES/karchive6_qt.qm",
+        "bytes": 14199
+      },
+      {
+        "path": "licenses/dependencies/locale/el/LC_MESSAGES/karchive6_qt.qm",
+        "bytes": 127
+      },
+      {
+        "path": "licenses/dependencies/locale/en_GB/LC_MESSAGES/karchive6_qt.qm",
+        "bytes": 559
+      },
+      {
+        "path": "licenses/dependencies/locale/eo/LC_MESSAGES/karchive6_qt.qm",
+        "bytes": 11666
+      },
+      {
+        "path": "licenses/dependencies/locale/es/LC_MESSAGES/karchive6_qt.qm",
+        "bytes": 15819
+      },
+      {
+        "path": "licenses/dependencies/locale/eu/LC_MESSAGES/karchive6_qt.qm",
+        "bytes": 14985
+      },
+      {
+        "path": "licenses/dependencies/locale/fi/LC_MESSAGES/karchive6_qt.qm",
+        "bytes": 14431
+      },
+      {
+        "path": "licenses/dependencies/locale/fr/LC_MESSAGES/karchive6_qt.qm",
+        "bytes": 17159
+      },
+      {
+        "path": "licenses/dependencies/locale/ga/LC_MESSAGES/karchive6_qt.qm",
+        "bytes": 33
+      },
+      {
+        "path": "licenses/dependencies/locale/gl/LC_MESSAGES/karchive6_qt.qm",
+        "bytes": 14880
+      },
+      {
+        "path": "licenses/dependencies/locale/he/LC_MESSAGES/karchive6_qt.qm",
+        "bytes": 12363
+      },
+      {
+        "path": "licenses/dependencies/locale/hi/LC_MESSAGES/karchive6_qt.qm",
+        "bytes": 11249
+      },
+      {
+        "path": "licenses/dependencies/locale/hu/LC_MESSAGES/karchive6_qt.qm",
+        "bytes": 13330
+      },
+      {
+        "path": "licenses/dependencies/locale/ia/LC_MESSAGES/karchive6_qt.qm",
+        "bytes": 14489
+      },
+      {
+        "path": "licenses/dependencies/locale/id/LC_MESSAGES/karchive6_qt.qm",
+        "bytes": 11882
+      },
+      {
+        "path": "licenses/dependencies/locale/it/LC_MESSAGES/karchive6_qt.qm",
+        "bytes": 15387
+      },
+      {
+        "path": "licenses/dependencies/locale/ja/LC_MESSAGES/karchive6_qt.qm",
+        "bytes": 9254
+      },
+      {
+        "path": "licenses/dependencies/locale/ka/LC_MESSAGES/karchive6_qt.qm",
+        "bytes": 14015
+      },
+      {
+        "path": "licenses/dependencies/locale/ko/LC_MESSAGES/karchive6_qt.qm",
+        "bytes": 10462
+      },
+      {
+        "path": "licenses/dependencies/locale/lt/LC_MESSAGES/karchive6_qt.qm",
+        "bytes": 14537
+      },
+      {
+        "path": "licenses/dependencies/locale/lv/LC_MESSAGES/karchive6_qt.qm",
+        "bytes": 13885
+      },
+      {
+        "path": "licenses/dependencies/locale/nl/LC_MESSAGES/karchive6_qt.qm",
+        "bytes": 14547
+      },
+      {
+        "path": "licenses/dependencies/locale/nn/LC_MESSAGES/karchive6_qt.qm",
+        "bytes": 13709
+      },
+      {
+        "path": "licenses/dependencies/locale/pa/LC_MESSAGES/karchive6_qt.qm",
+        "bytes": 1214
+      },
+      {
+        "path": "licenses/dependencies/locale/pl/LC_MESSAGES/karchive6_qt.qm",
+        "bytes": 14839
+      },
+      {
+        "path": "licenses/dependencies/locale/pt/LC_MESSAGES/karchive6_qt.qm",
+        "bytes": 12880
+      },
+      {
+        "path": "licenses/dependencies/locale/pt_BR/LC_MESSAGES/karchive6_qt.qm",
+        "bytes": 15020
+      },
+      {
+        "path": "licenses/dependencies/locale/ro/LC_MESSAGES/karchive6_qt.qm",
+        "bytes": 13818
+      },
+      {
+        "path": "licenses/dependencies/locale/ru/LC_MESSAGES/karchive6_qt.qm",
+        "bytes": 15198
+      },
+      {
+        "path": "licenses/dependencies/locale/sa/LC_MESSAGES/karchive6_qt.qm",
+        "bytes": 11388
+      },
+      {
+        "path": "licenses/dependencies/locale/sk/LC_MESSAGES/karchive6_qt.qm",
+        "bytes": 13108
+      },
+      {
+        "path": "licenses/dependencies/locale/sl/LC_MESSAGES/karchive6_qt.qm",
+        "bytes": 14218
+      },
+      {
+        "path": "licenses/dependencies/locale/sv/LC_MESSAGES/karchive6_qt.qm",
+        "bytes": 13281
+      },
+      {
+        "path": "licenses/dependencies/locale/ta/LC_MESSAGES/karchive6_qt.qm",
+        "bytes": 3935
+      },
+      {
+        "path": "licenses/dependencies/locale/tr/LC_MESSAGES/karchive6_qt.qm",
+        "bytes": 13304
+      },
+      {
+        "path": "licenses/dependencies/locale/ug/LC_MESSAGES/karchive6_qt.qm",
+        "bytes": 806
+      },
+      {
+        "path": "licenses/dependencies/locale/uk/LC_MESSAGES/karchive6_qt.qm",
+        "bytes": 14974
+      },
+      {
+        "path": "licenses/dependencies/locale/zh_CN/LC_MESSAGES/karchive6_qt.qm",
+        "bytes": 9307
+      },
+      {
+        "path": "licenses/dependencies/locale/zh_TW/LC_MESSAGES/karchive6_qt.qm",
+        "bytes": 9307
+      }
+    ],
+    "47608512457": [
+      {
+        "path": "i18n/client_af.qm",
+        "bytes": 21939
+      },
+      {
+        "path": "i18n/client_ar.qm",
+        "bytes": 148909
+      },
+      {
+        "path": "i18n/client_bg.qm",
+        "bytes": 122783
+      },
+      {
+        "path": "i18n/client_br.qm",
+        "bytes": 62289
+      },
+      {
+        "path": "i18n/client_ca.qm",
+        "bytes": 83657
+      },
+      {
+        "path": "i18n/client_cs.qm",
+        "bytes": 202076
+      },
+      {
+        "path": "i18n/client_da.qm",
+        "bytes": 253375
+      },
+      {
+        "path": "i18n/client_de.qm",
+        "bytes": 278680
+      },
+      {
+        "path": "i18n/client_el.qm",
+        "bytes": 247056
+      },
+      {
+        "path": "i18n/client_en.qm",
+        "bytes": 4908
+      },
+      {
+        "path": "i18n/client_en_GB.qm",
+        "bytes": 245016
+      },
+      {
+        "path": "i18n/client_eo.qm",
+        "bytes": 53243
+      },
+      {
+        "path": "i18n/client_es.qm",
+        "bytes": 246284
+      },
+      {
+        "path": "i18n/client_es_AR.qm",
+        "bytes": 40783
+      },
+      {
+        "path": "i18n/client_es_CL.qm",
+        "bytes": 52060
+      },
+      {
+        "path": "i18n/client_es_CO.qm",
+        "bytes": 52313
+      },
+      {
+        "path": "i18n/client_es_CR.qm",
+        "bytes": 52060
+      },
+      {
+        "path": "i18n/client_es_DO.qm",
+        "bytes": 52060
+      },
+      {
+        "path": "i18n/client_es_EC.qm",
+        "bytes": 130644
+      },
+      {
+        "path": "i18n/client_es_GT.qm",
+        "bytes": 54698
+      },
+      {
+        "path": "i18n/client_es_HN.qm",
+        "bytes": 52060
+      },
+      {
+        "path": "i18n/client_es_MX.qm",
+        "bytes": 147188
+      },
+      {
+        "path": "i18n/client_es_SV.qm",
+        "bytes": 52060
+      },
+      {
+        "path": "i18n/client_et.qm",
+        "bytes": 261528
+      },
+      {
+        "path": "i18n/client_eu.qm",
+        "bytes": 151314
+      },
+      {
+        "path": "i18n/client_fa.qm",
+        "bytes": 205140
+      },
+      {
+        "path": "i18n/client_fi.qm",
+        "bytes": 88945
+      },
+      {
+        "path": "i18n/client_fr.qm",
+        "bytes": 281099
+      },
+      {
+        "path": "i18n/client_ga.qm",
+        "bytes": 273190
+      },
+      {
+        "path": "i18n/client_gl.qm",
+        "bytes": 227952
+      },
+      {
+        "path": "i18n/client_he.qm",
+        "bytes": 52548
+      },
+      {
+        "path": "i18n/client_hr.qm",
+        "bytes": 193146
+      },
+      {
+        "path": "i18n/client_hu.qm",
+        "bytes": 206132
+      },
+      {
+        "path": "i18n/client_id.qm",
+        "bytes": 252904
+      },
+      {
+        "path": "i18n/client_is.qm",
+        "bytes": 94892
+      },
+      {
+        "path": "i18n/client_it.qm",
+        "bytes": 201199
+      },
+      {
+        "path": "i18n/client_ja.qm",
+        "bytes": 192993
+      },
+      {
+        "path": "i18n/client_kab.qm",
+        "bytes": 152835
+      },
+      {
+        "path": "i18n/client_ko.qm",
+        "bytes": 113365
+      },
+      {
+        "path": "i18n/client_lo.qm",
+        "bytes": 162387
+      },
+      {
+        "path": "i18n/client_lt_LT.qm",
+        "bytes": 235722
+      },
+      {
+        "path": "i18n/client_lv.qm",
+        "bytes": 84604
+      },
+      {
+        "path": "i18n/client_mk.qm",
+        "bytes": 69076
+      },
+      {
+        "path": "i18n/client_nb_NO.qm",
+        "bytes": 137428
+      },
+      {
+        "path": "i18n/client_nl.qm",
+        "bytes": 145810
+      },
+      {
+        "path": "i18n/client_oc.qm",
+        "bytes": 46733
+      },
+      {
+        "path": "i18n/client_pl.qm",
+        "bytes": 196500
+      },
+      {
+        "path": "i18n/client_pt.qm",
+        "bytes": 212966
+      },
+      {
+        "path": "i18n/client_pt_BR.qm",
+        "bytes": 269540
+      },
+      {
+        "path": "i18n/client_ro.qm",
+        "bytes": 262456
+      },
+      {
+        "path": "i18n/client_ru.qm",
+        "bytes": 261350
+      },
+      {
+        "path": "i18n/client_sc.qm",
+        "bytes": 90113
+      },
+      {
+        "path": "i18n/client_sk.qm",
+        "bytes": 260992
+      },
+      {
+        "path": "i18n/client_sl.qm",
+        "bytes": 126449
+      },
+      {
+        "path": "i18n/client_sr.qm",
+        "bytes": 181603
+      },
+      {
+        "path": "i18n/client_sv.qm",
+        "bytes": 251583
+      },
+      {
+        "path": "i18n/client_sw.qm",
+        "bytes": 185331
+      },
+      {
+        "path": "i18n/client_th.qm",
+        "bytes": 52294
+      },
+      {
+        "path": "i18n/client_tr.qm",
+        "bytes": 251640
+      },
+      {
+        "path": "i18n/client_ug.qm",
+        "bytes": 184573
+      },
+      {
+        "path": "i18n/client_uk.qm",
+        "bytes": 246284
+      },
+      {
+        "path": "i18n/client_zh_CN.qm",
+        "bytes": 169915
+      },
+      {
+        "path": "i18n/client_zh_HK.qm",
+        "bytes": 170837
+      },
+      {
+        "path": "i18n/client_zh_TW.qm",
+        "bytes": 171129
+      },
+      {
+        "path": "translations/qt_ar.qm",
+        "bytes": 160604
+      },
+      {
+        "path": "translations/qt_bg.qm",
+        "bytes": 236116
+      },
+      {
+        "path": "translations/qt_ca.qm",
+        "bytes": 384327
+      },
+      {
+        "path": "translations/qt_cs.qm",
+        "bytes": 174701
+      },
+      {
+        "path": "translations/qt_da.qm",
+        "bytes": 251481
+      },
+      {
+        "path": "translations/qt_de.qm",
+        "bytes": 344849
+      },
+      {
+        "path": "translations/qt_en.qm",
+        "bytes": 33
+      },
+      {
+        "path": "translations/qt_es.qm",
+        "bytes": 234638
+      },
+      {
+        "path": "translations/qt_fa.qm",
+        "bytes": 178019
+      },
+      {
+        "path": "translations/qt_fi.qm",
+        "bytes": 245716
+      },
+      {
+        "path": "translations/qt_fr.qm",
+        "bytes": 223497
+      },
+      {
+        "path": "translations/qt_gd.qm",
+        "bytes": 189580
+      },
+      {
+        "path": "translations/qt_he.qm",
+        "bytes": 138690
+      },
+      {
+        "path": "translations/qt_hr.qm",
+        "bytes": 210554
+      },
+      {
+        "path": "translations/qt_hu.qm",
+        "bytes": 306227
+      },
+      {
+        "path": "translations/qt_it.qm",
+        "bytes": 161133
+      },
+      {
+        "path": "translations/qt_ja.qm",
+        "bytes": 182415
+      },
+      {
+        "path": "translations/qt_ka.qm",
+        "bytes": 306817
+      },
+      {
+        "path": "translations/qt_kk.qm",
+        "bytes": 368925
+      },
+      {
+        "path": "translations/qt_ko.qm",
+        "bytes": 214100
+      },
+      {
+        "path": "translations/qt_lg.qm",
+        "bytes": 315764
+      },
+      {
+        "path": "translations/qt_lv.qm",
+        "bytes": 207499
+      },
+      {
+        "path": "translations/qt_nl.qm",
+        "bytes": 277794
+      },
+      {
+        "path": "translations/qt_nn.qm",
+        "bytes": 261835
+      },
+      {
+        "path": "translations/qt_pl.qm",
+        "bytes": 234649
+      },
+      {
+        "path": "translations/qt_pt_BR.qm",
+        "bytes": 426954
+      },
+      {
+        "path": "translations/qt_ru.qm",
+        "bytes": 280362
+      },
+      {
+        "path": "translations/qt_sk.qm",
+        "bytes": 174373
+      },
+      {
+        "path": "translations/qt_sv.qm",
+        "bytes": 355065
+      },
+      {
+        "path": "translations/qt_tr.qm",
+        "bytes": 352817
+      },
+      {
+        "path": "translations/qt_uk.qm",
+        "bytes": 240659
+      },
+      {
+        "path": "translations/qt_zh_CN.qm",
+        "bytes": 216984
+      },
+      {
+        "path": "translations/qt_zh_TW.qm",
+        "bytes": 126796
+      }
+    ]
+  },
+  "addedBaseCatalogs": [
+    {
+      "path": "translations/qtbase_ar.qm",
+      "bytes": 160017,
+      "sha256": "e03fe68d83201543698fd7fe267dd5dfc5bfd195147e74ff2f19ac3491401263"
+    },
+    {
+      "path": "translations/qtbase_bg.qm",
+      "bytes": 165337,
+      "sha256": "e448ac9e3f16c29eb27af3012efe21052daa78fabfb34cd6dff2f69ee3bd3cdb"
+    },
+    {
+      "path": "translations/qtbase_ca.qm",
+      "bytes": 269007,
+      "sha256": "5298532fc52ffbc4e2c549f277151a61e741921c834286f7c04d3753677b6b04"
+    },
+    {
+      "path": "translations/qtbase_cs.qm",
+      "bytes": 174701,
+      "sha256": "03028b42df5479270371e4c3bdc7df2f56cbbe6dda956a2864ac6f6415861fe8"
+    },
+    {
+      "path": "translations/qtbase_da.qm",
+      "bytes": 181387,
+      "sha256": "7d1e5ca3310b54d104c19bf2abd402b38e584e87039a70e153c4a9af74b25c22"
+    },
+    {
+      "path": "translations/qtbase_de.qm",
+      "bytes": 223282,
+      "sha256": "ed828a83dfaa51944f166c842155b48ab3bd7cb2c46dcd96269eb5d48af4f63f"
+    },
+    {
+      "path": "translations/qtbase_en.qm",
+      "bytes": 33,
+      "sha256": "494ac9a2b2cb2fdeced353f4a9f898ed8dcf616e9bc667438c62681e3f7f79cf"
+    },
+    {
+      "path": "translations/qtbase_es.qm",
+      "bytes": 165170,
+      "sha256": "4ffda56ba3bb5414ab0482d1dde64a6f226e3488f6b7f3f11a150e01f53fa4c8"
+    },
+    {
+      "path": "translations/qtbase_fa.qm",
+      "bytes": 148156,
+      "sha256": "f78e59b5bdd586181a999034ba418868ed17fe9c05707fb65e523f70e92253d2"
+    },
+    {
+      "path": "translations/qtbase_fi.qm",
+      "bytes": 179941,
+      "sha256": "e47fe13713e184d07fa4495dde0c589b0e8f562e91574a3558a9363443a4fa72"
+    },
+    {
+      "path": "translations/qtbase_fr.qm",
+      "bytes": 159463,
+      "sha256": "314243a55c32679ad473fdfe48dc7d66e973ad0fc8bf2164480c58dddb50c1a7"
+    },
+    {
+      "path": "translations/qtbase_gd.qm",
+      "bytes": 189580,
+      "sha256": "63b439dd44139aa3aed54c2ebe03fa9bc77f22c14ed8fba8eff2608445bb233d"
+    },
+    {
+      "path": "translations/qtbase_he.qm",
+      "bytes": 138690,
+      "sha256": "e1ebca16afe8994356f81ca007fbdb9ddf865842010fe908923d873b687cad3f"
+    },
+    {
+      "path": "translations/qtbase_hr.qm",
+      "bytes": 149711,
+      "sha256": "bb9eec9a9a652c1340dc75eb2e749be50df00f885b3d6900dfc76799c45b244d"
+    },
+    {
+      "path": "translations/qtbase_hu.qm",
+      "bytes": 205885,
+      "sha256": "98463295539d769c8645a0b7fb95ad38454cfd0b14f36af485513f036ddbbbc6"
+    },
+    {
+      "path": "translations/qtbase_it.qm",
+      "bytes": 161166,
+      "sha256": "7808ed542a7833c4bd94ec8bdfbbca00bb4f2fe15979b9121ce3249323687300"
+    },
+    {
+      "path": "translations/qtbase_ja.qm",
+      "bytes": 129913,
+      "sha256": "2b9581c69b975f59be505b127cd3c19d403ef3d12e0e8386fb97238223e9c1df"
+    },
+    {
+      "path": "translations/qtbase_ka.qm",
+      "bytes": 201105,
+      "sha256": "e55e4b72fa620bebee5297ca59dfe2f49894a1e544f2b7485b1cfd8829289d6f"
+    },
+    {
+      "path": "translations/qtbase_kk.qm",
+      "bytes": 259281,
+      "sha256": "8bab72c453e87489d76cc7efffc57e947cbfa239dee4d6fa113f7b7b8cbd5b86"
+    },
+    {
+      "path": "translations/qtbase_ko.qm",
+      "bytes": 156799,
+      "sha256": "0179ed1b136e1cb3f583351eaa2c545ba3d83a6ee3f82c32505926a1a5f5f183"
+    },
+    {
+      "path": "translations/qtbase_lg.qm",
+      "bytes": 315764,
+      "sha256": "31c0cc4ce13b1d74fe0c19ed0b47638fb31e20c93ee08092533e884007aebfb5"
+    },
+    {
+      "path": "translations/qtbase_lv.qm",
+      "bytes": 153608,
+      "sha256": "846e047573ae40c83671c3ba7f73e27efc24b98c82701da0df9973e574178bb2"
+    },
+    {
+      "path": "translations/qtbase_nl.qm",
+      "bytes": 202861,
+      "sha256": "f61513bcdbb6ad800585f9437a95d018aab17fa12ee414aa31462ff279d8240e"
+    },
+    {
+      "path": "translations/qtbase_nn.qm",
+      "bytes": 196411,
+      "sha256": "f9f2fb7c60e7fcb38bbd3c1314ef122145594265e20b0659ff00004baab13ac7"
+    },
+    {
+      "path": "translations/qtbase_pl.qm",
+      "bytes": 162962,
+      "sha256": "3cf6b5c14d5eb0cf81e9af2066e66b3aa579a6b9b3c323ed670761f6254a8c54"
+    },
+    {
+      "path": "translations/qtbase_pt_BR.qm",
+      "bytes": 290955,
+      "sha256": "3475d61604b938d459949801a906dbd34a8ca824ade94120015d676e208da859"
+    },
+    {
+      "path": "translations/qtbase_ru.qm",
+      "bytes": 203767,
+      "sha256": "3da6605668f9178d11a838c4515478084dcfb4f9cf22f99d7a92b492db9c224b"
+    },
+    {
+      "path": "translations/qtbase_sk.qm",
+      "bytes": 125763,
+      "sha256": "d586ae2c314074cf398417fdecb40709d5478dfeb0a67c2fe60d509ee9b59ed7"
+    },
+    {
+      "path": "translations/qtbase_sv.qm",
+      "bytes": 249963,
+      "sha256": "5a2178dd2c03cc4516697f1fb0049649c9ed53f5cde6b937786733dae06aeda8"
+    },
+    {
+      "path": "translations/qtbase_tr.qm",
+      "bytes": 248720,
+      "sha256": "353fdfd7165659a49212e7a25bf91c0a71588e52c836f7496640f26782414634"
+    },
+    {
+      "path": "translations/qtbase_uk.qm",
+      "bytes": 158274,
+      "sha256": "51b8ff55b37dc5907d637a8ddda12fbe816852b0244c74eb4f0fb84867a786e0"
+    },
+    {
+      "path": "translations/qtbase_zh_CN.qm",
+      "bytes": 147222,
+      "sha256": "0481a9b92a6f0578400e960a7d5ee70217a6a450eaf7f98b7d32b8dbd0d58616"
+    },
+    {
+      "path": "translations/qtbase_zh_TW.qm",
+      "bytes": 126185,
+      "sha256": "21012b2b427f8d09d31ce9cae582ca27955b478ca3dc2ec18a3068d808638c6a"
+    }
+  ]
+}

@@ -214,6 +214,36 @@ if ($env:NC_STAGE_FIXTURE_FAIL -eq 'true') { throw 'expected fixture payload fai
         $metadata.toolchainIdentitySha256 = (Get-FileHash "$fixture/logs/toolchain-identity.json").Hash.ToLowerInvariant()
         $metadata | ConvertTo-Json | Set-Content "$fixture/logs/compiled-checkpoint.json"
     }
+    # Validate the actual application's linker flags on a tiny native MODULE,
+    # not Nextcloud or a cached dependency. MODULE has its own CMake flag family.
+    $buildTokens = $null; $buildErrors = $null
+    $buildAst = [Management.Automation.Language.Parser]::ParseFile(
+        "$PSScriptRoot/build-arm64.ps1", [ref]$buildTokens, [ref]$buildErrors)
+    $arguments = $buildAst.Find({ param($node)
+        $node -is [Management.Automation.Language.AssignmentStatementAst] -and
+        $node.Left.Extent.Text -eq '$baseArgs'
+    }, $true)
+    $hardening = @($arguments.FindAll({ param($node)
+        $node -is [Management.Automation.Language.StringConstantExpressionAst] -and
+        $node.Value -match '^-DCMAKE_(C|CXX|EXE_LINKER|SHARED_LINKER|MODULE_LINKER)_FLAGS='
+    }, $true) | ForEach-Object { $_.Value })
+    if ($hardening.Count -ne 5) { throw 'Expected all five application compiler/linker hardening flags.' }
+    $module = "$WorkDir/module-probe"
+    New-Item -ItemType Directory -Force $module | Out-Null
+    "cmake_minimum_required(VERSION 3.21)`nproject(NativeCfgProbe LANGUAGES CXX)`nadd_library(native_cfg_probe MODULE probe.cpp)" |
+        Set-Content "$module/CMakeLists.txt"
+    'extern "C" __declspec(dllexport) int probe(int (*callback)()) { return callback(); }' |
+        Set-Content "$module/probe.cpp"
+    Invoke-Checked cmake (@('-S',$module,'-B',"$module/build",'-G','Ninja','-DCMAKE_BUILD_TYPE=Release',
+        "-DCMAKE_LIBRARY_OUTPUT_DIRECTORY=$module/output","-DCMAKE_RUNTIME_OUTPUT_DIRECTORY=$module/output") + $hardening)
+    Invoke-Checked cmake @('--build',"$module/build")
+    Invoke-Checked python @("$PSScriptRoot/pe_audit.py","$module/output",'--require-mitigations',
+        '--system-dir',"$env:SystemRoot/System32",'--output',"$WorkDir/logs/native-module-hardening.json")
+    $moduleAudit = @(Get-Content "$WorkDir/logs/native-module-hardening.json" -Raw | ConvertFrom-Json)
+    if (@($moduleAudit | Where-Object { $_.path -eq 'native_cfg_probe.dll' -and
+        $_.machine -ceq 'aa64' -and $_.mitigations.cfg }).Count -ne 1) {
+        throw 'Native MODULE hardening regression failed.'
+    }
     Restore-ProbeEnvironment $initial
     # Standalone stages initialize themselves but leave their caller unchanged.
     for ($i = 1; $i -le 2; $i++) {
@@ -221,7 +251,7 @@ if ($env:NC_STAGE_FIXTURE_FAIL -eq 'true') { throw 'expected fixture payload fai
         Assert-ProbeEnvironment $initial
     }
     @{ result = 'passed'; reusedStageCalls = $completed.Count; standaloneStageCalls = 2
-       mixedSeparatorStageCalls = 5; payloadFailurePropagated = $true; changedCompilerRejected = $true; environmentRestored = $true
+       moduleHardening = 'passed'; mixedSeparatorStageCalls = 5; payloadFailurePropagated = $true; changedCompilerRejected = $true; environmentRestored = $true
        nextcloudCompiled = $false; installerValidated = $false; legacy = $legacy } |
         ConvertTo-Json -Depth 5 | Set-Content "$WorkDir/logs/environment-probe-result.json"
     Copy-Item "$fixture/logs/stage-environment.jsonl" "$WorkDir/logs/repeated-stage-environment.jsonl"
