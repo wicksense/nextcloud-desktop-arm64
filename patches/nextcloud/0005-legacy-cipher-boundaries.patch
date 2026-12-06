@@ -1,0 +1,328 @@
+--- a/src/libsync/clientsideencryption.cpp
++++ b/src/libsync/clientsideencryption.cpp
+@@ -93,27 +93,82 @@
+ 
+ constexpr qint64 blockSize = 1024;
+ 
+-QList<QByteArray> oldCipherFormatSplit(const QByteArray &cipher)
++bool validCipherParts(const QList<QByteArray> &parts, int ivSize, bool allowSalt)
++{
++    if (parts.size() != 2 && !(allowSalt && parts.size() == 3)) {
++        return false;
++    }
++    for (qsizetype i = 0; i < parts.size(); ++i) {
++        const auto decoded = QByteArray::fromBase64(parts.at(i), QByteArray::AbortOnBase64DecodingErrors);
++        // Permit omitted padding, but not ignored characters, misplaced
++        // padding or nonzero pad bits. Never guess a field's decoded bytes.
++        const auto encoded = decoded.toBase64();
++        if ((encoded != parts.at(i) && QByteArray(encoded).replace("=", "") != parts.at(i))
++            || (i == 0 && decoded.size() < OCC::Constants::e2EeTagSize)
++            || (i == 1 && (decoded.isEmpty() || (ivSize && decoded.size() != ivSize)))) {
++            return false;
++        }
++    }
++    return true;
++}
++
++QList<QByteArray> oldCipherFormatSplit(const QByteArray &cipher, int ivSize, bool allowSalt)
+ {
+     const auto separator = QByteArrayLiteral("fA=="); // BASE64 encoded '|'
+-    auto result = QList<QByteArray>();
+-
+-    auto data = cipher;
+-    auto index = data.indexOf(separator);
+-    while (index >=0) {
+-        result.append(data.left(index));
+-        data = data.mid(index + separator.size());
+-        index = data.indexOf(separator);
+-    }
+-
+-    result.append(data);
++    const auto first = cipher.indexOf(separator);
++    if (first < 0) {
++        return {};
++    }
++    const auto encodedIvSize = 4 * ((ivSize + 2) / 3);
++    QList<int> ivWidths{encodedIvSize};
++    const auto unpaddedIvSize = (ivSize * 8 + 5) / 6;
++    if (unpaddedIvSize != encodedIvSize) {
++        ivWidths.append(unpaddedIvSize);
++    }
++    QList<QByteArray> result;
++    // In canonical Base64, '==' can only end a field. The first marker is
++    // either the separator or the ciphertext's final quartet followed by it.
++    // At most two boundaries and two IV widths; never retry decryption.
++    for (const auto boundary : {first, first + separator.size()}) {
++        if (cipher.mid(boundary, separator.size()) != separator) {
++            continue;
++        }
++        for (const auto width : ivWidths) {
++            const auto ivStart = boundary + separator.size();
++            const auto ivEnd = ivStart + width;
++            if (ivEnd > cipher.size()) {
++                continue;
++            }
++            QList<QByteArray> candidate{cipher.left(boundary), cipher.mid(ivStart, width)};
++            if (ivEnd != cipher.size()) {
++                if (!allowSalt || cipher.mid(ivEnd, separator.size()) != separator) {
++                    continue;
++                }
++                // Salt is the entire remaining field, including a possible
++                // fA== suffix. Older callers also passed salt-stripped keys.
++                candidate.append(cipher.mid(ivEnd + separator.size()));
++            }
++            if (!validCipherParts(candidate, ivSize, allowSalt)) {
++                continue;
++            }
++            if (!result.isEmpty()) {
++                return {}; // Never accept more than one valid interpretation.
++            }
++            result = candidate;
++        }
++    }
+     return result;
+ }
+ 
+-QList<QByteArray> splitCipherParts(const QByteArray &data)
++QList<QByteArray> splitCipherParts(const QByteArray &data, int legacyIvSize, bool allowSalt)
+ {
+     const auto isOldFormat = !data.contains('|');
+-    const auto parts = isOldFormat ? oldCipherFormatSplit(data) : data.split('|');
++    const auto parts = isOldFormat ? oldCipherFormatSplit(data, legacyIvSize, allowSalt) : data.split('|');
++    // The modern delimiter is unambiguous. Keep its existing support for
++    // nonempty GCM IV lengths; legacy writers used 12/private and 16/symmetric.
++    if (!validCipherParts(parts, isOldFormat ? legacyIvSize : 0, allowSalt)) {
++        return {};
++    }
+     qCInfo(lcCse()) << "found parts:" << parts << "old format?" << isOldFormat;
+     return parts;
+ }
+@@ -386,7 +441,10 @@
+ }
+ 
+ QByteArray decryptPrivateKey(const QByteArray& key, const QByteArray& data) {
+-    const auto parts = splitCipherParts(data);
++    if (key.size() < 32) {
++        return {};
++    }
++    const auto parts = splitCipherParts(data, 12, true);
+     if (parts.size() < 2) {
+         qCInfo(lcCse()) << "Not enough parts found";
+         return QByteArray();
+@@ -460,7 +518,7 @@
+ 
+ QByteArray extractPrivateKeySalt(const QByteArray &data)
+ {
+-    const auto parts = splitCipherParts(data);
++    const auto parts = splitCipherParts(data, 12, true);
+     if (parts.size() < 3) {
+         qCInfo(lcCse()) << "Not enough parts found";
+         return QByteArray();
+@@ -470,7 +528,10 @@
+ }
+ 
+ QByteArray decryptStringSymmetric(const QByteArray& key, const QByteArray& data) {
+-    const auto parts = splitCipherParts(data);
++    if (key.size() < 16) {
++        return {};
++    }
++    const auto parts = splitCipherParts(data, 16, false);
+     if (parts.size() < 2) {
+         qCInfo(lcCse()) << "Not enough parts found";
+         return QByteArray();
+--- a/test/testclientsideencryption.cpp
++++ b/test/testclientsideencryption.cpp
+@@ -40,7 +40,7 @@
+     void shouldEncryptPrivateKeys()
+     {
+         // GIVEN
+-        const auto encryptionKey = QByteArrayLiteral("foo");
++        const auto encryptionKey = QByteArray::fromHex("000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f");
+         const auto privateKey = QByteArrayLiteral("bar");
+         const auto originalSalt = QByteArrayLiteral("baz");
+ 
+@@ -67,7 +67,7 @@
+     void shouldDecryptPrivateKeys()
+     {
+         // GIVEN
+-        const auto encryptionKey = QByteArrayLiteral("foo");
++        const auto encryptionKey = QByteArray::fromHex("000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f");
+         const auto originalPrivateKey = QByteArrayLiteral("bar");
+         const auto originalSalt = QByteArrayLiteral("baz");
+         const auto cipher = EncryptionHelper::encryptPrivateKey(encryptionKey, originalPrivateKey, originalSalt);
+@@ -84,7 +84,7 @@
+     void shouldDecryptPrivateKeysInOldStorageFormat()
+     {
+         // GIVEN
+-        const auto encryptionKey = QByteArrayLiteral("foo");
++        const auto encryptionKey = QByteArray::fromHex("000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f");
+         const auto originalPrivateKey = QByteArrayLiteral("bar");
+         const auto originalSalt = QByteArrayLiteral("baz");
+         const auto cipher = convertToOldStorageFormat(EncryptionHelper::encryptPrivateKey(encryptionKey, originalPrivateKey, originalSalt));
+@@ -101,7 +101,7 @@
+     void shouldSymmetricEncryptStrings()
+     {
+         // GIVEN
+-        const auto encryptionKey = QByteArrayLiteral("foo");
++        const auto encryptionKey = QByteArray::fromHex("000102030405060708090a0b0c0d0e0f");
+         const auto data = QByteArrayLiteral("bar");
+ 
+         // WHEN
+@@ -125,7 +125,7 @@
+     void shouldSymmetricDecryptStrings()
+     {
+         // GIVEN
+-        const auto encryptionKey = QByteArrayLiteral("foo");
++        const auto encryptionKey = QByteArray::fromHex("000102030405060708090a0b0c0d0e0f");
+         const auto originalData = QByteArrayLiteral("bar");
+         const auto cipher = EncryptionHelper::encryptStringSymmetric(encryptionKey, originalData);
+ 
+@@ -139,7 +139,7 @@
+     void shouldSymmetricDecryptStringsInOldStorageFormat()
+     {
+         // GIVEN
+-        const auto encryptionKey = QByteArrayLiteral("foo");
++        const auto encryptionKey = QByteArray::fromHex("000102030405060708090a0b0c0d0e0f");
+         const auto originalData = QByteArrayLiteral("bar");
+         const auto cipher = convertToOldStorageFormat(EncryptionHelper::encryptStringSymmetric(encryptionKey, originalData));
+ 
+@@ -148,6 +148,139 @@
+ 
+         // THEN
+         QCOMPARE(data, originalData);
++    }
++
++    void legacyCipherRecords_data()
++    {
++        QTest::addColumn<bool>("privateKey");
++        QTest::addColumn<bool>("legacy");
++        QTest::addColumn<bool>("withSalt");
++        QTest::addColumn<bool>("unpadded");
++        QTest::addColumn<QByteArray>("cipher");
++        QTest::addColumn<QByteArray>("iv");
++        QTest::addColumn<QByteArray>("salt");
++        QTest::addColumn<QByteArray>("expected");
++
++        // Public AES-GCM vectors. The second symmetric vector collides in both
++        // ciphertext/tag and IV; the private vector collides in ciphertext/tag.
++        const auto symmetricIv = QByteArray::fromHex("000102030405060708090a0b0c0d0e7c");
++        const auto bothIv = QByteArray::fromHex("007202030405060708090a0b0c0d0e7c");
++        const auto privateIv = QByteArray::fromHex("000102030405060708090122");
++        const auto saltCollision = QByteArray::fromHex("000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425267c");
++        for (const auto unpadded : {false, true}) {
++            for (const auto legacy : {false, true}) {
++                const auto suffix = (legacy ? QStringLiteral("-legacy") : QStringLiteral("-modern"))
++                    + (unpadded ? QStringLiteral("-unpadded") : QStringLiteral("-padded"));
++                QTest::newRow(qPrintable(QStringLiteral("symmetric-iv") + suffix))
++                    << false << legacy << false << unpadded << QByteArray("sxd89tCx6vV1zkStTSwAx+kD2hk=")
++                    << symmetricIv << QByteArray() << QByteArray("bar");
++                QTest::newRow(qPrintable(QStringLiteral("symmetric-both") + suffix))
++                    << false << legacy << false << unpadded << QByteArray("0t9iHYmejTMgAeVYy3Qn7X+ESN8k48wBB0OvfA==")
++                    << bothIv << QByteArray() << QByteArray("legacy!");
++                for (const auto salt : {saltCollision, QByteArray("baz"), QByteArray()}) {
++                    const auto name = QStringLiteral("private-salt-%1%2").arg(salt.size()).arg(suffix);
++                    QTest::newRow(qPrintable(name)) << true << legacy << true << unpadded
++                        << QByteArray("ZcYa2ggMzRiKcejGhmjEpoGdXmu0c2yAY6ThfA==")
++                        << privateIv << salt << QByteArray("legacy!");
++                }
++                QTest::newRow(qPrintable(QStringLiteral("private-unsalted") + suffix))
++                    << true << legacy << false << unpadded << QByteArray("ZcYa2ggMzRiKcejGhmjEpoGdXmu0c2yAY6ThfA==")
++                    << privateIv << QByteArray() << QByteArray("legacy!");
++            }
++        }
++        QTest::newRow("modern-symmetric-alternate-iv")
++            << false << false << false << false << QByteArray("ygHht5wDEtoGJ1rWKyDpfTh/Gig=")
++            << QByteArray::fromHex("000102030405060708090a0b") << QByteArray() << QByteArray("bar");
++        QTest::newRow("modern-private-alternate-iv")
++            << true << false << false << false << QByteArray("PgHmD2RHqak9Nz47a/ZXeyp+eBA=")
++            << QByteArray::fromHex("000102030405060708090a0b0c0d0e0f") << QByteArray() << QByteArray("bar");
++    }
++
++    void legacyCipherRecords()
++    {
++        QFETCH(bool, privateKey);
++        QFETCH(bool, legacy);
++        QFETCH(bool, withSalt);
++        QFETCH(bool, unpadded);
++        QFETCH(QByteArray, cipher);
++        QFETCH(QByteArray, iv);
++        QFETCH(QByteArray, salt);
++        QFETCH(QByteArray, expected);
++        const auto key = privateKey
++            ? QByteArray::fromHex("000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f")
++            : QByteArray::fromHex("000102030405060708090a0b0c0d0e0f");
++        const auto encode = [&](const QByteArray &encrypted, const QByteArray &nonce) {
++            QList<QByteArray> fields{encrypted, nonce.toBase64()};
++            if (withSalt) {
++                fields.append(salt.toBase64());
++            }
++            if (unpadded) {
++                for (auto &field : fields) {
++                    field.replace("=", "");
++                }
++            }
++            return fields.join(legacy ? "fA==" : "|");
++        };
++        const auto decrypt = [&](const QByteArray &secret, const QByteArray &record) {
++            return privateKey ? EncryptionHelper::decryptPrivateKey(secret, record)
++                              : EncryptionHelper::decryptStringSymmetric(secret, record);
++        };
++        const auto record = encode(cipher, iv);
++        QCOMPARE(decrypt(key, record), expected);
++        if (privateKey) {
++            QCOMPARE(EncryptionHelper::extractPrivateKeySalt(record), withSalt ? salt : QByteArray());
++        }
++        QCOMPARE(decrypt(key + QByteArray("ignored suffix"), record), expected);
++        auto incorrectKey = key;
++        incorrectKey[0] = static_cast<char>(incorrectKey.at(0) ^ 1);
++        QVERIFY(decrypt(incorrectKey, record).isEmpty());
++        QVERIFY(decrypt(QByteArray(), record).isEmpty());
++        QVERIFY(decrypt(QByteArray("foo"), record).isEmpty());
++        for (const auto index : {qsizetype(0), QByteArray::fromBase64(cipher).size() - 1}) {
++            auto damaged = QByteArray::fromBase64(cipher);
++            damaged[index] = static_cast<char>(damaged.at(index) ^ 1);
++            QVERIFY(decrypt(key, encode(damaged.toBase64(), iv)).isEmpty());
++        }
++        auto damagedIv = iv;
++        damagedIv[0] = static_cast<char>(damagedIv.at(0) ^ 1);
++        QVERIFY(decrypt(key, encode(cipher, damagedIv)).isEmpty());
++    }
++
++    void malformedCipherRecords_data()
++    {
++        QTest::addColumn<QByteArray>("record");
++        const auto cipher = QByteArray("sxd89tCx6vV1zkStTSwAx+kD2hk=");
++        const auto iv = QByteArray("AAECAwQFBgcICQoLDA0OfA==");
++        QTest::newRow("empty") << QByteArray();
++        QTest::newRow("no-separator") << cipher;
++        QTest::newRow("empty-cipher") << QByteArray("fA==") + iv;
++        QTest::newRow("empty-iv") << cipher + "fA==";
++        QTest::newRow("truncated-iv") << cipher + "fA==" + iv.left(iv.size() - 4);
++        QTest::newRow("legacy-extra-field") << cipher + "fA==" + iv + "fA==YmF6";
++        QTest::newRow("modern-extra-fields") << cipher + "|" + iv + "|YmF6|YmF6";
++        QTest::newRow("mixed-delimiters") << cipher + "|" + iv + "fA==YmF6";
++        QTest::newRow("invalid-base64") << QByteArray("!") + cipher + "fA==" + iv;
++        QTest::newRow("ignored-whitespace") << cipher + "fA== " + iv;
++        QTest::newRow("noncanonical-padding") << cipher + "fA==" + iv.left(iv.size() - 4) + "fB==";
++        QTest::newRow("short-tag") << QByteArray("YmFy") + "fA==" + iv;
++        QTest::newRow("separator-only") << QByteArray("fA==fA==");
++        const auto privateCipher = QByteArray("ZcYa2ggMzRiKcejGhmjEpoGdXmu0c2yAY6ThfA==");
++        const auto privateIv = QByteArray("AAECAwQFBgcICQEi");
++        QTest::newRow("private-invalid-salt") << privateCipher + "fA==" + privateIv + "fA==!";
++        QTest::newRow("private-trailing-garbage") << privateCipher + "fA==" + privateIv + "fA==YmF6fA==!";
++        QTest::newRow("private-extra-field") << privateCipher + "|" + privateIv + "|YmF6|YmF6";
++        QTest::newRow("missing-iv-boundary") << privateCipher + "fA==YmF6fA==YmF6";
++        QTest::newRow("many-markers") << QByteArray(4096, 'x') + "fA==fA==fA==fA==";
++    }
++
++    void malformedCipherRecords()
++    {
++        QFETCH(QByteArray, record);
++        const auto key = QByteArray::fromHex("000102030405060708090a0b0c0d0e0f");
++        const auto privateKey = QByteArray::fromHex("000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f");
++        QVERIFY(EncryptionHelper::decryptStringSymmetric(key, record).isEmpty());
++        QVERIFY(EncryptionHelper::decryptPrivateKey(privateKey, record).isEmpty());
++        QVERIFY(EncryptionHelper::extractPrivateKeySalt(record).isEmpty());
+     }
+ 
+     void testStreamingDecryptor_data()

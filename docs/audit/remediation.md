@@ -5,6 +5,42 @@ against the implementation, original checkpoint contents, GitHub job metadata an
 Qt's current advisories on 2026-12-05. This is a working evidence register, not
 production approval. No installer publication is authorized.
 
+## Legacy parser correction — targeted validation pending
+
+[Native diagnostic 47585356609](https://github.com/wicksense/nextcloud-desktop-arm64/actions/runs/47585356609)
+confirmed the exact predicted IV delimiter collision: modern fixed-vector assertion
+passed, legacy decryption returned empty, all 13 original QtTest rows passed.
+Its downloaded artifact hash matches GitHub's digest. This confirms the defect;
+the original random failing invocation's exact input remains unknown.
+
+The owner authorized a minimal parser correction. Official master at
+`6d11987018ebb8e5e928436436fbd80813048886` still has the defect; inspected history
+and public searches found no existing repair. The separate
+[patch](../../patches/nextcloud/0005-legacy-cipher-boundaries.patch) and
+[review record](legacy-parser-remediation.md) document all three consumers,
+historical two-/three-field formats, salt handling and rejection rules.
+Cryptographic algorithms, key derivation, IV generation and GCM authentication
+code are unchanged byte-for-byte. Every original test/assertion remains; six
+unsafe short synthetic keys are corrected. New deterministic coverage comprises
+26 valid and 18 malformed rows with wrong-key and ciphertext/IV/tag tampering checks.
+
+Local validation passed 11,446 independent format/AEAD model checks, C++ syntax
+checks (not execution), all 69 portable tests, actual PowerShell strict application
+of all five application patches against pinned source, nine patch hashes, path/hash
+negative tests, PowerShell/MSI-helper/phase checks and actionlint. The standalone
+patch also applies cleanly to inspected upstream head. All 39 dependency packages,
+seals, recipes and dependency patches retain their identities; namespace remains
+`102b94f44d3aa4dbbd1d06fd`. No dependency rebuild or source fallback is requested.
+
+Dispatch only the existing `ClientSideEncryptionTest` native diagnostic, including
+its independent fixed-vector probe; its launch ID is recorded in the session/local
+handoff. Expected 58 QtTest rows must pass, including original and new assertions.
+Do not infer success from this expected count. No complete build is dispatched
+before targeted runtime verification. The upstream report remains a local review
+draft and has not been submitted. No workflow architecture/checkpoint/release-policy
+change is made. Full candidate evidence, independent security re-review, live E2EE
+compatibility and physical-device testing remain required; publication stays disabled.
+
 ## Latest result — candidate 47580906765 failed upstream testing
 
 [Run 47580906765](https://github.com/wicksense/nextcloud-desktop-arm64/actions/runs/47580906765)

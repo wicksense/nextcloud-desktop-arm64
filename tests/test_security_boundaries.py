@@ -239,7 +239,9 @@ class RepositoryPolicyTests(unittest.TestCase):
                 for target in targets:
                     self.assertTrue(target.startswith('admin/win/') or target == 'src/libsync/vfs/cfapi/shellext/CMakeLists.txt' or
                                     (patch['path'] == 'patches/nextcloud/0004-date-boundaries-utc.patch' and
-                                     target == 'src/gui/filedetails/datefieldbackend.cpp'), target)
+                                     target == 'src/gui/filedetails/datefieldbackend.cpp') or
+                                    (patch['path'] == 'patches/nextcloud/0005-legacy-cipher-boundaries.patch' and
+                                     target in ('src/libsync/clientsideencryption.cpp', 'test/testclientsideencryption.cpp')), target)
         self.assertEqual(actual, {p.relative_to(ROOT).as_posix() for p in (ROOT / 'patches').glob('*/*.patch')})
 
     def test_qt_version_consistent_across_dependency_closure(self):
