@@ -11,7 +11,7 @@ and compiled comparison checkpoint are also retained. No release was published.
 
 | Finding | Independent assessment / implemented correction | Evidence / remaining gate |
 | --- | --- | --- |
-| N-01 | Confirmed. Five command-line cache assignments replaced CMake defaults. Use the corresponding `*_FLAGS_INIT` fragments so CMake appends platform defaults and CFG remains enabled. | Complete cache comparison and native binary counts below. Local regressions pass; native unwinding and generated-command validation pending. |
+| N-01 | Confirmed. Five command-line cache assignments replaced CMake defaults. Use the corresponding `*_FLAGS_INIT` fragments so CMake appends platform defaults and CFG remains enabled. | Complete cache comparison and native binary counts below. Native unwinding/CFG probe passed in 47659284577; RC verifier correction and baseline graph replay pass locally; application image validation remains pending. |
 | N-02 | Confirmed. Historical official iOS private keys used 16-byte IVs; old patch 0005 rejected them. Recognize canonical legacy 12/16-byte IVs before one authenticated decryption. | Authentic source, fixed vectors, before/after model and native test additions below. Targeted native results pending. |
 | Sigstore trust-root limitation | Resolved for this verification environment using supported official tooling. No custom verifier was introduced. | GitHub CLI 2.106.1 verified both TUF repositories, the final bundle and all six dependency statements. Commands below. |
 | N-03 | Existing low-severity producer trust-boundary hardening remains open; no current-candidate substitution demonstrated. | Six statements reverified with pinned producer commits/workflows. Existing producer/run/attempt/digest/ABI checks remain mandatory. This turn does not change dependency trust architecture. |
@@ -140,14 +140,22 @@ must fail both consumers. A symmetric legacy alternate-IV row is added too.
   triplet, compiler identity checks, producer locks and dependency patch bytes
   remain unchanged. Restore all **39** verified packages with no source fallback.
 
-Next dispatch uses existing `diagnose-test.yml`, target `ClientSideEncryptionTest`.
-It runs the new compiler/unwinding probe and actual generated application command
-checks, then builds the upstream encryption target and native MSI helper. Expected
-QtTest total is **67** (13 original + 53 patch regression rows + the retained
-synthetic diagnostic), with zero failures/skips/blacklisting. That number is an
-expectation, **not a passed native result**. Explorer image metadata must also be
-checked on the later complete candidate. Once the targeted evidence passes review,
-run the existing All phase: full application, all 104 CTest executables, isolated
+Run **47659284577** restored all 39 packages, passed native unwinding and all
+three probe PE checks, then failed at the verifier's missing RC classification
+before application compilation/encryption. [The RC correction receipt](rc-verifier-47659284577.json)
+records diagnostic artifact 15992226310, its verified digest, complete baseline
+replay (593 C++ / 3 C / 14 RC, 117 links), 94 passing portable tests and local
+reverification of the probe binaries. The failed-run database/Ninja commands were
+not retained, so exact replay of those inputs is unavailable. They will now enter
+the existing diagnostic/evidence collection before validation. RC identity is
+bound to the configured SDK path and the existing toolchain RC SHA-256; RC does
+not receive C/C++ flags or satisfy C/C++ target coverage.
+
+The requested next dispatch is the existing complete All workflow. Its full
+ClientSideEncryptionTest should run **66** rows (13 original + 53 regressions);
+the extra synthetic diagnostic row only exists in targeted diagnostic mode. No
+native result for those new encryption rows is claimed yet. Required next gates:
+full application compilation, all 104 CTest executables, isolated
 MSI install/startup/uninstall verification, complete SBOM/source/licensing bundle,
 checksums/provenance and separate final attestation. No workspace checkpoint is
 created. The replacement MSI and attested bundle do not exist yet.

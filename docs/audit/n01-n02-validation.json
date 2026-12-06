@@ -2,7 +2,7 @@
   "schema": 1,
   "date": "2026-12-06",
   "independentRereviewSha256": "9db0bececb5ea7e9c19b1c1b598f3bccf4688389b8aceb8137fc673366918937",
-  "status": "local regressions passed; targeted native validation pending; no replacement installer yet",
+  "status": "native unwinding/CFG probe passed; RC verifier corrected locally; replacement All candidate pending",
   "dependencyNamespace": "102b94f44d3aa4dbbd1d06fd",
   "dependenciesRebuilt": false,
   "officialCli": "2.106.1",
@@ -191,5 +191,9 @@
     "upstream-report-before.md": "10227893ec60ad8b93de81286ab4b4caa2bb7cee4dfe6328bad47ceb739fab1f",
     "validate-parser.py": "515ca9dfd9c225bb8eb944032c39721d5f77ebf17f79ddf972fa0bc2eb34428b",
     "xz-encoder-advisory.json": "dfe55e1e611eb1e42bba05f9e06b765ec120e49a1ae20522d994de595b587cf6"
-  }
+  },
+  "targetedRun": 47659284577,
+  "targetedRunOutcome": "39 dependencies restored; native unwinding passed; stopped before application compilation/encryption at unsupported .rc verifier branch",
+  "rcVerifierEvidence": "rc-verifier-47659284577.json",
+  "currentPortableTestsPassed": 94
 }

@@ -1,0 +1,150 @@
+{
+  "failedRun": 47659284577,
+  "failedSource": "985ff5dfda2d73eb9a7c52f6f9f3999c4df6501d",
+  "artifact": 15992226310,
+  "artifactSha256": "01d30ac898c6d2e2ca6b5498886222bd4c834642950577e996bdb16ae64bb30a",
+  "actualFailure": "Unexpected compilation language: D:/a/_temp/nc/client-build/src/csync/nextcloud_csync_version.rc",
+  "nativeUnwinding": "1/1 passed; 0.02 seconds",
+  "nativeProbePE": [
+    {
+      "path": "unwind_module.dll",
+      "machine": "aa64",
+      "sha256": "ee7ed53ddaedb3f3e87bfd0149322f563e85ceb1b285aad637548debf28dafd9",
+      "imports": [
+        "api-ms-win-crt-heap-l1-1-0.dll",
+        "api-ms-win-crt-runtime-l1-1-0.dll",
+        "kernel32.dll",
+        "vcruntime140.dll"
+      ],
+      "mitigations": {
+        "aslr": true,
+        "highEntropyAslr": true,
+        "dep": true,
+        "cfg": true,
+        "cfgApplicable": true
+      },
+      "exceptions": {
+        "functionRecords": 52,
+        "languageHandlerRecords": 8,
+        "cxxHandlerRecords": 3
+      },
+      "cfgMetadata": {
+        "guardFlags": "10017500",
+        "instrumented": true,
+        "functionTablePresent": true,
+        "functionCount": 9,
+        "checkPointerPresent": true
+      }
+    },
+    {
+      "path": "unwind_probe.exe",
+      "machine": "aa64",
+      "sha256": "2500ef4fb0913a23e254e4fb9c7d5beecbe9ce8cc7ae5df716702a129dc0957e",
+      "imports": [
+        "api-ms-win-crt-heap-l1-1-0.dll",
+        "api-ms-win-crt-locale-l1-1-0.dll",
+        "api-ms-win-crt-math-l1-1-0.dll",
+        "api-ms-win-crt-runtime-l1-1-0.dll",
+        "api-ms-win-crt-stdio-l1-1-0.dll",
+        "kernel32.dll",
+        "unwind_shared.dll",
+        "vcruntime140.dll"
+      ],
+      "mitigations": {
+        "aslr": true,
+        "highEntropyAslr": true,
+        "dep": true,
+        "cfg": true,
+        "cfgApplicable": true
+      },
+      "exceptions": {
+        "functionRecords": 38,
+        "languageHandlerRecords": 6,
+        "cxxHandlerRecords": 3
+      },
+      "cfgMetadata": {
+        "guardFlags": "00017500",
+        "instrumented": true,
+        "functionTablePresent": true,
+        "functionCount": 10,
+        "checkPointerPresent": true
+      }
+    },
+    {
+      "path": "unwind_shared.dll",
+      "machine": "aa64",
+      "sha256": "b111c9df9d5135dfdee4c9865ce199440329e293af42ad86decc82665a47253e",
+      "imports": [
+        "api-ms-win-crt-heap-l1-1-0.dll",
+        "api-ms-win-crt-runtime-l1-1-0.dll",
+        "kernel32.dll",
+        "vcruntime140.dll"
+      ],
+      "mitigations": {
+        "aslr": true,
+        "highEntropyAslr": true,
+        "dep": true,
+        "cfg": true,
+        "cfgApplicable": true
+      },
+      "exceptions": {
+        "functionRecords": 52,
+        "languageHandlerRecords": 7,
+        "cxxHandlerRecords": 2
+      },
+      "cfgMetadata": {
+        "guardFlags": "10017500",
+        "instrumented": true,
+        "functionTablePresent": true,
+        "functionCount": 9,
+        "checkPointerPresent": true
+      }
+    }
+  ],
+  "failedInputsRetained": {
+    "CMakeCache": true,
+    "compile_commands": false,
+    "ninja_commands": false
+  },
+  "baselineReplay": {
+    "run": 47447450596,
+    "counts": {
+      "CXX": 593,
+      "C": 3,
+      "RC": 14,
+      "compileTargets": 133,
+      "linkCommands": 117
+    },
+    "changes": "Only add /guard:cf to original C/C++ and link commands; use actual failed-run CMake cache.",
+    "result": "passed; not execution or replay of missing failed-run compilation database"
+  },
+  "files": {
+    ".work/rc-verifier-47659284577/baseline-replay/original-compile-commands.json": "2382b4497b26ce639006e2a43b8e29c6973d27ffabc27f7496017e7cfb48830d",
+    ".work/rc-verifier-47659284577/baseline-replay/compile_commands.json": "fe1cfd5a753188999640985500337955a7976930c1480bba3225abf5c26e739c",
+    ".work/rc-verifier-47659284577/baseline-replay/ninja-commands.txt": "0d56b5f456c86af24c4091504e5e7edf5b4c9d301a12cc560b5118daea0456bd",
+    ".work/rc-verifier-47659284577/baseline-replay/replay-ninja-commands.txt": "93b6fdbc9a7000106b446533e197220f7c83885471baf1b421dcd58e14fb51ed",
+    ".work/rc-verifier-47659284577/baseline-replay/replay-verification.json": "3eb2956f0707fb3e7339dfcea4bf60aa536d9436f26b0fcbf24a4ac7504cf9ec",
+    ".work/rc-verifier-47659284577/run.log": "d66cc3ed24af82ab62adc31097e6d7fcac14259e780f794728517945637a66ed",
+    "tests/fixtures/compiler-mixed-generated.json": "d8f683f7cb69ebe947fcc08b9b161fe024ef5d0260eb57ba7bcfc361d11855e4",
+    ".work/rc-verifier-47659284577/portable.log": "904ebca9b3c34c1575b0eb15b89153cc992461d7e86c88538ef62e568281f018",
+    ".work/rc-verifier-47659284577/powershell.log": "25dcd4c50f74ae8a1d0e678f610e4a77be8e434772982750fdf1727d53b06416",
+    ".work/rc-verifier-47659284577/actionlint.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    ".work/rc-verifier-47659284577/probe-pe-reverified.json": "883ac2e77c2afbb1e4f74b85fe621b54a52c14e83d89e20351b18897c8c27284",
+    ".work/rc-verifier-47659284577/compiler-probe-captured-replay/verification.json": "fab2a889049df4da3626b98869ae56259e928805ab84fa870eb911c13871e42f",
+    ".work/rc-verifier-47659284577/icon-tool-captured-replay/verification.json": "c8ba31c75d1b178bd1da3e354dc6811de0c342b791e6b701e26e1dec10ae206f"
+  },
+  "localTests": {
+    "portable": {
+      "passed": 94,
+      "failed": 0
+    },
+    "powershell": "passed",
+    "actionlint": "passed",
+    "nativeProbeReverification": "passed; all 3 downloaded PE binaries"
+  },
+  "actualCapturedCommandsReplay": {
+    "probe": 3,
+    "iconTool": 1,
+    "result": "passed; original JSON commands/links with flag cache reconstructed from effectiveCacheFlags; full client database unavailable"
+  }
+}
