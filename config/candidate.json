@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "upstream": {
+    "repository": "https://github.com/nextcloud/desktop.git",
+    "tag": "v35.0.7",
+    "version": "35.0.7",
+    "commit": "8d7865050dbf41e9aa67c02f3dd3a74674cf4623"
+  },
+  "releaseUrl": "https://github.com/nextcloud/desktop/releases/tag/v35.0.7",
+  "publishedAt": "2026-12-22T17:41:52Z",
+  "arm64Evidence": {
+    "githubArm64Asset": false,
+    "officialArm64Download": false,
+    "arm64InstallerSourceMarker": false,
+    "arm64RunnerSourceMarker": false,
+    "missingAdvisorySourcePaths": [],
+    "issue1677State": "open",
+    "conclusion": "No official ARM64 artifact observed; source markers are advisory"
+  },
+  "dependencyPolicy": "Retain approved dependency pins; review compatibility before promotion."
+}
